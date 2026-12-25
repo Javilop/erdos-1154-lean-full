@@ -12,6 +12,7 @@ import E1154.CTM.FinTree.Schedule
 import E1154.CTM.IterandFinTree
 import E1154.CTM.FinTree.LocalNarrowFin
 import E1154.CTM.FinTree.LocalSuccessor
+import E1154.CTM.FinTree.LocalBranches
 
 -- WP2: the main results so far use only the standard axioms.
 #print axioms E1154.CTM.Iterand.CappedNorm.LeN.trans
@@ -58,3 +59,5 @@ import E1154.CTM.FinTree.LocalSuccessor
 #print axioms TopologyByExample.Forcing.FinTree.TreeIterLocal.narrowFin_fibre
 #print axioms TopologyByExample.Forcing.FinTree.TreeIterLocal.keep_formula
 #print axioms TopologyByExample.Forcing.FinTree.TreeIterLocal.narrowFin_successor
+#print axioms TopologyByExample.Forcing.FinTree.treeIter_mix
+#print axioms TopologyByExample.Forcing.FinTree.TreeIterLocal.mix_branches

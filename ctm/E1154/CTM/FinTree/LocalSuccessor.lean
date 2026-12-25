@@ -104,7 +104,7 @@ theorem narrowFin_successor (hp : p ∈ (succPoset M hξ).P) (hdp : ξ ∈ dom p
   have hr := (csIter_le_restrict (FinTreeIteration.spec M) (ZFSet.mem_insert_of_mem _ hξ)
     (succ_mem M hξ) (.refl hp)).mem_left
   obtain ⟨G, hG, hgp⟩ := exists_generic M (prev M hξ) hr
-  obtain ⟨S, hS, -, -, -, C, hC, hc, hca, hf⟩ := narrowFin_fibre hG hp hdp hgp hA ha hd n
+  obtain ⟨S, hS, _B, _hB, _hfin, C, hC, hc, hca, hf⟩ := narrowFin_fibre hG hp hdp hgp hA ha hd n
   obtain ⟨r, hr, hrk, hrc⟩ := pullback hG hp hdp hgp hA hd hpred hC hS
     fun a haA hg hcomp ↦ (hf a haA hg hcomp).1
   exact ⟨r, hr, hrk, C, hC, hc, hca, hrc⟩
