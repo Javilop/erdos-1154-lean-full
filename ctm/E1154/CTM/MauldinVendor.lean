@@ -259,7 +259,7 @@ private lemma tsum_half_pow_succ : (∑' n : ℕ, (2 : ℝ)⁻¹ ^ (n + 1)) = 1 
   have : (∑' n : ℕ, (2 : ℝ)⁻¹ ^ (n + 1)) = (2 : ℝ)⁻¹ * (∑' n : ℕ, (2 : ℝ)⁻¹ ^ n) := by
     simpa [pow_succ'] using tsum_mul_left (a := (2 : ℝ)⁻¹) (f := fun n : ℕ => (2 : ℝ)⁻¹ ^ n)
   rw [this, hgeom]
-  norm_num
+  norm_num -- port: `rw` no longer closes `2⁻¹ * 2 = 1`
 
 /-! ### Section 7: Dyadic Binary-Tree Net Content and Large Intersection Sets -/
 
