@@ -1,0 +1,16 @@
+name = "E1154Bridge"
+version = "0.1.0"
+defaultTargets = ["Bridge"]
+
+[[require]]
+name = "E1154"
+path = "../core"
+
+# Countable-support proper iterations over CH (Apache-2.0), pinned to an exact commit.
+[[require]]
+name = "infinitaryCombinatorics"
+git = "https://github.com/EgoFakeFantasy/InfinitaryCombinatorics.git"
+rev = "eea0fcdd451ca92872409ec69bb4d41f6d5fe119"
+
+[[lean_lib]]
+name = "Bridge"

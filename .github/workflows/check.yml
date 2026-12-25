@@ -1,0 +1,55 @@
+name: Lean build, axioms and fresh kernel replay
+'on':
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  core:
+    name: "#1154 core on Mathlib: build, no sorry, axioms, leanchecker --fresh"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: bash ci/install-lean.sh
+      - working-directory: core
+        run: bash ci/check.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: core-logs
+          path: core/logs/*.txt
+          if-no-files-found: warn
+  bridge:
+    name: "Bridge: core next to InfinitaryCombinatorics (pinned eea0fcd)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: bash ci/install-lean.sh
+      - working-directory: bridge
+        run: |
+          set -euo pipefail
+          mkdir -p logs
+          lake update 2>&1 | tee logs/update.txt
+          grep -F '"rev": "eea0fcdd451ca92872409ec69bb4d41f6d5fe119"' lake-manifest.json
+          grep -F '"rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"' lake-manifest.json
+          lake exe cache get
+          lake build 2>&1 | tee logs/build.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: bridge-logs
+          path: |
+            bridge/logs/*.txt
+            bridge/lake-manifest.json
+          if-no-files-found: warn
