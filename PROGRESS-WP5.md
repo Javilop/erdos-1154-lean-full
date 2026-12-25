@@ -50,12 +50,16 @@ axioms; core CI builds them through the `E1154.+` globs.
 | `Exc`, marks, survivors on codes (`excC_iff`, `arith_excC`); list oracles `7`, `8` | `CodedExc.lean` | done |
 | Parametric substitution of oracles (`ArithOn.substP`) | `ArithSubst.lean` | done |
 | Packed state code `stCode`; success test `sucC_iff`, next state `nextC_iff`, initial state `initC_iff`, all arithmetical | `CodedStep.lean` | done |
-| Eventual values (`Tstar`, `Lfin`), `excCode`, `finalT` on codes | `CodedFinal.lean` | next |
-| Run inside `N`; `Tstar`, `Lfin`, `excCode`, `finalT` | | planned |
+| Eventual values on codes: final state `sfin = ⟨Tstar, Lfin⟩` as the eventual section of the run code (`evS_runCode`, `arith_evS`); `excCode` on codes (`excCodeC_iff`, `arith_excCodeC`) | `CodedFinal.lean` | done |
+| Numeric data primitive recursive for rational `C`, `t`, `d` (`exists_excData`) | `ExcDataPrim.lean` | WP3 (branch `wp3-s19`) |
+| Row code of the final tables, arithmetical (`finalRowC_iff`, `arith_finalRowC`) | `CodedFinalT.lean` | WP3 (branch `wp3-s19`) |
 | Bridge `Arith → DefinablePred`, `Real N` (WP1: `arith_definable`, `arith_real`) | `ctm/E1154/CTM/Definable/ArithBridge.lean` | done (WP1) |
-| Internal recursion, eventual values, `tableLemmaIn` | `ctm/E1154/CTM/Definable/` | planned |
+| Step relation definable over `N` (`definable_relZ`); selector in `N` (`exists_selFn`, `selOf_mem`); the run as a sequence of `N` (`exists_run_seq`); the run code is a real (`real_runCode`) | `ctm/E1154/CTM/Definable/RunIn.lean` | done (CTM CI green) |
+| Final state, `Tstar` and `excCode` in `N` (`real_sfin`, `real_Tstar`, `planeCodeIn_excCode`) | `ctm/E1154/CTM/Definable/FinalIn.lean` | done (CTM CI green) |
+| `codingIn N : Coding` | `ctm/E1154/CTM/Definable/CodingIn.lean` | WP3 (branch `wp3-s19`) |
+| `tableLemmaIn_of (hfin : FinalTIn N) : TableLemmaIn (codingIn N)`; `FinalTIn` from `arith_finalRowC` | `ctm/E1154/CTM/Definable/TableLemmaIn.lean` | drafted; lands when WP3's files reach main |
 
-All files above are in `core/E1154/CTM/`.
+Files without a directory are in `core/E1154/CTM/`.
 
 ## Oracle conventions
 
@@ -73,11 +77,13 @@ parameters (section `{n | ⟪i, n⟫ ∈ O 7}` is the cut of `L[i].1`).
    code, the cuts of `y` and the line graph. It quantifies over pieces on `before T ℓ μ`, and
    the coded game decides `AW` and `phi` (`codedGame_win_iff`).
 3. `Cond`, `Exc` and marks: rational data (`C`, `t`, `d` are rational in `TableLemmaIn`).
-4. Internal run: the state at time `t` is a real of `N` (row code plus finite lists of
-   parameters). One step is a definable relation, and `exists_sequence_of_definable` picks the
-   sequence in `N`. The selector is the `W`-least candidate for a well-order `W ∈ N` of `Y`.
-5. Eventual values (`Tstar`, `Lfin`) by separation; `excCode` as a plane code of `N`; the
-   `finalT` row code; `tableLemmaIn` via `Setup.explicit_all`.
+4. Internal run (done): the state at time `t` is a real of `N` (packed code `stCode`). One
+   step is a definable relation, and `exists_sequence_of_definable` picks the sequence in `N`.
+   The selector is `selOf N F` for a selector `F ∈ N` on the subsets of `codeSet2 Y` in `N`
+   (TBE `exists_selector_of_definable`), so the ambient run is the internal one.
+5. Eventual values (done): the final state code is the eventual section of the run code;
+   `excCode` is a plane code of `N`. The `finalT` row code is WP3's `CodedFinalT`; then
+   `tableLemmaIn` via `Setup.explicit` (drafted).
 
 ## Dependencies
 
