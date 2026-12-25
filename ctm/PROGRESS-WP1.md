@@ -19,6 +19,9 @@ toolkit CTM package to Lean 4.37.0-rc1 / Mathlib `d747d52` / topology-by-example
 | `arith_definable_gen`, `arith_definable`, `arith_real` (core `Arith` relations are definable over every transitive model; for WP5) | `E1154/CTM/Definable/ArithBridge.lean` | proved, green on 4.37 |
 | `zcodeIn`, so `lineCodeIn_zcode` (WP3's `AssemblyStubsCTM`) is no longer a stub | `E1154/CTM/ZcodeIn.lean` | proved, green on 4.37 |
 | `set2In_shear`, `planeDimGt_shear`, `shearClosed_of_model` (WP3's `ShearClosed` for the coding of a model), `realsIn_sub_floor` (input `hX` of `trapAt_of`) | `E1154/CTM/ShearIn.lean` | proved, green on 4.37 |
+| `frozenSystem_freeze`, `legal_merge`, `legal_restrictTail_of_eq`, `rate_freeze`, `avoidWords_freeze`, `val_freezeReading_restrictTail` (freezing below `θ`, for WP2's `TailGeneric`) | `core/E1154/CTM/TailFreeze.lean` | proved, green on 4.36 and 4.37 (`58537fd`) |
+| `TailForm`, `TailForm.tailGeneric` (the density argument of `TailGeneric` in `N_θ`) | `E1154/CTM/TailDensity.lean` | proved, green on 4.37 (`58537fd`) |
+| `Projection`, `isGeneric_genOn`, `quotient`, `quotient_le_iff`, `quotient_isGeneric` (factor lemma), `quotient_dense_of_dense`; `csIterProjection`, `csIter_quotient_generic`; `stage_quotient_generic` | `E1154/CTM/QuotientGeneric.lean`, `QuotientCS.lean`, `QuotientStage.lean` | proved, green on 4.37 (`bd797d8`; stage version on `wp1-work`) |
 | `Real.ofDigits` bridge (`realsIn_binVal`, `exists_binVal`), `setIn_secX`, line bounded parts (takes `SetIn N S`) | `E1154/CTM/WP1Stubs.lean` | stubs `-- TODO(WP1)`; not used by `FinalView`, `AssemblyUnion` or WP3's `Final*` (checked) |
 | the core sources under Lean 4.37 (`E1154Core`, a default target of `ctm`) | `ctm/lakefile.toml`, `ctm/ci/AxiomsCore.lean` | green on 4.37; `tableLemma`, `erdos1154_conditional`, `tableLemma_rel`, `Setup.explicit` standard axioms |
 
@@ -40,6 +43,9 @@ toolkit CTM package to Lean 4.37.0-rc1 / Mathlib `d747d52` / topology-by-example
 | 20:35 | 2400 | 210 | `ArithBridge` for WP5 (`4b890f4`); Lake resolves a module to the last matching lib, so WP5's core modules get their own lib declared last (`ef31034`); `codeDimIn_union` |
 | 20:45 | 2510 | 216 | `zcodeIn`: the last WP1 placeholder proof on the path of `FinalView.dichotomyIn_of` (`b53b97e`) |
 | 21:00 | 2910 | 236 | `ShearIn`: shears keep `Set2In N` (for `z = ±1` by separation in `P(ω)^N × P(ω)^N`, then composition) and `dim > s` (sheared codes, arithmetical in the code) |
+| 21:20 | 3270 | 251 | `TailFreeze` (core) and `TailDensity`: WP1's parts (A) and (B) of `TailGeneric`, agreed with WP2 (`58537fd`) |
+| 21:40 | 3670 | 259 | factor lemma: the quotient by a projection is generic over the intermediate model; countable support instance; density transfer (`bd797d8`) |
+| 21:50 | 3728 | 260 | `stage_quotient_generic`: the quotient over WP3's stage model |
 
 ## Blockers and long poles
 
@@ -48,9 +54,12 @@ toolkit CTM package to Lean 4.37.0-rc1 / Mathlib `d747d52` / topology-by-example
   signature shim of the TBE declarations (never pushed; `rdef`/`zfdef` are CI-only).
 - The plane bounded-parts fact needs `Set2In N Y`: the codes of the parts are chosen inside
   `N` (agreed with WP3, `4c6d405`).
-- Rate: about 2900 lines of checked Lean in `ctm/E1154/CTM/{Reals*,Dimension*,Interfaces,ZcodeIn,ShearIn,Definable}`
-  plus the core refactor (+341/−71), in about 2 h 45 min of work since the interfaces: about
-  450 lines/hour.
-- Next: after `ShearIn`, the remaining stubs are off the critical path (checked against the
-  axiom dependencies of `FinalView` and WP3's `Final*`): line bounded parts, `setIn_secX`, the
-  `Real.ofDigits` bridge.
+- Rate: 3728 lines of checked Lean in the WP1 files (`ctm/E1154/CTM/{Reals*,Dimension*,Interfaces,
+  WP1Stubs,ZcodeIn,ShearIn,TailDensity,Quotient*,Definable/ArithBridge}`, core `TailFreeze`), plus
+  the core refactor (+341/−71), in about 3 h 40 min of work: about 1000 lines/hour.
+- The remaining stubs are off the critical path (checked against the axiom dependencies of
+  `FinalView` and WP3's `Final*`): line bounded parts, `setIn_secX`, the `Real.ofDigits` bridge.
+- `TailGeneric` (long pole): WP1 supplies freezing, the density argument (`TailForm`) and the
+  quotient (`Q`, `H`, `generic`, and `tf_dense` from a ground-definable dense `TF`). Still open:
+  `TF`, `sys`, `Forces`, `thin`, `generic_path` (WP2's fusion, Lemma `thin`) and `definable`
+  (WP5's row codes for `K.index`/`K.tables`/`K.reading` of the stage model).
