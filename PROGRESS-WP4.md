@@ -27,8 +27,8 @@ base does not provide). The route used here needs neither CH nor internal recurs
 | Piece | File | State |
 |---|---|---|
 | Mauldin's ambient lemmas, vendored with attribution | `MauldinVendor.lean` | done, CI green (standard axioms) |
-| Elementary collapse with parameters, generic union of a σ-closed family (`exists_ctm_generic_union`) | `MauldinCollapse.lean` | done, CI green (standard axioms); generic, candidate for the toolkit |
-| The model: `exists_ctm_subfield_codeDim` (every `0 < s < 1`), `exists_ctm_subring_codeDim`, `exists_ctm_not_dichotomyIn` | `MauldinMain.lean` | written, CI pending |
+| Elementary collapse with parameters, generic union of a σ-closed family (`exists_ctm_generic_union`) | `MauldinCollapse.lean` | done, CI green (standard axioms); generic, namespace `ForcingToolkit.CTM.Collapse` |
+| The model: `exists_ctm_subfield_codeDim` (every `0 < s < 1`), `exists_ctm_subring_codeDim`, `exists_ctm_not_dichotomyIn` | `MauldinMain.lean` | done, CI green (standard axioms) |
 
 ## Search record
 

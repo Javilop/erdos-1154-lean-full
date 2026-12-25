@@ -24,9 +24,10 @@ code set of the prime field is the least condition. The tasks are the codes `t` 
 set of `c`. Every condition can be extended to meet a task: this is Mauldin's extension step
 (`MauldinVendor.exists_extension`), since the limsup set of `c` has dimension at most `b < s`.
 
-`Collapse.exists_ctm_generic_union` gives a countable transitive model `N` containing the union `R`
-of a directed family of conditions meeting every task of `N`, and containing the covering codes
-of `H` of every rational exponent `b > s`. The reals coded in `R` form a subfield `F ⊆ H`:
+`ForcingToolkit.CTM.Collapse.exists_ctm_generic_union` gives a countable transitive model `N`
+containing the union `R` of a directed family of conditions meeting every task of `N`, and
+containing the covering codes of `H` of every rational exponent `b > s`. The reals coded in `R` form
+a subfield `F ⊆ H`:
 
 * every rational `b > s` is the exponent of a code in `N` whose limsup set covers `F`;
 * no code in `N` of exponent `b < s` covers `F`, since its task is met by a real of `F` outside
@@ -109,7 +110,8 @@ theorem lineCodeZF_injective : Function.Injective lineCodeZF.{u} := by
   have h' : FilterMiller.st.{u} (lineGraph c) = FilterMiller.st.{u} (lineGraph c') := h
   rw [← FilterMiller.rd_st.{u} (lineGraph c), h', FilterMiller.rd_st]
 
-theorem lineCodeIn_iff_lineCodeZF {N : Set ZFSet.{u}} {c : LineCode} : LineCodeIn N c ↔ lineCodeZF.{u} c ∈ N :=
+theorem lineCodeIn_iff_lineCodeZF {N : Set ZFSet.{u}} {c : LineCode} :
+    LineCodeIn N c ↔ lineCodeZF.{u} c ∈ N :=
   Iff.rfl
 
 /-! ### Conditions, tasks and the sets meeting them -/
@@ -240,7 +242,8 @@ theorem exists_ctm_subfield_codeDim {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
     exact hxG
   -- The model and the generic family.
   obtain ⟨N, G, hGQ, hq₀G, hGdir, ⟨R, hRN, hR⟩, htask, hE⟩ :=
-    Collapse.exists_ctm_generic_union (condsM.{u} s) (meetSetM.{u} s) E (IsTaskM.{u} s)
+    ForcingToolkit.CTM.Collapse.exists_ctm_generic_union (condsM.{u} s) (meetSetM.{u} s) E
+      (IsTaskM.{u} s)
       (codeSet.{u} ((⊥ : Subfield ℝ) : Set ℝ)) hEc hEω hQc hQω hq₀ hq₀le hQchain hTω hD
   -- The subfield coded by `R`.
   have hGK : ∀ q : G, ∃ K : Subfield ℝ, (K : Set ℝ).Countable ∧ (K : Set ℝ) ⊆ hullQ s ∧

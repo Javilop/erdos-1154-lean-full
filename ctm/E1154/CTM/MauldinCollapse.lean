@@ -17,7 +17,8 @@ Let `S ⪯ ZFSet` be a countable elementary substructure and `π` its Mostowski 
   (`exists_mem_of_pure`), and `Δ₀` properties are preserved by `π` (`pure_collapse_iff`);
 * `exists_ctm_generic_union`: given a family `Q` of countable sets of reals with a least
   element, in which increasing sequences are bounded, and a family of "tasks" `t ⊆ ω` each with
-  a dense set of conditions `{q | (t, q) ∈ D}`, there is a countable transitive model `N` containing a
+  a dense set of conditions `{q | (t, q) ∈ D}`, there is a countable transitive model `N`
+  containing a
   set `R = ⋃ G` for a directed `G ⊆ Q`, such that every task in `N` is met by some `q ∈ G`.
   The model is a generic extension of `π '' S` by the σ-closed poset `(Q ∩ S, ⊇)`, so it has
   no new reals.
@@ -30,10 +31,13 @@ come from elementarity, and genericity comes from forcing over the collapse.
 topology-by-example `bc1c08a`: `exists_countable_elementarySubstructure` (with `∅` as parameter
 set only), `realize_elementarySubstructure_iff`, `realize_mostowskiCollapse_image`,
 `transitiveModel_mostowskiCollapse_elementarySubstructure`, `PureDelta0`, `exists_generic`,
-`sigmaClosed_powersetIn_omega_eq`; Mathlib `FirstOrder.Language.exists_elementarySubstructure_card_eq`;
+`sigmaClosed_powersetIn_omega_eq`; Mathlib
+`FirstOrder.Language.exists_elementarySubstructure_card_eq`;
 `gh search code` "mostowskiCollapse" (topology-by-example, OpenTuring, PaperLib, LeanPool): no
 lemma that the collapse fixes hereditarily countable sets, and no generic-union theorem.
-This file is generic and is meant for `Javilop/lean-forcing-toolkit` (`ForcingToolkit/CTM`).
+This file is generic (namespace `ForcingToolkit.CTM`, like WP1's `RealsCut`); it moves to
+`Javilop/lean-forcing-toolkit` (`ForcingToolkit/CTM`) once that package depends on
+topology-by-example.
 -/
 
 open TopologyByExample.Forcing FirstOrder FirstOrder.Language
@@ -41,7 +45,7 @@ open scoped Cardinal
 
 universe u
 
-namespace E1154.CTM.Collapse
+namespace ForcingToolkit.CTM.Collapse
 
 /-- Downward Löwenheim–Skolem for `ZFSet.{u}` with a countable set of parameters. -/
 theorem exists_countable_elementarySubstructure_superset (s : Set ZFSet.{u})
@@ -276,7 +280,7 @@ theorem exists_ctm_generic_union (Q D : ZFSet.{u}) (E : Set ZFSet.{u})
   have hES : ∀ e ∈ E, e ∈ (S : Set ZFSet.{u}) := fun e he => hsS (by simp [s, he])
   have hext := isExtensionalIn_elementarySubstructure S
   let C : Set ZFSet.{u} := mostowskiCollapse (S : Set ZFSet.{u}) '' (S : Set ZFSet.{u})
-  haveI hC : TransitiveModel C := transitiveModel_mostowskiCollapse_elementarySubstructure S
+  have hC : TransitiveModel C := transitiveModel_mostowskiCollapse_elementarySubstructure S
   let M₀ : CTM.{u} := ⟨C, hScount.image _⟩
   have hTrans : IsTransitiveClass C := TransitiveModel.trans
   have hNe : C.Nonempty := TransitiveModel.nonempty
@@ -306,7 +310,8 @@ theorem exists_ctm_generic_union (Q D : ZFSet.{u}) (E : Set ZFSet.{u})
     · rintro ⟨ha, hb, hsub⟩
       exact ⟨a, ha, b, hb, rfl, hsub⟩
   have hleC : le₀ ∈ C :=
-    pairSep_mem (M := C) (P := fun a b => b ⊆ a) (Delta0Pred.subset hTrans hNe 1 0).toDefinable hP₀C hP₀C
+    pairSep_mem (M := C) (P := fun a b => b ⊆ a) (Delta0Pred.subset hTrans hNe 1 0).toDefinable
+      hP₀C hP₀C
   let poset : ForcingPoset M₀.carrier :=
     { P := P₀
       le := le₀
@@ -484,8 +489,9 @@ theorem exists_ctm_generic_union (Q D : ZFSet.{u}) (E : Set ZFSet.{u})
     obtain ⟨hqQ, hqS⟩ := (memP q).mp hqP
     exact ⟨q, hqG, (memD q hqQ hqS).mp hqD⟩
   · intro e he
-    have hπe : mostowskiCollapse (S : Set ZFSet.{u}) e = e := collapse_of_subset_omega hnat (hEω e he)
+    have hπe : mostowskiCollapse (S : Set ZFSet.{u}) e = e :=
+      collapse_of_subset_omega hnat (hEω e he)
     have heC : e ∈ C := ⟨e, hES e he, hπe⟩
     exact subset_genericExtension poset hG.one_mem heC
 
-end E1154.CTM.Collapse
+end ForcingToolkit.CTM.Collapse
