@@ -12,7 +12,9 @@ import E1154.CTM.Interfaces
 For every `0 < s < 1` there is a countable transitive model `N` of ZFC and a subfield `F` of `ℝ`
 whose code set belongs to `N` and whose dimension computed in `N` (`codeDimIn`, WP1) is `s`
 (`exists_ctm_subfield_codeDim`). Hence `¬ DichotomyIn N` for some countable transitive model `N`
-(`exists_ctm_not_dichotomyIn`).
+(`exists_ctm_not_dichotomyIn`), and any sentence implying the dichotomy in every countable
+transitive model fails in one (`exists_ctm_not_satisfies`, the `model_not` field of
+`IndependentOfZFC`).
 
 ## Construction
 
@@ -345,5 +347,19 @@ theorem exists_ctm_not_dichotomyIn : ∃ N : CTM.{u}, ¬ DichotomyIn N.carrier :
   · have h' := congrArg ENNReal.toReal (hdim.symm.trans h1)
     rw [hhalf] at h'
     norm_num at h'
+
+/-- The same, in the `ZFSet` form of the dichotomy. -/
+theorem exists_ctm_not_dichotomyInZF : ∃ N : CTM.{u}, ¬ DichotomyInZF N.carrier := by
+  obtain ⟨N, hN⟩ := exists_ctm_not_dichotomyIn.{u}
+  exact ⟨N, fun h => hN ((dichotomyInZF_iff N.carrier).mp h)⟩
+
+/-- **The `model_not` half of an independence bundle.** Any sentence which, in every countable
+transitive model, implies the dichotomy computed in that model fails in some countable transitive
+model. -/
+theorem exists_ctm_not_satisfies {φ : ZFFormula}
+    (hφ : ∀ N : CTM.{u}, Satisfies N.carrier φ → DichotomyIn N.carrier) :
+    ∃ N : CTM.{u}, ¬ Satisfies N.carrier φ := by
+  obtain ⟨N, hN⟩ := exists_ctm_not_dichotomyIn.{u}
+  exact ⟨N, fun h => hN (hφ N h)⟩
 
 end E1154.CTM.Mauldin
