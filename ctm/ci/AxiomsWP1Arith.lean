@@ -1,6 +1,7 @@
 import E1154.CTM.RealsArith
 import E1154.CTM.RealsSets
 import E1154.CTM.DimensionDef
+import E1154.CTM.AssemblyStubsCTM
 #print axioms ForcingToolkit.CTM.cut_ratCast
 #print axioms ForcingToolkit.CTM.cut_inv_of_pos
 #print axioms E1154.CTM.realsIn_ratCast
@@ -29,3 +30,5 @@ import E1154.CTM.DimensionDef
 #print axioms E1154.CTM.codeDim2In_le_of_bounded_parts
 #print axioms E1154.CTM.codeDim_union
 #print axioms E1154.CTM.codeDimIn_union
+#print axioms E1154.CTM.zcodeIn
+#print axioms E1154.CTM.lineCodeIn_zcode
