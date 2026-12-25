@@ -1,0 +1,59 @@
+name: "CTM route (Lean 4.37.0-rc1, topology-by-example@bc1c08a)"
+'on':
+  push:
+    branches: [main]
+    paths:
+      - 'ctm/**'
+      - 'core/E1154/**'
+      - 'ci/fetch-tbe.sh'
+      - '.github/workflows/ctm.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ctm-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  ctm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: bash ci/fetch-tbe.sh
+      - name: Restore the build cache (topology-by-example closure and our modules)
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          path: |
+            .tbe/lean/.lake
+            ctm/.lake/build
+          key: ctm-v1-${{ hashFiles('ctm/lean-toolchain') }}-tbe-bc1c08a-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ctm-v1-${{ hashFiles('ctm/lean-toolchain') }}-tbe-bc1c08a-
+      - working-directory: ctm
+        run: bash ci/install-lean.sh
+      - name: Build and check (iterand and other work packages)
+        working-directory: ctm
+        run: bash ci/check.sh
+      - name: Core sources under Lean 4.37 (port in progress; not blocking)
+        if: always()
+        continue-on-error: true
+        working-directory: ctm
+        run: lake build E1154Core 2>&1 | tee logs/core.txt
+      - name: Save the build cache, also after a failure
+        if: always()
+        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          path: |
+            .tbe/lean/.lake
+            ctm/.lake/build
+          key: ctm-v1-${{ hashFiles('ctm/lean-toolchain') }}-tbe-bc1c08a-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: ctm-logs
+          path: |
+            ctm/logs/*.txt
+            ctm/lake-manifest.json
+          if-no-files-found: warn

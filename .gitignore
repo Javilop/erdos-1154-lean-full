@@ -1,3 +1,6 @@
 .lake/
 build/
 logs/
+.tbe/
+ctm/.lake/
+ctm/logs/

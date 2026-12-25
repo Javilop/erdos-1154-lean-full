@@ -1,0 +1,28 @@
+name = "E1154CTM"
+version = "0.1.0"
+defaultTargets = ["E1154CTM"]
+
+# Same Lean and Mathlib as DRMacIver/topology-by-example@bc1c08a.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "d747d5237e0ed5c590edf2e8a9bf17702373c0a4"
+
+# DRMacIver/topology-by-example at commit bc1c08a364f3d55beca7e2b637ebbd1035ff1ab9,
+# subdirectory lean/ (Apache-2.0). CI fetches exactly that commit, shallow and sparse,
+# into ../.tbe (see ci/fetch-tbe.sh), instead of cloning the whole 1.2 GB repository.
+[[require]]
+name = "TopologyByExample"
+path = "../.tbe/lean"
+
+# The internal-model route: one subdirectory of E1154/CTM per work package.
+[[lean_lib]]
+name = "E1154CTM"
+globs = ["E1154.CTM.+"]
+
+# The core sources under Lean 4.37 (port in progress, WP1). Not a default target:
+# CI builds it in a separate step that may fail without blocking the rest.
+[[lean_lib]]
+name = "E1154Core"
+srcDir = "../core"
+globs = ["E1154.FiniteCore", "E1154.Dimension", "E1154.Codes", "E1154.Norm"]
