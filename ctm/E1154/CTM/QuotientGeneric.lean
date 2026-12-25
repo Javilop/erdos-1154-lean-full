@@ -243,6 +243,42 @@ theorem quotient_isGeneric : IsGeneric (π.quotient hG) G := by
       exact hno d' hd'R (R.le_trans hd'd hdr) (ZFSet.mem_sep.mpr
         ⟨hd'R, p, hpG.1, d, hdR, R.le_trans hd's (π.le_of_le hsp), hd'd, _, hckM, rfl, hF⟩)
 
+/-- Density transfers to the quotient: a ground-model definable property dense in `R`
+is dense in `R / G_P`. This is the shape of `TailForm.tf_dense`. -/
+theorem quotient_dense_of_dense {TF : ZFSet.{u} → Prop} (hTF : Definable1 M.carrier TF)
+    (hd : ∀ p ∈ R.P, ∃ q ∈ R.P, R.Le q p ∧ TF q) :
+    ∀ q ∈ (π.quotient hG).P, ∃ q' ∈ (π.quotient hG).P, (π.quotient hG).Le q' q ∧ TF q' := by
+  intro q hq
+  have hGP := π.isGeneric_genOn hG
+  obtain ⟨hqR, hfqG⟩ := π.mem_quotP.mp hq
+  have hPP := P.P_mem
+  have hRP := R.P_mem
+  have hgr := π.graph_mem
+  have hqM : q ∈ M.carrier := TransitiveModel.trans hRP hqR
+  have hfqM : π.f q ∈ M.carrier := TransitiveModel.trans hPP (π.f_mem q hqR)
+  have hDM : ZFSet.sep (fun s => (∃ q' ∈ R.P, TF q' ∧ R.Le q' q ∧ ZFSet.pair q' s ∈ π.graph) ∨
+      ¬ ∃ t ∈ P.P, P.Le t s ∧ P.Le t (π.f q)) P.P ∈ M.carrier :=
+    TransitiveModel.sep_mem_of_definable
+      (by zfdef [hTF, definable_le R, definable_le P]) hPP
+  obtain ⟨s, hsG, hsD⟩ := hGP.meets_dense _ hDM fun s0 hs0 => by
+    by_cases hc : ∃ t ∈ P.P, P.Le t s0 ∧ P.Le t (π.f q)
+    · obtain ⟨s1, hs1, hs10, hs1q⟩ := hc
+      obtain ⟨q1, hq1, hq1q, hq1s⟩ := π.amalg q hqR s1 hs1 hs1q
+      obtain ⟨q', hq', hq'1, hTFq'⟩ := hd q1 hq1
+      have h1 : P.Le (π.f q') s1 := by
+        have := π.f_mono (R.le_trans hq'1 hq1s)
+        rwa [π.f_id s1 hs1] at this
+      exact ⟨π.f q', ZFSet.mem_sep.mpr ⟨π.f_mem q' hq', Or.inl ⟨q', hq', hTFq',
+        R.le_trans hq'1 hq1q, (π.mem_graph q' hq' _).mpr rfl⟩⟩, P.le_trans h1 hs10⟩
+    · exact ⟨s0, ZFSet.mem_sep.mpr ⟨hs0, Or.inr hc⟩, P.le_refl s0 hs0⟩
+  obtain ⟨-, hs⟩ := ZFSet.mem_sep.mp hsD
+  rcases hs with ⟨q', hq', hTFq', hq'q, hgr'⟩ | hinc
+  · have hfs := (π.mem_graph q' hq' s).mp hgr'
+    have hq'Q : q' ∈ π.quotP G := π.mem_quotP.mpr ⟨hq', by rw [← hfs]; exact hsG.2⟩
+    exact ⟨q', hq'Q, (π.quotient_le_iff hG).mpr ⟨hq'Q, hq, hq'q⟩, hTFq'⟩
+  · obtain ⟨t, htG, hts, htq⟩ := hGP.directed hsG ⟨π.f_mem q hqR, hfqG⟩
+    exact (hinc ⟨t, htG.1, hts, htq⟩).elim
+
 end Projection
 
 end Quotient
