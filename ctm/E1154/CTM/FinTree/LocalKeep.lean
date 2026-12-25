@@ -32,6 +32,20 @@ variable [FinTreeIteration.{u}]
 
 open TreeIterLocal
 
+/-- Where the variables of the forcing relation go: the condition, the two names, the two
+fixed checks, the level and the four auxiliary checks. -/
+private def keepMap : ℕ → ℕ
+  | 0 => 7
+  | 1 => 9
+  | 2 => 10
+  | 3 => 0
+  | 4 => 1
+  | 5 => 6
+  | 6 => 2
+  | 7 => 3
+  | 8 => 4
+  | _ => 5
+
 private theorem definable_params {M : Set ZFSet.{u}} [TransitiveModel M]
     (R : ForcingPoset M) (φ : ZFFormula) :
     DefinablePred M (fun ρ ↦ Forces R φ (ρ 0) (params (ρ 1) (ρ 2) (ρ 3))) := by
@@ -39,9 +53,8 @@ private theorem definable_params {M : Set ZFSet.{u}} [TransitiveModel M]
   have hw := check_mem h0 (TransitiveModel.omega_mem (M := M))
   have hf := check_mem h0 (finSeqs_mem_of_mem (TransitiveModel.omega_mem (M := M)))
   have ha (i : ℕ) := check_mem h0 (FinTreeIteration.aux_mem M i)
-  have hf' := (((((((definable_forces R φ).reindex
-    (fun | 0 => 7 | 1 => 9 | 2 => 10 | 3 => 0 | 4 => 1 | 5 => 6 | 6 => 2 | 7 => 3 | 8 => 4
-      | _ => 5)).spec hw).spec hf).spec (ha 0)).spec (ha 1)).spec (ha 2)).spec (ha 3)
+  have hf' := ((((((((definable_forces R φ).reindex keepMap).spec hw).spec hf).spec (ha 0)).spec
+    (ha 1)).spec (ha 2)).spec (ha 3))
   have hc := (definable2_check h0).reindex (fun | 0 => 2 | _ => 0)
   refine (DefinablePred.ex (hc.and hf')).of_iff fun ρ hρ ↦ ?_
   constructor
