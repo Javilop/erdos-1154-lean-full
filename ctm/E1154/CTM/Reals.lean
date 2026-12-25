@@ -288,6 +288,11 @@ theorem lineGraph_projCode (e : PlaneCode) : lineGraph (projCode e) =
   · rintro ⟨p, q, h⟩
     exact ⟨_, h, rfl⟩
 
+theorem planeGraph_glue (e : ℕ → PlaneCode) (m0 : ℕ) : planeGraph (glue e m0) =
+    {t | m0 ≤ t.1 ∧ ∃ n ≤ t.1, t ∈ planeGraph (e n)} := by
+  ext t
+  exact mem_glue
+
 /-- The line code `c` belongs to `N`. -/
 def LineCodeIn (N : Set ZFSet.{u}) (c : LineCode) : Prop := Real N (lineGraph c)
 

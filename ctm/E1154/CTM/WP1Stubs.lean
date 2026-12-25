@@ -2,6 +2,7 @@ import Mathlib
 import E1154.CTM.Interfaces
 import E1154.CTM.RealsArith
 import E1154.CTM.RealsSets
+import E1154.CTM.DimensionIn
 
 /-!
 # WP1 interface stubs (statements fixed, proofs in progress)
@@ -60,12 +61,19 @@ theorem codeDimIn_le_of_bounded_parts {S : Set ℝ} {d : ℝ≥0∞} (hS : SetIn
 
 /-! ## Closure facts used by the assembly (for WP3) -/
 
+/-- The relation "the graph of a code of exponent `b` covering the part of `Y` in `[-n, n]²`" is
+definable over `N`, for a set `Y` of the plane of `N` (the input of the internal selector in
+`E1154.CTM.DimensionIn`). -/
+theorem definable_goodCode {Y : Set (ℝ × ℝ)} (hY : Set2In N Y) (b : ℚ) (hb : 0 < b) :
+    Definable2 N (GoodCode.{u} Y b) := by
+  sorry -- TODO(WP1)
+
 /-- Countable stability for a set of the plane of `N` (`Set2In N Y` is needed: the codes of the
 parts are chosen inside `N`). -/
 theorem codeDim2In_le_of_bounded_parts {Y : Set (ℝ × ℝ)} {d : ℝ≥0∞} (hY : Set2In N Y)
     (h : ∀ n : ℕ, codeDim2In N (Y ∩ (Icc (-(n : ℝ)) n ×ˢ Icc (-(n : ℝ)) n)) ≤ d) :
-    codeDim2In N Y ≤ d := by
-  sorry -- TODO(WP1)
+    codeDim2In N Y ≤ d :=
+  codeDim2In_le_of_bounded_parts_of_definable (fun b hb => definable_goodCode hY b hb) h
 
 /-! ## Definability of the code relations (for WP5) -/
 

@@ -1,5 +1,6 @@
 import E1154.CTM.RealsArith
 import E1154.CTM.RealsSets
+import E1154.CTM.DimensionIn
 #print axioms ForcingToolkit.CTM.cut_ratCast
 #print axioms ForcingToolkit.CTM.cut_inv_of_pos
 #print axioms E1154.CTM.realsIn_ratCast
@@ -19,3 +20,7 @@ import E1154.CTM.RealsSets
 #print axioms E1154.CTM.codeDim_le_codeDim2_sq
 #print axioms E1154.CTM.set2In_prod
 #print axioms E1154.CTM.set2In_inter_sq
+#print axioms E1154.CTM.exists_glued_codes
+#print axioms E1154.CTM.codeDim2In_le_of_bounded_parts_of_definable
+#print axioms E1154.CTM.exists_glue_exp
+#print axioms E1154.CTM.subset_limsupSet_glue

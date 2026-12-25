@@ -360,6 +360,69 @@ theorem lt_codeDim2_iff {avail : PlaneCode → Prop} {Y : Set (ℝ × ℝ)} {s :
     exact Real.rpow_le_rpow_of_exponent_le (by norm_num)
       (mul_le_mul_of_nonneg_right hbd' (by positivity))
 
+
+/-! ## Gluing a sequence of plane codes (countable stability) -/
+
+/-- Exponents can be raised. -/
+theorem hasExponent_of_le {κ : Type*} {c : ℕ → Finset κ} {b b' : ℝ} (h : HasExponent c b)
+    (hbb : b ≤ b') : HasExponent c b' := fun n hn =>
+  (h n hn).trans (Real.rpow_le_rpow_of_exponent_le (by norm_num)
+    (mul_le_mul_of_nonneg_right hbb (by positivity)))
+
+/-- The codes `e 0, …, e m` together at each level `m ≥ m0`, nothing below `m0`. -/
+def glue (e : ℕ → PlaneCode) (m0 : ℕ) : PlaneCode := fun m =>
+  if m0 ≤ m then (Finset.range (m + 1)).biUnion (fun n => e n m) else ∅
+
+theorem mem_glue {e : ℕ → PlaneCode} {m0 m : ℕ} {j : ℤ × ℤ} :
+    j ∈ glue e m0 m ↔ m0 ≤ m ∧ ∃ n ≤ m, j ∈ e n m := by
+  unfold glue
+  split_ifs with h
+  · simp only [Finset.mem_biUnion, Finset.mem_range, Nat.lt_succ_iff, h, true_and]
+  · simp only [Finset.notMem_empty, h, false_and]
+
+/-- Gluing codes of exponent `b` gives a code of any exponent `b' > b` (from some level on). -/
+theorem exists_glue_exp {e : ℕ → PlaneCode} {b b' : ℝ} (hb : b < b')
+    (he : ∀ n, HasExponent (e n) b) : ∃ m0, HasExponent (glue e m0) b' := by
+  obtain ⟨m0, hm0⟩ := exists_linear_le_rpow (sub_pos.mpr hb)
+  refine ⟨max m0 1, fun m hm => ?_⟩
+  unfold glue
+  split_ifs with h
+  · have hm1 : 1 ≤ m := le_trans (le_max_right _ _) h
+    have hlin : (m + 1 : ℝ) ≤ (2 : ℝ) ^ ((b' - b) * m) := by
+      have := hm0 m (le_trans (le_max_left _ _) h)
+      have hm0' : (0 : ℝ) ≤ m := by positivity
+      linarith
+    have hcard : ((Finset.range (m + 1)).biUnion (fun n => e n m)).card ≤
+        ∑ n ∈ Finset.range (m + 1), (e n m).card := Finset.card_biUnion_le
+    calc (((Finset.range (m + 1)).biUnion (fun n => e n m)).card : ℝ)
+        ≤ ∑ n ∈ Finset.range (m + 1), ((e n m).card : ℝ) := by exact_mod_cast hcard
+      _ ≤ ∑ _n ∈ Finset.range (m + 1), (2 : ℝ) ^ (b * m) :=
+          Finset.sum_le_sum fun n _ => he n m hm1
+      _ = (m + 1 : ℝ) * (2 : ℝ) ^ (b * m) := by
+          rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+          push_cast
+          ring
+      _ ≤ (2 : ℝ) ^ ((b' - b) * m) * (2 : ℝ) ^ (b * m) := by gcongr
+      _ = (2 : ℝ) ^ (b' * m) := by
+          rw [← Real.rpow_add (by norm_num)]
+          congr 1
+          ring
+  · simp only [Finset.card_empty, Nat.cast_zero]
+    positivity
+
+/-- The glued code covers every point covered by the code of its bounded part. -/
+theorem subset_limsupSet_glue {e : ℕ → PlaneCode} {Y : Set (ℝ × ℝ)} (m0 : ℕ)
+    (hY : ∀ n : ℕ, Y ∩ (Icc (-(n : ℝ)) n ×ˢ Icc (-(n : ℝ)) n) ⊆ limsupSet cell2 (e n)) :
+    Y ⊆ limsupSet cell2 (glue e m0) := by
+  intro p hp M
+  obtain ⟨n, hn⟩ := exists_nat_ge (max |p.1| |p.2|)
+  have hpn : p ∈ Y ∩ (Icc (-(n : ℝ)) n ×ˢ Icc (-(n : ℝ)) n) :=
+    ⟨hp, abs_le.mp ((le_max_left _ _).trans hn), abs_le.mp ((le_max_right _ _).trans hn)⟩
+  obtain ⟨m, hm, j, hj, hpj⟩ := hY n hpn (max M (max n m0))
+  refine ⟨m, le_trans (le_max_left _ _) hm, j, mem_glue.mpr ⟨?_, n, ?_, hj⟩, hpj⟩
+  · exact le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hm
+  · exact le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hm
+
 end
 
 end E1154.CTM
