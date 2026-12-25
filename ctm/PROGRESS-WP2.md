@@ -33,6 +33,8 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | `IterandReflect` | Lemma `reflect` (WP3's `StagesIn.Reflect`): `reflect_stage` in the statement agreed with WP3 (any spec with `AllPic`, `CHIn M.carrier`; `f` from reals to pairs of reals, `B ⊆ ω`; `B` and `restrict f (P(ω) ∩ N_α)` in the stage `N_α`), `iterSpec_reflect_stage`; the graph is coded by reals (`code`, `Tagged`, `codedGraph`, `decoded`) | done, CI green |
 | `IterandSlalom` | the generic slalom: `genNodes_level` (one node of each length), `genSlalom`, `genSlalom_isSlalom` (core `IsSlalom`), `genSlalom_slalomIn` (WP1's `SlalomIn`), `iterSpec_exists_slalom` (at every coordinate `α < ω₂`, a generic slalom over `N_α` in the final model) | done, CI green |
 | `IterandFront` | Lemma `one` inside a model (first step of `TailGeneric`): `exists_front_in` (for a dense open `E ∈ N`, `q ≤ₙ p` and finitely many `V w ∈ E` below `q`, one in every generic through `q`), `exists_reading` (if `p` forces `τ` into a ground set `a`, then `q ≤ₙ p` and a finite table `w ↦ b w ∈ a` with `V w ⊩ τ = b w`) | done, CI green |
+| `IterandTreeIter` | the fields of topology-by-example's `TreeIteration` that the iterand satisfies: `IterLeAt` (`≤ₙ` on codes), `IterLeAt.le`, `iterLeAt_refl`, `IterLeAt.trans`, `IterLeAt.mono`, `iterLeAt_fusion` (internal fusion sequences), `iterSpec_eval`, `iterSpec_allProper`; missing: `test` (pure `Δ₀` form of `LeN`) and `narrow` | done, CI green |
+| `IterandCoord` | the generic filter at a coordinate: `exists_step_coord` (keeps the last conjunct of `CSIterSucc.Stage.split`: `H` contains `val G_α (p α)` for every `p ∈ G` with `α ∈ dom p`), `iterSpec_exists_coord` (generic slalom, `IsSlalom`, `SlalomIn`, and the generic branch at `α` lies in the tree of every condition of `G` at `α`) | done, CI green |
 | `TailGeneric` (core `AssemblyStubs`), localization (S6) | the forcing input of Proposition `tail`; see "Long poles" below | hand-off |
 
 ## Log
@@ -47,7 +49,8 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | 21:11 | 2,550 | 190 | `IterandProper`: Axiom A inside every model, properness, `IsPicIn`; CI green on 4.37 first try (`e0b8fe8`) |
 | 21:18 | 2,718 | 200 | `IterandSpec`: the iteration `iterSpec`, `AllPic`, every iterand adds a real (`genBranch`), `ℵ₂`-c.c., alephs preserved, `𝔠 = ℵ₂` under `CH`; CI green on 4.37 first try (`194fb62`) |
 | 21:50 | 3,705 | 297 | `IterandStageReflect`, `IterandReflect` (Lemma `reflect`), `IterandSlalom` (generic slalom, `IsSlalom`, `SlalomIn`); CI green on 4.37 (`3f18b94`) |
-| 22:10 | 3,943 | 302 | `IterandFront`: Lemma `one` inside every model, front form and name-reading form; CI green on 4.37 first try (this commit) |
+| 22:10 | 3,943 | 302 | `IterandFront`: Lemma `one` inside every model, front form and name-reading form; CI green on 4.37 first try (`0bea186`) |
+| 22:25 | 4,192 | 313 | `IterandTreeIter` (the `TreeIteration` fields the iterand satisfies), `IterandCoord` (generic filter and branch at each coordinate, against the conditions of `G`); CI green on 4.37 (this commit) |
 
 ## Measured
 
@@ -81,11 +84,19 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
      - its field `test` needs `≤ₙ` as a pure `Δ₀` formula, while `LeN` is arithmetical through
        the norms.
 
-     The `Fusion*`/`Schedule*` files do not use `narrow`. Suggested route: parametrise them
-     over a class without `narrow`, as `IterandStageReflect` did for the Miller reflection, and
-     put that class in `lean-forcing-toolkit`. The `test` field is then needed only for the
-     uniformity across stages (`LocalUniform`), which can use the uniform formulas of
-     `IterandProper.def_leN`.
+     The fusion chain (`Basic`, `FusionChoice`, `FusionSequence`, `FusionStage`,
+     `FusionInternal`, `FusionGood`, `FusionAssembly`, `Fusion`, `LocalBasic`, `LocalUniform`,
+     `LocalKeep`, `ScheduleHistory`, `ScheduleChoice`, `ScheduleFusion`, `Schedule`: about
+     1,700 lines) does not use `narrow`. It uses `test` only in `LocalUniform.uniform_formula`,
+     which needs one `ZFFormula` defining `≤ₙ` in every generic extension. Suggested route:
+     - parametrise that chain over a class without `narrow`, with "one formula defines `leAt`
+       in every transitive model" in place of `pure`/`test_iff`, as `IterandStageReflect` did
+       for the Miller reflection, and put it in `lean-forcing-toolkit`;
+     - instantiate it with `IterandTreeIter`.
+
+     The missing piece for the instance is a uniform formula for `LeN`. `IterandProper.def_leN`
+     and WP1's `ArithBridge` give one formula per model (`DefinablePred N`), not one for all
+     models. One option is a uniform version of `ArithBridge` for primitive recursive matrices.
   3. Table form and freezing: canonical evaluation of the readings at each coordinate, as in
      §5.3 "The limit", and legal histories.
   4. Lemma `thin` and the genericity argument, with WP5's `GoodThin` and `noHit_iff_rows`.
