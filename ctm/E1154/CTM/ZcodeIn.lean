@@ -10,7 +10,7 @@ import E1154.CTM.AssemblyUnion
 `S_k` shifted by `z · 2^{N_k}` for the integers `z ∈ [-k, k]`. Membership in its graph is a
 formula in the graph of `S` with natural-number arithmetic only (`mem_lineGraph_zcode`): the
 integer `z` is a difference `z₁ - z₂` with `z₁, z₂ ≤ k`, and `e_k` is primitive recursive
-(`primrec_ex`). topology-by-example's `rdef` then puts the graph in every transitive model
+(`nat_primrec_ex`). topology-by-example's `rdef` then puts the graph in every transitive model
 containing `S` (`zcodeIn`).
 
 **Search record (25 Dec 2026).** topology-by-example@`bc1c08a`: `FiniteNorm.Definable`
@@ -44,7 +44,7 @@ theorem pair_mem_flatP {T : Set (ℕ × ℕ)} {a b : ℕ} : Nat.pair a b ∈ fla
 
 /-! ## The exponents `e_k` are primitive recursive -/
 
-theorem primrec_ex : Nat.Primrec ex := by
+theorem nat_primrec_ex : Nat.Primrec ex := by
   have hpow : Primrec₂ (fun _ e : ℕ => 2 ^ e) :=
     ((Primrec₂.unpaired'.mp Nat.Primrec.pow).comp (Primrec.const 2) Primrec.snd).to₂
   have h : Primrec (fun t => Nat.rec (motive := fun _ => ℕ) 16 (fun _ e => 2 ^ e) t) :=
@@ -56,7 +56,7 @@ theorem primrec_ex : Nat.Primrec ex := by
 
 theorem term_ex {N : Set ZFSet.{u}} [TransitiveModel N] {t : (ℕ → ZFSet.{u}) → ℕ}
     (ht : Term N t) : Term N (fun ρ => ex (t ρ)) :=
-  Term.primrec primrec_ex ht
+  Term.primrec nat_primrec_ex ht
 
 /-! ## The graph of `zcode S K` in natural-number arithmetic -/
 
