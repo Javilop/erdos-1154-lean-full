@@ -1,6 +1,7 @@
 import Mathlib
 import E1154.Model
 import E1154.Numbers
+import E1154.Explicit
 
 /-!
 # Main theorem (conditional form)

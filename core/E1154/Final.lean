@@ -110,10 +110,11 @@ theorem len_le (ℓ n : ℕ) (hℓ : ℓ0 ≤ ℓ) : (P.lst ℓ0 n ℓ).length �
 
 /-! ## Stabilized tables -/
 
-def stop (g : ℕ) : ℕ := Classical.choose (stabilizes (P.within ℓ0 hG) g)
+/-- The least time after which group `g` sees no more successes. -/
+def stop (g : ℕ) : ℕ := Nat.find (stabilizes (P.within ℓ0 hG) g)
 
 theorem stop_spec (g : ℕ) : ∀ t ≥ P.stop ℓ0 hG g, ¬ Before (P.flog ℓ0) g t :=
-  Classical.choose_spec (stabilizes (P.within ℓ0 hG) g)
+  Nat.find_spec (stabilizes (P.within ℓ0 hG) g)
 
 theorem settle (μ : Move I) (u : ℕ) (hu : P.stop ℓ0 hG (μ.2 - ℓ0) ≤ u) :
     (P.tab ℓ0 u).offer μ = (P.tab ℓ0 (P.stop ℓ0 hG (μ.2 - ℓ0))).offer μ := by
@@ -134,6 +135,17 @@ def Tstar : Tables I where
 
 theorem Tstar_eq (μ : Move I) (u : ℕ) (hu : P.stop ℓ0 hG (μ.2 - ℓ0) ≤ u) :
     (P.tab ℓ0 u).offer μ = (P.Tstar ℓ0 hG).offer μ := P.settle ℓ0 hG μ u hu
+
+/-- **The stabilized tables are eventual values** of the process tables. -/
+theorem Tstar_offer_eq_iff (μ : Move I) (x : Path I) (v : Finset Opt) :
+    (P.Tstar ℓ0 hG).offer μ x = v ↔ ∃ u₀, ∀ u ≥ u₀, (P.tab ℓ0 u).offer μ x = v := by
+  constructor
+  · rintro rfl
+    exact ⟨P.stop ℓ0 hG (μ.2 - ℓ0), fun u hu => by rw [P.Tstar_eq ℓ0 hG μ u hu]⟩
+  · rintro ⟨u₀, hu₀⟩
+    have h := P.Tstar_eq ℓ0 hG μ (max u₀ (P.stop ℓ0 hG (μ.2 - ℓ0))) (le_max_right _ _)
+    rw [← h]
+    exact hu₀ _ (le_max_left _ _)
 
 theorem Tstar_sub (μ : Move I) (x : Path I) : (P.Tstar ℓ0 hG).offer μ x ⊆ P.T.offer μ x :=
   P.tab_anti ℓ0 (Nat.zero_le _) μ x
@@ -184,6 +196,17 @@ theorem lst_final (ℓ u : ℕ) (hℓ : ℓ0 ≤ ℓ) (hu : P.stop ℓ0 hG (ℓ 
   apply P.stop_spec ℓ0 hG (ℓ - ℓ0 + 1) u' hu'
   rw [P.before_iff]
   exact ⟨hs, by omega⟩
+
+/-- **The final lists are eventual values** of the process lists. -/
+theorem Lfin_eq_iff (ℓ : ℕ) (hℓ : ℓ0 ≤ ℓ) (L : List ((ℝ × ℝ) × ℕ)) :
+    P.Lfin ℓ0 hG ℓ = L ↔ ∃ u₀, ∀ u ≥ u₀, P.lst ℓ0 u ℓ = L := by
+  constructor
+  · rintro rfl
+    exact ⟨P.stop ℓ0 hG (ℓ - ℓ0 + 1), fun u hu => P.lst_final ℓ0 hG ℓ u hℓ hu⟩
+  · rintro ⟨u₀, hu₀⟩
+    have h := P.lst_final ℓ0 hG ℓ (max u₀ (P.stop ℓ0 hG (ℓ - ℓ0 + 1))) hℓ (le_max_right _ _)
+    rw [← h]
+    exact hu₀ _ (le_max_left _ _)
 
 theorem Lfin_len (ℓ : ℕ) (hℓ : ℓ0 ≤ ℓ) : (P.Lfin ℓ0 hG ℓ).length ≤ P.cap ℓ :=
   P.len_le ℓ0 hG ℓ _ hℓ

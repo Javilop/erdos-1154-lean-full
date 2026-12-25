@@ -156,24 +156,17 @@ theorem excCode_exp
     _ = _ := by field_simp
 
 include hG in
-/-- **Theorem 6 for one setup**, from the numerical facts. -/
-theorem conclusion (hQ : ∀ k ≥ ℓ0, 2 * k ≤ Qk k)
-    (hMark : ∀ ℓ ≥ ℓ0, ∀ j ∈ P.grp ℓ, ∀ I0 ⊆ P.meshPairs j,
-      ((P.Mark j I0).card : ℝ) ≤ 2 ^ (P.b' * P.bs j))
-    (hcnt : ∀ ℓ ≥ ℓ0, ∀ n : ℕ, P.Ac * Nk ℓ ≤ n →
-      ((n + 1 : ℝ) * P.Jb ℓ * (P.K * (P.cap ℓ + 1) ^ P.K)) * 2 ^ (P.b' * n) ≤ 2 ^ (P.d * n))
-    (hLO : LittleO P.epsL)
-    (hJb : ∀ ℓ j, P.bs j < P.Ac * Nk (ℓ + 1) → j < P.Jb ℓ) :
-    ∃ y ∈ P.Y, ∃ T' : Tables I, Thinning P.T T' ∧ (∃ ε, LittleO ε ∧ LossBound P.T T' ε) ∧
-      ∃ q > (1 : ℝ), ∃ j₁, ∀ x, T'.Legal x → ∀ j ≥ j₁, ¬ HitTest P.R q P.C P.c y x j := by
-  -- a parameter outside the limsup of the exceptions
-  have hexp := P.excCode_exp ℓ0 hG hMark hcnt
-  obtain ⟨y, hyY, hyL⟩ := Set.not_subset.mp (P.hYd _ hexp)
-  have hyL' : ∃ N, ∀ n ≥ N, ∀ Qd ∈ P.excCode ℓ0 hG n, y ∉ cell2 n Qd := by
-    by_contra hc
-    push Not at hc
-    exact hyL hc
-  obtain ⟨N, hN⟩ := hyL'
+/-- **The final tables for one parameter.** For a parameter `y ∈ Y` that eventually avoids the
+exception code (from level `N` on), the explicit final tables `finalT` thin `T` with loss
+`epsL` and are never hit after a cutoff. -/
+theorem final_props (hJb : ∀ ℓ j, P.bs j < P.Ac * Nk (ℓ + 1) → j < P.Jb ℓ)
+    (y : ℝ × ℝ) (hyY : y ∈ P.Y) (N : ℕ)
+    (hN : ∀ n ≥ N, ∀ Qd ∈ P.excCode ℓ0 hG n, y ∉ cell2 n Qd)
+    (hQ1 : ∀ k ≥ max ℓ0 N, 2 * k ≤ Qk k) :
+    let T' := P.finalT (P.Tstar ℓ0 hG) (max ℓ0 N) y hQ1
+    Thinning P.T T' ∧ LossBound P.T T' P.epsL ∧
+      ∃ j₁, ∀ x, T'.Legal x → ∀ j ≥ j₁, ¬ HitTest P.R P.q P.C P.c y x j := by
+  intro T'
   set ℓ1 := max ℓ0 N
   have hout : ∀ ℓ ≥ ℓ1, y ∉ P.Exc ℓ ((P.Lfin ℓ0 hG ℓ).map Prod.fst) := by
     intro ℓ hℓ hin
@@ -194,9 +187,7 @@ theorem conclusion (hQ : ∀ k ≥ ℓ0, 2 * k ≤ Qk k)
   set Ts := P.Tstar ℓ0 hG
   have hA : ∀ ℓ ≥ ℓ1, P.AvoidStart Ts ℓ y := fun ℓ hℓ =>
     P.avoid_final ℓ0 hG ℓ (by omega) y hyY (hout ℓ hℓ)
-  have hQ1 : ∀ k ≥ ℓ1, 2 * k ≤ Qk k := fun k hk => hQ k (by omega)
-  set T' := P.finalT Ts ℓ1 y hQ1
-  refine ⟨y, hyY, T', ?_, ⟨P.epsL, hLO, ?_⟩, P.q, P.q_gt_one, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro μ x S hS
     exact P.Tstar_sub ℓ0 hG μ x ((P.fSub_spec Ts ℓ1 y μ x).1 (mem_keep.mp hS).1)
   · intro μ x _
@@ -245,6 +236,31 @@ theorem conclusion (hQ : ∀ k ≥ ℓ0, 2 * k ≤ Qk k)
       exact mem_filter.mpr ⟨mem_range.mpr (hJb ℓ j hspec), hlo, hspec⟩
     intro hhit
     exact P.final_avoid Ts ℓ1 y hQ1 ℓ hℓ1 (hA ℓ hℓ1) x hx ⟨j, hjg, hhit⟩
+
+include hG in
+/-- **Theorem 6 for one setup**, from the numerical facts, when the exception code is one of
+the available codes. -/
+theorem conclusion (hQ : ∀ k ≥ ℓ0, 2 * k ≤ Qk k)
+    (hMark : ∀ ℓ ≥ ℓ0, ∀ j ∈ P.grp ℓ, ∀ I0 ⊆ P.meshPairs j,
+      ((P.Mark j I0).card : ℝ) ≤ 2 ^ (P.b' * P.bs j))
+    (hcnt : ∀ ℓ ≥ ℓ0, ∀ n : ℕ, P.Ac * Nk ℓ ≤ n →
+      ((n + 1 : ℝ) * P.Jb ℓ * (P.K * (P.cap ℓ + 1) ^ P.K)) * 2 ^ (P.b' * n) ≤ 2 ^ (P.d * n))
+    (hLO : LittleO P.epsL)
+    (hJb : ∀ ℓ j, P.bs j < P.Ac * Nk (ℓ + 1) → j < P.Jb ℓ)
+    (hcodes : P.excCode ℓ0 hG ∈ P.codes) :
+    ∃ y ∈ P.Y, ∃ T' : Tables I, Thinning P.T T' ∧ (∃ ε, LittleO ε ∧ LossBound P.T T' ε) ∧
+      ∃ q > (1 : ℝ), ∃ j₁, ∀ x, T'.Legal x → ∀ j ≥ j₁, ¬ HitTest P.R q P.C P.c y x j := by
+  -- a parameter outside the limsup of the exceptions
+  have hexp := P.excCode_exp ℓ0 hG hMark hcnt
+  obtain ⟨y, hyY, hyL⟩ := Set.not_subset.mp (P.hYd _ hcodes hexp)
+  have hyL' : ∃ N, ∀ n ≥ N, ∀ Qd ∈ P.excCode ℓ0 hG n, y ∉ cell2 n Qd := by
+    by_contra hc
+    push Not at hc
+    exact hyL hc
+  obtain ⟨N, hN⟩ := hyL'
+  have hQ1 : ∀ k ≥ max ℓ0 N, 2 * k ≤ Qk k := fun k hk => hQ k (by omega)
+  obtain ⟨h1, h2, h3⟩ := P.final_props ℓ0 hG hJb y hyY N hN hQ1
+  exact ⟨y, hyY, _, h1, ⟨P.epsL, hLO, h2⟩, P.q, P.q_gt_one, h3⟩
 
 end Setup
 

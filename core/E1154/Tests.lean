@@ -75,12 +75,16 @@ def surv (j : ℕ) (L : List (ℝ × ℝ)) (T : Finset ℕ) : Finset (ℕ × ℕ
 def Exc (ℓ : ℕ) (L : List (ℝ × ℝ)) : Set (ℝ × ℝ) :=
   ⋃ j ∈ P.grp ℓ, ⋃ T ∈ P.subs L.length, ⋃ Qd ∈ P.Mark j (P.surv j L T), cell2 (P.bs j) Qd
 
-/-- Moves read by digit `i`. -/
-def digitDeps (i : ℕ) : Finset (Move I) := Classical.choose (P.R.finite i)
+/-- Moves read by digit `i`: the essential coordinates of the digit. -/
+def digitDeps (i : ℕ) : Finset (Move I) := essOf (P.R.digit i) (Classical.choose (P.R.finite i))
+
+/-- **The moves read by a digit are canonical**: its essential coordinates. -/
+theorem mem_digitDeps_iff {i : ℕ} {μ : Move I} : μ ∈ P.digitDeps i ↔ Essential (P.R.digit i) μ :=
+  mem_essOf (Classical.choose_spec (P.R.finite i))
 
 theorem digitDeps_spec (i : ℕ) (x y : Path I) (h : ∀ μ ∈ P.digitDeps i, x μ = y μ) :
     P.R.digit i x = P.R.digit i y :=
-  Classical.choose_spec (P.R.finite i) x y h
+  essOf_eq (Classical.choose_spec (P.R.finite i)) x y h
 
 /-- Moves read by the tests of group `ℓ`, together with `(i_*, ℓ)`. -/
 def Sl (ℓ : ℕ) : Finset (Move I) :=

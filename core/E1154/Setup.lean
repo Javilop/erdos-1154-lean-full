@@ -4,7 +4,9 @@ import E1154.Closure
 /-!
 # The data of Theorem 6 and the constants of §2 and §4
 
-`Setup I` bundles the hypotheses of `TableLemma` for one table system. The constants
+`Setup I` bundles the hypotheses of `TableLemma` for one table system, with two data
+fields: a selector `sel` on subsets of `Y` (used by the process instead of a choice) and the
+set `codes` of available plane codes in the dimension hypothesis `hYd`. The constants
 follow the paper: `δ = d - 2t`, `q = 1 + δ/(16t)`, `ε = δ/32`, `b = 2t + δ/2`,
 `b' = 2t + 5δ/8`, `b'' = 2t + 3δ/4`, so that `2qt + 4ε < b < b' < b'' < d` (equation (exps));
 `K > (2q+2)/(b'-b)` (equation (K)); `A > 4/ε`; `Q_ℓ = 2^{N_ℓ^{1/4}}`;
@@ -38,9 +40,15 @@ structure Setup (I : Type) [LinearOrder I] where
   hc : HasExponent c t
   Y : Set (ℝ × ℝ)
   hY : Y ⊆ box C
+  /-- A selector on the subsets of `Y` (data: the process picks its parameters with it). -/
+  sel : Set (ℝ × ℝ) → ℝ × ℝ
+  sel_mem : ∀ S ⊆ Y, S.Nonempty → sel S ∈ S
   d : ℝ
   hd : 2 * t < d
-  hYd : ∀ e : PlaneCode, HasExponent e d → ¬ Y ⊆ limsupSet cell2 e
+  /-- The plane codes available (all codes for `tableLemma`; the codes of a model for the
+  relative form `tableLemma_rel`). -/
+  codes : Set PlaneCode
+  hYd : ∀ e ∈ codes, HasExponent e d → ¬ Y ⊆ limsupSet cell2 e
 
 /-- `log₂ Q_k = N_k^{1/4}`. -/
 def lq (k : ℕ) : ℕ := 2 ^ (ex k / 4)

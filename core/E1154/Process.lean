@@ -231,16 +231,19 @@ def Cond (ℓ0 : ℕ) (s : St I) (t : ℕ) : Prop :=
   ∃ y ∈ P.Y, y ∉ P.Exc (vis ℓ0 t) ((s.lst (vis ℓ0 t)).map Prod.fst) ∧
     ¬ P.AvoidStart s.tab (vis ℓ0 t) y
 
-/-- The chosen successful parameter. -/
-def pick (ℓ0 : ℕ) (s : St I) (t : ℕ) : ℝ × ℝ :=
-  if h : P.Cond ℓ0 s t then Classical.choose h else 0
+/-- The successful parameters at time `t`. -/
+def candidates (ℓ0 : ℕ) (s : St I) (t : ℕ) : Set (ℝ × ℝ) :=
+  {y | y ∈ P.Y ∧ y ∉ P.Exc (vis ℓ0 t) ((s.lst (vis ℓ0 t)).map Prod.fst) ∧
+    ¬ P.AvoidStart s.tab (vis ℓ0 t) y}
+
+/-- The chosen successful parameter: the selector applied to the candidates. -/
+def pick (ℓ0 : ℕ) (s : St I) (t : ℕ) : ℝ × ℝ := P.sel (P.candidates ℓ0 s t)
 
 theorem pick_spec {ℓ0 : ℕ} {s : St I} {t : ℕ} (h : P.Cond ℓ0 s t) :
     P.pick ℓ0 s t ∈ P.Y ∧ P.pick ℓ0 s t ∉ P.Exc (vis ℓ0 t) ((s.lst (vis ℓ0 t)).map Prod.fst) ∧
       ¬ P.AvoidStart s.tab (vis ℓ0 t) (P.pick ℓ0 s t) := by
-  unfold pick; rw [dif_pos h]
-  obtain ⟨h1, h2, h3⟩ := Classical.choose_spec h
-  exact ⟨h1, h2, h3⟩
+  obtain ⟨y, hy, h2, h3⟩ := h
+  exact P.sel_mem (P.candidates ℓ0 s t) (fun z hz => hz.1) ⟨y, hy, h2, h3⟩
 
 /-- Append to group `ℓ`, clear larger groups. -/
 def newLst (L : ℕ → List ((ℝ × ℝ) × ℕ)) (ℓ : ℕ) (r : (ℝ × ℝ) × ℕ) :

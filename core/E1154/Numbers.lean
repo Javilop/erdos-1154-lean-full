@@ -635,19 +635,32 @@ theorem good_eventually : ∃ ℓ0, (∀ ℓ ≥ ℓ0, P.Good ℓ) ∧
     have := P.bs_of_grp hj
     exact hM0 j (by omega) I0 hI0
 
-theorem main : ∃ y ∈ P.Y, ∃ T' : Tables I, Thinning P.T T' ∧
+/-- **Theorem 6 for one setup**, when every exception code is available. -/
+theorem main (hcodes : ∀ ℓ0 (hG : ∀ ℓ ≥ ℓ0, P.Good ℓ), P.excCode ℓ0 hG ∈ P.codes) :
+    ∃ y ∈ P.Y, ∃ T' : Tables I, Thinning P.T T' ∧
     (∃ ε, LittleO ε ∧ LossBound P.T T' ε) ∧
     ∃ q > (1 : ℝ), ∃ j₁, ∀ x, T'.Legal x → ∀ j ≥ j₁, ¬ HitTest P.R q P.C P.c y x j := by
   obtain ⟨ℓ0, hG, hcnt, hMark⟩ := P.good_eventually
   exact P.conclusion ℓ0 hG (fun k _ => two_le_Qk k) hMark hcnt P.littleO_epsL P.Jb_spec
+    (hcodes ℓ0 hG)
 
 end Setup
+
+/-- A selector on the subsets of a set of the plane (by choice; `tableLemma` only). -/
+def choiceSel (S : Set (ℝ × ℝ)) : ℝ × ℝ := if h : S.Nonempty then h.some else 0
+
+theorem choiceSel_mem (S : Set (ℝ × ℝ)) (h : S.Nonempty) : choiceSel S ∈ S := by
+  unfold choiceSel
+  rw [dif_pos h]
+  exact h.some_mem
 
 /-- **Theorem 6 (table lemma)**, proved. -/
 theorem tableLemma : TableLemma := by
   intro I _ _ _ i₀ least T A R rate avoid C t hC ht ht1 c hc Y hY hd
   obtain ⟨d, hd, hYd⟩ := hd
-  exact (Setup.mk i₀ least T A R rate avoid C t hC ht ht1 c hc Y hY d hd hYd).main
+  exact (Setup.mk i₀ least T A R rate avoid C t hC ht ht1 c hc Y hY choiceSel
+    (fun S _ h => choiceSel_mem S h) d hd Set.univ (fun e _ he => hYd e he)).main
+    (fun _ _ => Set.mem_univ _)
 
 end
 

@@ -247,73 +247,185 @@ theorem bounded_of_card {A : Finset Opt} (b : ℕ) (h : ∀ S ∈ A, S.card ≤ 
   have := h S hS
   omega
 
+/-! ## Choices of least code
+
+The rules of the game choose, among finitely many candidates, the one of least binary code
+(`fcode D = ∑ i ∈ D, 2^i` for a finite set of naturals, `gcode G = fcode (G.image fcode)` for
+a finite family of them). Both codes are injective, so each choice is determined by its
+specification (`leastCode_eq_iff`): the rules are explicit functions of the offers, which is
+what the internal-model route needs. -/
+
+/-- The binary code of a finite set of naturals (topology-by-example's `FilterMiller.code`). -/
+def fcode (D : Finset ℕ) : ℕ := ∑ i ∈ D, 2 ^ i
+
+/-- The code of a finite family of finite sets of naturals. -/
+def gcode (G : Finset (Finset ℕ)) : ℕ := fcode (G.image fcode)
+
+theorem fcode_injective : Function.Injective fcode := Finset.equivBitIndices.symm.injective
+
+theorem gcode_injective : Function.Injective gcode := fun G G' h => by
+  have h' := fcode_injective h
+  ext S
+  constructor
+  · intro hS
+    obtain ⟨S', hS', hS'S⟩ := Finset.mem_image.mp (h' ▸ Finset.mem_image_of_mem fcode hS)
+    rwa [fcode_injective hS'S] at hS'
+  · intro hS
+    obtain ⟨S', hS', hS'S⟩ := Finset.mem_image.mp (h' ▸ Finset.mem_image_of_mem fcode hS)
+    rwa [fcode_injective hS'S] at hS'
+
+/-- The element of least code among the elements of `s` satisfying `p`, or `dflt` if there is
+none. -/
+def leastCode {α : Type*} (code : α → ℕ) (s : Finset α) (p : α → Prop) (dflt : α) : α :=
+  if h : (s.filter p).Nonempty then Classical.choose ((s.filter p).exists_min_image code h)
+  else dflt
+
+theorem leastCode_spec {α : Type*} {code : α → ℕ} {s : Finset α} {p : α → Prop} (dflt : α)
+    (h : ∃ a ∈ s, p a) :
+    leastCode code s p dflt ∈ s ∧ p (leastCode code s p dflt) ∧
+      ∀ b ∈ s, p b → code (leastCode code s p dflt) ≤ code b := by
+  obtain ⟨a, ha, hpa⟩ := h
+  have hne : (s.filter p).Nonempty := ⟨a, mem_filter.mpr ⟨ha, hpa⟩⟩
+  unfold leastCode
+  rw [dif_pos hne]
+  obtain ⟨hm, hmin⟩ := Classical.choose_spec ((s.filter p).exists_min_image code hne)
+  exact ⟨(mem_filter.mp hm).1, (mem_filter.mp hm).2,
+    fun b hb hpb => hmin b (mem_filter.mpr ⟨hb, hpb⟩)⟩
+
+theorem leastCode_neg {α : Type*} {code : α → ℕ} {s : Finset α} {p : α → Prop} (dflt : α)
+    (h : ¬ ∃ a ∈ s, p a) : leastCode code s p dflt = dflt := by
+  unfold leastCode
+  rw [dif_neg]
+  rintro ⟨a, ha⟩
+  exact h ⟨a, (mem_filter.mp ha).1, (mem_filter.mp ha).2⟩
+
+/-- **The choice is explicit**: for an injective code, the element of least code is the unique
+candidate whose code is at most the code of every candidate. -/
+theorem leastCode_eq_iff {α : Type*} {code : α → ℕ} (hc : Function.Injective code)
+    {s : Finset α} {p : α → Prop} (dflt : α) (h : ∃ a ∈ s, p a) {a : α} :
+    leastCode code s p dflt = a ↔ a ∈ s ∧ p a ∧ ∀ b ∈ s, p b → code a ≤ code b := by
+  have hs := leastCode_spec (code := code) dflt h
+  constructor
+  · rintro rfl
+    exact hs
+  · rintro ⟨ha, hpa, hmin⟩
+    exact hc (le_antisymm (hs.2.2 a ha hpa) (hmin _ hs.1 hs.2.1))
+
 /-! ## Rules derived from the labels -/
 
-/-- Hit's choice at a level below `j` (an option whose continuation is Hit-winning). -/
+/-- Hit's choice at a level below `j` (an option whose continuation is Hit-winning): the one
+of least code. -/
 def hitChoiceR (F : Finset Opt) (φ : Opt → Prop) (dflt : Opt) : Opt :=
-  if h : ∃ S ∈ F, ¬ φ S then Classical.choose h else dflt
+  leastCode fcode F (fun S => ¬ φ S) dflt
 
 theorem hitChoiceR_spec {F : Finset Opt} {φ : Opt → Prop} (dflt : Opt) (h : ∃ S ∈ F, ¬ φ S) :
-    hitChoiceR F φ dflt ∈ F ∧ ¬ φ (hitChoiceR F φ dflt) := by
-  unfold hitChoiceR; rw [dif_pos h]; exact Classical.choose_spec h
+    hitChoiceR F φ dflt ∈ F ∧ ¬ φ (hitChoiceR F φ dflt) :=
+  ⟨(leastCode_spec dflt h).1, (leastCode_spec dflt h).2.1⟩
 
 theorem hitChoiceR_mem {F : Finset Opt} {φ : Opt → Prop} {dflt : Opt} (hd : dflt ∈ F) :
     hitChoiceR F φ dflt ∈ F := by
   by_cases h : ∃ S ∈ F, ¬ φ S
   · exact (hitChoiceR_spec dflt h).1
-  · unfold hitChoiceR; rw [dif_neg h]; exact hd
+  · unfold hitChoiceR; rw [leastCode_neg dflt h]; exact hd
 
-/-- Hit's requirement at level `j`: a witness for the norm of the losing family. -/
+/-- The condition on Hit's requirement at level `j`. -/
+def HitReqC (j : ℕ) (F : Finset Opt) (φ : Opt → Prop) (D : Finset ℕ) : Prop :=
+  D.card = wd j (F.filter φ) ∧ Miss (F.filter φ) D
+
+/-- Hit's requirement at level `j`: a witness for the norm of the losing family, the one of
+least code. -/
 def hitReqR (j : ℕ) (F : Finset Opt) (φ : Opt → Prop) : Finset ℕ :=
-  if h : ∃ D ⊆ words j, D.card = wd j (F.filter φ) ∧ Miss (F.filter φ) D then
-    Classical.choose h else ∅
+  leastCode fcode (words j).powerset (HitReqC j F φ) ∅
 
 theorem hitReqR_spec {j : ℕ} {F : Finset Opt} {φ : Opt → Prop} (hb : BoundedIn (words j) F) :
     hitReqR j F φ ⊆ words j ∧ (hitReqR j F φ).card = wd j (F.filter φ) ∧
       Miss (F.filter φ) (hitReqR j F φ) := by
-  have h : ∃ D ⊆ words j, D.card = wd j (F.filter φ) ∧ Miss (F.filter φ) D :=
-    (hb.mono (filter_subset φ F)).witness
-  unfold hitReqR; rw [dif_pos h]; exact Classical.choose_spec h
+  obtain ⟨D, hD, hc, hm⟩ := (hb.mono (filter_subset φ F)).witness
+  have hs := leastCode_spec (code := fcode) (p := HitReqC j F φ) ∅
+    ⟨D, mem_powerset.mpr hD, hc, hm⟩
+  exact ⟨mem_powerset.mp hs.1, hs.2.1.1, hs.2.1.2⟩
 
 theorem hitReqR_sub (j : ℕ) (F : Finset Opt) (φ : Opt → Prop) : hitReqR j F φ ⊆ words j := by
-  unfold hitReqR
-  split
-  next h => exact (Classical.choose_spec h).1
-  next => exact empty_subset _
+  by_cases h : ∃ D ∈ (words j).powerset, HitReqC j F φ D
+  · exact mem_powerset.mp (leastCode_spec (code := fcode) ∅ h).1
+  · unfold hitReqR; rw [leastCode_neg ∅ h]; exact empty_subset _
 
-/-- Avoid's subfamily at level `j`. -/
+/-- The condition on Avoid's subfamily at level `j`. -/
+def AvoidSubC (j : ℕ) (Q : ℕ → ℕ) (F : Finset Opt) (φ : Opt → Prop) (G : Finset Opt) : Prop :=
+  wd j F ≤ Q j * wd j G ∧ ∀ S ∈ G, φ S
+
+/-- The condition on Avoid's requirement at a level `k > j`. -/
+def AvoidReqC (Q : ℕ → ℕ) (k : ℕ) (F : Finset Opt) (φ : Opt → Prop) (D : Finset ℕ) : Prop :=
+  D.card * (Q k * Q k) ≤ wd k F ∧ ∀ S ∈ F, D ⊆ S → φ S
+
+/-- Avoid's subfamily at level `j`: the admissible one of least code, else `F`. -/
 def avoidSubR (j : ℕ) (Q : ℕ → ℕ) (F : Finset Opt) (φ : Opt → Prop) : Finset Opt :=
-  if h : ∃ G ⊆ F, wd j F ≤ Q j * wd j G ∧ ∀ S ∈ G, φ S then Classical.choose h else F
+  leastCode gcode F.powerset (AvoidSubC j Q F φ) F
 
-/-- Avoid's requirement at a level `k > j`. -/
+/-- Avoid's requirement at a level `k > j`: the admissible one of least code, else `∅`. -/
 def avoidReqR (Q : ℕ → ℕ) (k : ℕ) (F : Finset Opt) (φ : Opt → Prop) : Finset ℕ :=
-  if h : ∃ D ⊆ words k, D.card * (Q k * Q k) ≤ wd k F ∧ ∀ S ∈ F, D ⊆ S → φ S then
-    Classical.choose h else ∅
+  leastCode fcode (words k).powerset (AvoidReqC Q k F φ) ∅
+
+/-- **Avoid's subfamily is explicit**: when an admissible subfamily exists, it is the
+admissible one of least `gcode`. -/
+theorem avoidSubR_eq_least {j : ℕ} {Q : ℕ → ℕ} {F : Finset Opt} {φ : Opt → Prop}
+    (h : ∃ G ⊆ F, AvoidSubC j Q F φ G) {G : Finset Opt} :
+    avoidSubR j Q F φ = G ↔ G ⊆ F ∧ AvoidSubC j Q F φ G ∧
+      ∀ G' ⊆ F, AvoidSubC j Q F φ G' → gcode G ≤ gcode G' := by
+  obtain ⟨G0, hG0, hc⟩ := h
+  rw [avoidSubR, leastCode_eq_iff gcode_injective F ⟨G0, mem_powerset.mpr hG0, hc⟩]
+  simp only [Finset.mem_powerset]
+
+theorem avoidSubR_neg {j : ℕ} {Q : ℕ → ℕ} {F : Finset Opt} {φ : Opt → Prop}
+    (h : ¬ ∃ G ⊆ F, AvoidSubC j Q F φ G) : avoidSubR j Q F φ = F := by
+  rw [avoidSubR, leastCode_neg]
+  simpa only [Finset.mem_powerset] using h
+
+/-- **Avoid's requirement is explicit**: when an admissible requirement exists, it is the
+admissible one of least `fcode`. -/
+theorem avoidReqR_eq_least {Q : ℕ → ℕ} {k : ℕ} {F : Finset Opt} {φ : Opt → Prop}
+    (h : ∃ D ⊆ words k, AvoidReqC Q k F φ D) {D : Finset ℕ} :
+    avoidReqR Q k F φ = D ↔ D ⊆ words k ∧ AvoidReqC Q k F φ D ∧
+      ∀ D' ⊆ words k, AvoidReqC Q k F φ D' → fcode D ≤ fcode D' := by
+  obtain ⟨D0, hD0, hc⟩ := h
+  rw [avoidReqR, leastCode_eq_iff fcode_injective ∅ ⟨D0, mem_powerset.mpr hD0, hc⟩]
+  simp only [Finset.mem_powerset]
+
+theorem avoidReqR_neg {Q : ℕ → ℕ} {k : ℕ} {F : Finset Opt} {φ : Opt → Prop}
+    (h : ¬ ∃ D ⊆ words k, AvoidReqC Q k F φ D) : avoidReqR Q k F φ = ∅ := by
+  rw [avoidReqR, leastCode_neg]
+  simpa only [Finset.mem_powerset] using h
 
 theorem avoidSubR_spec {F : Finset Opt} {φ : Opt → Prop}
     (h : ∃ G ⊆ F, wd j F ≤ Q j * wd j G ∧ ∀ S ∈ G, φ S) :
     avoidSubR j Q F φ ⊆ F ∧ wd j F ≤ Q j * wd j (avoidSubR j Q F φ) ∧
       ∀ S ∈ avoidSubR j Q F φ, φ S := by
-  unfold avoidSubR; rw [dif_pos h]; exact Classical.choose_spec h
+  obtain ⟨G, hG, hc⟩ := h
+  have hs := leastCode_spec (code := gcode) (p := AvoidSubC j Q F φ) F
+    ⟨G, mem_powerset.mpr hG, hc⟩
+  exact ⟨mem_powerset.mp hs.1, hs.2.1.1, hs.2.1.2⟩
 
 theorem avoidSubR_keep {F : Finset Opt} {φ : Opt → Prop} (hQ : 1 ≤ Q j) :
     avoidSubR j Q F φ ⊆ F ∧ wd j F ≤ Q j * wd j (avoidSubR j Q F φ) := by
   by_cases h : ∃ G ⊆ F, wd j F ≤ Q j * wd j G ∧ ∀ S ∈ G, φ S
   · exact ⟨(avoidSubR_spec j Q h).1, (avoidSubR_spec j Q h).2.1⟩
-  · unfold avoidSubR; rw [dif_neg h]
+  · rw [avoidSubR_neg h]
     exact ⟨subset_rfl, by nlinarith⟩
 
 theorem avoidReqR_spec {k : ℕ} {F : Finset Opt} {φ : Opt → Prop}
     (h : ∃ D ⊆ words k, D.card * (Q k * Q k) ≤ wd k F ∧ ∀ S ∈ F, D ⊆ S → φ S) :
     avoidReqR Q k F φ ⊆ words k ∧ (avoidReqR Q k F φ).card * (Q k * Q k) ≤ wd k F ∧
       ∀ S ∈ F, avoidReqR Q k F φ ⊆ S → φ S := by
-  unfold avoidReqR; rw [dif_pos h]; exact Classical.choose_spec h
+  obtain ⟨D, hD, hc⟩ := h
+  have hs := leastCode_spec (code := fcode) (p := AvoidReqC Q k F φ) ∅
+    ⟨D, mem_powerset.mpr hD, hc⟩
+  exact ⟨mem_powerset.mp hs.1, hs.2.1.1, hs.2.1.2⟩
 
 theorem avoidReqR_cost {k : ℕ} {F : Finset Opt} {φ : Opt → Prop} :
     avoidReqR Q k F φ ⊆ words k ∧ (avoidReqR Q k F φ).card * (Q k * Q k) ≤ wd k F := by
   by_cases h : ∃ D ⊆ words k, D.card * (Q k * Q k) ≤ wd k F ∧ ∀ S ∈ F, D ⊆ S → φ S
   · exact ⟨(avoidReqR_spec Q h).1, (avoidReqR_spec Q h).2.1⟩
-  · unfold avoidReqR; rw [dif_neg h]; simp
+  · rw [avoidReqR_neg h]; simp
 
 /-! ## One-step consequences of a Hit-winning position -/
 

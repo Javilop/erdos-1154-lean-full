@@ -106,10 +106,19 @@ theorem anchor_offer_eq (Tn : Tables I) (ℓ : ℕ) (x x' : Path I)
 
 /-! ## Low moves and their codes -/
 
-def Fk (k : ℕ) : Finset I := Classical.choose (P.A.few k)
+theorem lowFinite (k : ℕ) : {i | P.A.L i ≤ k}.Finite := by
+  obtain ⟨F, hF, _⟩ := P.A.few k
+  exact F.finite_toSet.subset fun i hi => hF i hi
 
-theorem Fk_spec (k : ℕ) : (∀ i, P.A.L i ≤ k → i ∈ P.Fk k) ∧ (P.Fk k).card ≤ k + 1 :=
-  Classical.choose_spec (P.A.few k)
+/-- The indices activated by level `k`, as a finite set (canonical). -/
+def Fk (k : ℕ) : Finset I := (P.lowFinite k).toFinset
+
+theorem mem_Fk {k : ℕ} {i : I} : i ∈ P.Fk k ↔ P.A.L i ≤ k := (P.lowFinite k).mem_toFinset
+
+theorem Fk_spec (k : ℕ) : (∀ i, P.A.L i ≤ k → i ∈ P.Fk k) ∧ (P.Fk k).card ≤ k + 1 := by
+  obtain ⟨F, hF, hc⟩ := P.A.few k
+  exact ⟨fun i hi => P.mem_Fk.mpr hi,
+    (card_le_card fun i hi => hF i (P.mem_Fk.mp hi)).trans hc⟩
 
 /-- Active moves of level `< ℓ`. -/
 def lowSet (ℓ : ℕ) : Finset (Move I) :=
