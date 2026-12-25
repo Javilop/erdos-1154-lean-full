@@ -2,7 +2,6 @@ import E1154.CTM.AssemblyUnion
 import E1154.CTM.FinalSentence
 import E1154.CTM.FinalReflect
 import E1154.CTM.FinalIteration
-import E1154.CTM.ExcDataPrim
 
 #print axioms E1154.CTM.union_bound_in
 #print axioms E1154.CTM.dichotomy_in
@@ -25,4 +24,3 @@ import E1154.CTM.ExcDataPrim
 #print axioms E1154.CTM.Iterand.stageGeneric_spec
 #print axioms E1154.CTM.Iterand.consistentWithZFC_of_renWang
 #print axioms E1154.CTM.Iterand.consistentWithZFC_of_parts
-#print axioms E1154.CTM.exists_excData
