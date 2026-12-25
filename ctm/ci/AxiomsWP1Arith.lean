@@ -1,6 +1,6 @@
 import E1154.CTM.RealsArith
 import E1154.CTM.RealsSets
-import E1154.CTM.DimensionIn
+import E1154.CTM.DimensionDef
 #print axioms ForcingToolkit.CTM.cut_ratCast
 #print axioms ForcingToolkit.CTM.cut_inv_of_pos
 #print axioms E1154.CTM.realsIn_ratCast
@@ -24,3 +24,6 @@ import E1154.CTM.DimensionIn
 #print axioms E1154.CTM.codeDim2In_le_of_bounded_parts_of_definable
 #print axioms E1154.CTM.exists_glue_exp
 #print axioms E1154.CTM.subset_limsupSet_glue
+#print axioms E1154.CTM.goodCode_iff
+#print axioms E1154.CTM.definable_goodCode
+#print axioms E1154.CTM.codeDim2In_le_of_bounded_parts

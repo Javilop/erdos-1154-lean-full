@@ -2,7 +2,7 @@ import Mathlib
 import E1154.CTM.Interfaces
 import E1154.CTM.RealsArith
 import E1154.CTM.RealsSets
-import E1154.CTM.DimensionIn
+import E1154.CTM.DimensionDef
 
 /-!
 # WP1 interface stubs (statements fixed, proofs in progress)
@@ -11,7 +11,8 @@ Every placeholder proof here is marked `-- TODO(WP1)` and will be replaced by a 
 `E1154.CTM.Reals*` / `E1154.CTM.Dimension*` without changing the statement. Proved so far and
 moved out: the field operations on `RealsIn N`, `codeDimIn_le_one`, `codeDim2In_le_two` and
 `codeDimIn_le_codeDim2In_sq` (`E1154.CTM.RealsArith`), `set2In_prod` and `set2In_inter_sq`
-(`E1154.CTM.RealsSets`), and `Set2In.fst_mem` (`E1154.CTM.Reals`). Other work packages
+(`E1154.CTM.RealsSets`), `codeDim2In_le_of_bounded_parts` (`E1154.CTM.DimensionDef`), and
+`Set2In.fst_mem` (`E1154.CTM.Reals`). Other work packages
 may build on these statements now; their axiom reports will show `sorryAx` until WP1 lands.
 -/
 
@@ -61,19 +62,6 @@ theorem codeDimIn_le_of_bounded_parts {S : Set ℝ} {d : ℝ≥0∞} (hS : SetIn
 
 /-! ## Closure facts used by the assembly (for WP3) -/
 
-/-- The relation "the graph of a code of exponent `b` covering the part of `Y` in `[-n, n]²`" is
-definable over `N`, for a set `Y` of the plane of `N` (the input of the internal selector in
-`E1154.CTM.DimensionIn`). -/
-theorem definable_goodCode {Y : Set (ℝ × ℝ)} (hY : Set2In N Y) (b : ℚ) (hb : 0 < b) :
-    Definable2 N (GoodCode.{u} Y b) := by
-  sorry -- TODO(WP1)
-
-/-- Countable stability for a set of the plane of `N` (`Set2In N Y` is needed: the codes of the
-parts are chosen inside `N`). -/
-theorem codeDim2In_le_of_bounded_parts {Y : Set (ℝ × ℝ)} {d : ℝ≥0∞} (hY : Set2In N Y)
-    (h : ∀ n : ℕ, codeDim2In N (Y ∩ (Icc (-(n : ℝ)) n ×ˢ Icc (-(n : ℝ)) n)) ≤ d) :
-    codeDim2In N Y ≤ d :=
-  codeDim2In_le_of_bounded_parts_of_definable (fun b hb => definable_goodCode hY b hb) h
 
 /-! ## Definability of the code relations (for WP5) -/
 
