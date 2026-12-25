@@ -44,14 +44,25 @@ axioms; core CI builds them through the `E1154.+` globs.
 | Game of one group on codes; simulation theorem against `avoidWin` | `CodedGame.lean` | done |
 | Linear inequalities through dyadic cuts | `CutArith.lean` | done |
 | Hit test on codes (`hitC`, `termC`), arithmetical, equal to `HitTest` / `term` | `CodedTest.lean` | done |
-| Coded closure `U` (essential deps from row codes, index order oracle) | `CodedClosure.lean` | next |
-| Thinning row code, `Cond`, `Exc`, marks, one step | | planned |
+| Coded closure `U` (essential deps from row codes, index order oracle), `AvoidStart` | `CodedClosure.lean` | done |
+| Row code of a thinning, arithmetical (`thinRowC_iff`, `arith_thinRowC`) | `CodedThin.lean` | done |
+| Nonempty polygons through dyadic points (compactness) | `DyadicPoly.lean` | done |
+| `Exc`, marks, survivors on codes (`excC_iff`, `arith_excC`); list oracles `7`, `8` | `CodedExc.lean` | done |
+| `Cond`, candidates, one step, state packing | `CodedStep.lean` | next |
 | Run inside `N`; `Tstar`, `Lfin`, `excCode`, `finalT` | | planned |
-| Definability over `N` (bridge `Arith → DefinablePred`, internal recursion) | `ctm/E1154/CTM/Definable/` | planned |
+| Bridge `Arith → DefinablePred`, `Real N` (WP1: `arith_definable`, `arith_real`) | `ctm/E1154/CTM/Definable/ArithBridge.lean` | done (WP1) |
+| Internal recursion, eventual values, `tableLemmaIn` | `ctm/E1154/CTM/Definable/` | planned |
 
 All files above are in `core/E1154/CTM/`.
 
-## Plan for the rest
+## Oracle conventions
+
+`0` row code of the tables; `1` digit code; `2`, `3` dyadic cuts of the parameter `y`
+(`IsCutCode`); `4` line graph (`⟪n, ⟪ia, ib⟫⟫ ↦ ia - ib ∈ c n`); `5` order of `I` pulled back
+along `ι`; `6` range of `ι`; `7`, `8` cuts of the coordinates of the list `L` of previous
+parameters (section `{n | ⟪i, n⟫ ∈ O 7}` is the cut of `L[i].1`).
+
+## Plan for the rest (done items kept for reference)
 
 1. `CodedClosure`: `ν ∈ deps T μ` is Σ1 in the row code (two functional pieces that differ only
    at `ν` and determine different offers). From it, `cl T (Sl ℓ)` as a sorted list of move codes
