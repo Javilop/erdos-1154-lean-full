@@ -135,4 +135,53 @@ theorem iterSpec_eval (M : CTM.{u}) {ξ : ZFSet.{u}} (hξ : ξ ∈ aleph2In M.ca
 theorem iterSpec_allProper (M : CTM.{u}) : CSIterAllProper M (iterSpec M) :=
   (iterSpec_allPic M).proper
 
+/-- **The antichain clause with a finite set**, inside the model: below every condition and for
+every `k` there is a `≤ₖ`-refinement compatible only with the members of a finite set of the
+model. This is the proof of the antichain clause of `iterPoset_isAxiomA`, which records only
+countability. -/
+theorem exists_finite_compat_in {x : ZFSet.{u}} (hx : x ∈ iterP N) (k : ℕ) {A : ZFSet.{u}}
+    (hA : A ∈ N) (hanti : (iterPoset N).IsAntichain A) :
+    ∃ q ∈ iterP N, pNorm.LeN k (rd (List ℕ) q) (rd (List ℕ) x) ∧
+      ∃ Z ∈ N, IsFiniteIn N Z ∧ ∀ a ∈ A, (iterPoset N).Compat q a → a ∈ Z := by
+  classical
+  obtain ⟨hpR, hpc, -⟩ := rd_of_mem_iterP hx
+  have hAP : ∀ y ∈ A, y ∈ iterP N := fun y hy ↦ hanti.1 hy
+  have hAω : ∀ y ∈ A, y ⊆ ZFSet.omega := fun y hy ↦ by
+    obtain ⟨T, -, -, rfl⟩ := mem_iterP.mp (hAP y hy)
+    exact st_subset T
+  have hanti' : ∀ a ∈ ASet A, ∀ b ∈ ASet A, pNorm.Compat {T | Real N T} a b → a = b := by
+    intro a ha b hb hab
+    have ha' : (st a : ZFSet.{u}) ∈ A := ha
+    have hb' : (st b : ZFSet.{u}) ∈ A := hb
+    by_contra hne
+    exact hanti.2 _ ha' _ hb' (fun h ↦ hne (eq_of_st_eq h))
+      ((compat_st_iff (hAP _ ha') (hAP _ hb')).mpr hab)
+  obtain ⟨q, hq𝒞, hqc, hqle, hfin⟩ := CappedNorm.exists_finite_compat (Φ := pNorm)
+    (𝒞 := {T | Real N T}) (𝒜 := ASet A) (p := rd (List ℕ) x) (n := k) hanti'
+    (fun T hT w ↦ real_cone hT w) (fun U hU U' hU' ↦ real_union hU hU') real_empty
+    (fun t ↦ real_unmarked hA hAω hpR k t) hpc
+  have hqR : Real N q := hq𝒞
+  have hqP : (st q : ZFSet.{u}) ∈ iterP N := mem_iterP.mpr ⟨q, hqR, hqc, rfl⟩
+  obtain ⟨Z, hZ, hZf, hZe⟩ := exists_isFiniteIn (hfin.toFinset.image st) fun y hy ↦ by
+    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hy
+    have ha' : (st a : ZFSet.{u}) ∈ A := (hfin.mem_toFinset.mp ha).1
+    exact trans hA ha'
+  refine ⟨st q, hqP, by rw [rd_st]; exact hqle, Z, hZ, hZf, fun y hyA hc ↦ ?_⟩
+  obtain ⟨T, -, -, rfl⟩ := mem_iterP.mp (hAP _ hyA)
+  have hT : T ∈ {a ∈ ASet A | pNorm.Compat {T | Real N T} q a} :=
+    ⟨hyA, (compat_st_iff hqP (hAP _ hyA)).mp hc⟩
+  rw [hZe, Finset.mem_image]
+  exact ⟨T, hfin.mem_toFinset.mpr hT, rfl⟩
+
+/-- **Narrowing with a finite set**, the form of `TreeIteration.narrow` that the iterand
+satisfies: an `n`-refinement compatible only with finitely many members of a given antichain
+of the model. (`TreeIteration.narrow` asks instead for at most `width n` colours.) -/
+theorem iterLeAt_narrowFin {T : ZFSet.{u}} (hT : T ∈ (iterPoset N).P) (n : ℕ) {A : ZFSet.{u}}
+    (hA : A ∈ N) (hanti : (iterPoset N).IsAntichain A) :
+    ∃ S, IterLeAt N (zfNat n) S T ∧
+      ∃ C ∈ N, IsFiniteIn N C ∧ ∀ a ∈ A, (iterPoset N).Compat S a → a ∈ C := by
+  obtain ⟨q, hqP, hqle, Z, hZ, hZf, hZ'⟩ := exists_finite_compat_in hT n hA hanti
+  have e : de ℕ (zfNat.{u} n) = n := nt_zfNat n
+  exact ⟨q, ⟨hqP, hT, by rw [e]; exact hqle⟩, Z, hZ, hZf, hZ'⟩
+
 end E1154.CTM.Iterand

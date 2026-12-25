@@ -43,3 +43,4 @@ import E1154.CTM.IterandCoord
 #print axioms E1154.CTM.Iterand.iterSpec_allProper
 #print axioms E1154.CTM.Iterand.exists_step_coord
 #print axioms E1154.CTM.Iterand.iterSpec_exists_coord
+#print axioms E1154.CTM.Iterand.iterLeAt_narrowFin
