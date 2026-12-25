@@ -195,6 +195,68 @@ theorem win_map {β' : Type*} (g' : FinGame β' O) (e : β' → β)
       rw [← hext b S hd hS]
       exact ih _ (h ▸ g'.rank_ext b S hd) _ rfl
 
+/-- Simulation on a family of good states closed under the moves of `g'`. -/
+theorem win_map_on {β' : Type*} (g' : FinGame β' O) (e : β' → β) (Good : β' → Prop)
+    (hGood : ∀ b S, Good b → ¬ g'.done b → S ∈ g'.opts b → Good (g'.ext b S))
+    (hdone : ∀ b, Good b → (g'.done b ↔ g.done (e b)))
+    (hleaf : ∀ b, Good b → g'.done b → (g'.leaf b ↔ g.leaf (e b)))
+    (hopts : ∀ b, Good b → ¬ g'.done b → g'.opts b = g.opts (e b))
+    (hext : ∀ b S, Good b → ¬ g'.done b → S ∈ g'.opts b → e (g'.ext b S) = g.ext (e b) S)
+    (hstep : ∀ b φ, Good b → ¬ g'.done b → (g'.step b φ ↔ g.step (e b) φ)) :
+    ∀ b, Good b → (g'.win b ↔ g.win (e b)) := by
+  intro b
+  induction h : g'.rank b using Nat.strong_induction_on generalizing b with
+  | _ n ih =>
+    intro hb
+    by_cases hd : g'.done b
+    · rw [g'.win_done hd, g.win_done ((hdone b hb).mp hd), hleaf b hb hd]
+    · have hd' : ¬ g.done (e b) := fun h' => hd ((hdone b hb).mpr h')
+      rw [g'.win_step hd, g.win_step hd', hstep b _ hb hd]
+      apply g.step_congr
+      intro S hS
+      rw [← hopts b hb hd] at hS
+      rw [← hext b S hb hd hS]
+      exact ih _ (h ▸ g'.rank_ext b S hd) _ rfl (hGood b S hb hd hS)
+
+/-- Reachable states are the ends of finite chains of offered moves. -/
+theorem reach_iff_chain (b₀ b : β) : g.Reach b₀ b ↔ ∃ (ss : List β) (os : List O),
+    ss.length = os.length + 1 ∧ ss[0]? = some b₀ ∧ ss[os.length]? = some b ∧
+    ∀ i < os.length, ∃ c c' S, ss[i]? = some c ∧ os[i]? = some S ∧ ss[i + 1]? = some c' ∧
+      ¬ g.done c ∧ S ∈ g.opts c ∧ g.ext c S = c' := by
+  constructor
+  · intro h
+    induction h with
+    | start => exact ⟨[b₀], [], rfl, rfl, rfl, fun i hi => absurd hi (Nat.not_lt_zero _)⟩
+    | @ext c S _ hd hS ih =>
+      obtain ⟨ss, os, hlen, h0, hlast, hchain⟩ := ih
+      refine ⟨ss ++ [g.ext c S], os ++ [S], by simp [hlen], ?_, ?_, ?_⟩
+      · rw [List.getElem?_append_left (by omega)]; exact h0
+      · rw [List.getElem?_append_right (by simp; omega)]; simp [hlen]
+      · intro i hi
+        simp only [List.length_append, List.length_singleton] at hi
+        rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
+        · obtain ⟨d, d', T, h1, h2, h3, h4⟩ := hchain i hi
+          refine ⟨d, d', T, ?_, ?_, ?_, h4⟩
+          · rw [List.getElem?_append_left (by omega)]; exact h1
+          · rw [List.getElem?_append_left (by omega)]; exact h2
+          · rw [List.getElem?_append_left (by omega)]; exact h3
+        · refine ⟨c, g.ext c S, S, ?_, ?_, ?_, hd, hS, rfl⟩
+          · rw [List.getElem?_append_left (by omega)]; exact hlast
+          · rw [List.getElem?_append_right (le_refl _)]; simp
+          · rw [List.getElem?_append_right (by omega)]; simp [hlen]
+  · rintro ⟨ss, os, hlen, h0, hlast, hchain⟩
+    suffices key : ∀ i ≤ os.length, ∀ c, ss[i]? = some c → g.Reach b₀ c from
+      key _ le_rfl b hlast
+    intro i
+    induction i with
+    | zero => intro _ c hc; rw [h0] at hc; cases hc; exact Reach.start
+    | succ i ih =>
+      intro hi c hc
+      obtain ⟨d, d', T, h1, h2, h3, h4, h5, h6⟩ := hchain i (by omega)
+      rw [hc] at h3; cases h3
+      rw [← h6]
+      exact Reach.ext (ih (by omega) d h1) h4 h5
+
 end FinGame
 
 end E1154.CTM
