@@ -32,6 +32,7 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | `IterandStageReflect` | generic, namespace `ForcingToolkit.CTM.StageReflect`: topology-by-example's Miller reflection (`Miller/Reflect{Stage,Early,Continuity,Tests,Trace}`) parametrised by any `spec` with `AllPic` over `CH` (stages of `generic_upTo`; `Trace` for any countable ground set): `reflect` (definable increasing tests reflect to one stage of uncountable cofinality), `trace_eventually`, `trace_sound`, `trace_early_def`, `appears`, `earlier`, `uniform` | done, CI green; to be mirrored into `lean-forcing-toolkit` once its CTM package depends on topology-by-example |
 | `IterandReflect` | Lemma `reflect` (WP3's `StagesIn.Reflect`): `reflect_stage` in the statement agreed with WP3 (any spec with `AllPic`, `CHIn M.carrier`; `f` from reals to pairs of reals, `B ⊆ ω`; `B` and `restrict f (P(ω) ∩ N_α)` in the stage `N_α`), `iterSpec_reflect_stage`; the graph is coded by reals (`code`, `Tagged`, `codedGraph`, `decoded`) | done, CI green |
 | `IterandSlalom` | the generic slalom: `genNodes_level` (one node of each length), `genSlalom`, `genSlalom_isSlalom` (core `IsSlalom`), `genSlalom_slalomIn` (WP1's `SlalomIn`), `iterSpec_exists_slalom` (at every coordinate `α < ω₂`, a generic slalom over `N_α` in the final model) | done, CI green |
+| `IterandFront` | Lemma `one` inside a model (first step of `TailGeneric`): `exists_front_in` (for a dense open `E ∈ N`, `q ≤ₙ p` and finitely many `V w ∈ E` below `q`, one in every generic through `q`), `exists_reading` (if `p` forces `τ` into a ground set `a`, then `q ≤ₙ p` and a finite table `w ↦ b w ∈ a` with `V w ⊩ τ = b w`) | done, CI green |
 | `TailGeneric` (core `AssemblyStubs`), localization (S6) | the forcing input of Proposition `tail`; see "Long poles" below | hand-off |
 
 ## Log
@@ -45,7 +46,8 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | 20:45 | 1,950 | 160 | `IterandPoset`: the iterand as a `BoundedQSet.Described` poset in every model; CI green on 4.37 (`285e76a`) |
 | 21:11 | 2,550 | 190 | `IterandProper`: Axiom A inside every model, properness, `IsPicIn`; CI green on 4.37 first try (`e0b8fe8`) |
 | 21:18 | 2,718 | 200 | `IterandSpec`: the iteration `iterSpec`, `AllPic`, every iterand adds a real (`genBranch`), `ℵ₂`-c.c., alephs preserved, `𝔠 = ℵ₂` under `CH`; CI green on 4.37 first try (`194fb62`) |
-| 21:50 | 3,705 | 297 | `IterandStageReflect`, `IterandReflect` (Lemma `reflect`), `IterandSlalom` (generic slalom, `IsSlalom`, `SlalomIn`); CI green on 4.37 (this commit) |
+| 21:50 | 3,705 | 297 | `IterandStageReflect`, `IterandReflect` (Lemma `reflect`), `IterandSlalom` (generic slalom, `IsSlalom`, `SlalomIn`); CI green on 4.37 (`3f18b94`) |
+| 22:10 | 3,943 | 302 | `IterandFront`: Lemma `one` inside every model, front form and name-reading form; CI green on 4.37 first try (this commit) |
 
 ## Measured
 
@@ -57,16 +59,34 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 ## Blockers and long poles
 
 - The definability layer (S3, S4 inside the model) is done: `IterandPoset`, `IterandProper`.
+- S6 (localization) is not needed by the final certificate: `FinalTheorem.consistentWithZFC_of_stages`
+  asks for `Trap`, `Reflect`, `IsSlalom` and `SlalomIn` only.
 - **Long pole: `TailGeneric`** (core `AssemblyStubs.lean`, assigned to WP2). It is the forcing
   half of Proposition `tail`: §5.3 (fusion of the iteration into table form with `θ` activated
-  first), §6 (freezing the branches below `θ`), Lemma `thin` with the maximum principle, and a
-  genericity argument with a dense set of the ground model (definable because `GoodThin` is
-  arithmetical in the row codes, `AssemblyRows.noHit_iff_rows`). It needs continuous reading of
-  names for the countable support iteration (every real of the final model read by finite tables
-  from countably many coordinates). topology-by-example's countable support framework has no
-  such reading (scout verdict: NO), so this is new work, estimated at several thousand lines.
-  Suggested order: (1) reading of names for one iterand from `IterandTree` fusion (`LeN`,
-  `fusion`, fronts); (2) the same for `csIterPoset`, by induction on the support with
-  `CSIterSucc.Stage.split`; (3) freezing and table form; (4) the dense set and genericity, with
-  WP5's `GoodThin`.
+  first), §6 (freezing the branches below `θ`), Lemma `thin`, and genericity through a dense set
+  of the ground model (definable because `GoodThin` is arithmetical in the row codes,
+  `AssemblyRows.noHit_iff_rows`). Two prerequisites outside WP2: the concrete `Coding` of a
+  stage `N_θ` (WP3/WP1), against which `TailGeneric` must be proved, and WP5's `tableLemmaIn`.
+  Estimated at several thousand lines. Plan:
+  1. Lemma `one` for one iterand: **done** (`IterandFront.exists_reading`).
+  2. Lemma `iteration` and the fusion of §5.3 for `csIterPoset`. topology-by-example already
+     has this machinery for its class `TreeIteration` (`TreeIteration/Fusion.lean`
+     `treeIterFusion`, `ScheduleFusion.lean` `treeIter_fusion_meet`, `ScheduleHistory.lean`:
+     dovetailed protection of finitely many coordinates per round, exactly the paper's
+     schedule; about 2,800 lines with `FusionMix*`, `Local*`). Our iterand cannot instantiate
+     `TreeIteration` as it stands, for two reasons:
+     - its field `narrow` bounds the colours of an antichain by `width n`, a function of `n`
+       only, while `≤ₙ` here keeps every node up to the height `ell n T`, whose number depends
+       on `T`;
+     - its field `test` needs `≤ₙ` as a pure `Δ₀` formula, while `LeN` is arithmetical through
+       the norms.
+
+     The `Fusion*`/`Schedule*` files do not use `narrow`. Suggested route: parametrise them
+     over a class without `narrow`, as `IterandStageReflect` did for the Miller reflection, and
+     put that class in `lean-forcing-toolkit`. The `test` field is then needed only for the
+     uniformity across stages (`LocalUniform`), which can use the uniform formulas of
+     `IterandProper.def_leN`.
+  3. Table form and freezing: canonical evaluation of the readings at each coordinate, as in
+     §5.3 "The limit", and legal histories.
+  4. Lemma `thin` and the genericity argument, with WP5's `GoodThin` and `noHit_iff_rows`.
 - No blockers.

@@ -5,6 +5,7 @@ import E1154.CTM.IterandProper
 import E1154.CTM.IterandSpec
 import E1154.CTM.IterandReflect
 import E1154.CTM.IterandSlalom
+import E1154.CTM.IterandFront
 
 -- WP2: the main results so far use only the standard axioms.
 #print axioms E1154.CTM.Iterand.CappedNorm.LeN.trans
@@ -33,3 +34,5 @@ import E1154.CTM.IterandSlalom
 #print axioms E1154.CTM.Iterand.genSlalom_isSlalom
 #print axioms E1154.CTM.Iterand.genSlalom_slalomIn
 #print axioms E1154.CTM.Iterand.iterSpec_exists_slalom
+#print axioms E1154.CTM.Iterand.exists_front_in
+#print axioms E1154.CTM.Iterand.exists_reading
