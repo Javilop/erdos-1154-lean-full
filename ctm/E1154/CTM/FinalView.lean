@@ -58,7 +58,7 @@ theorem view_facts (N : Set ZFSet.{u}) [TransitiveModel N] : (view N).Facts wher
   dim1_le_one S := codeDimIn_le_one S
   dim2_le_two Y := codeDim2In_le_two Y
   dim1_le_dim2_sq _ hS := codeDimIn_le_codeDim2In_sq hS
-  dim2_le_of_bounded_parts _ _ _ h := codeDim2In_le_of_bounded_parts h
+  dim2_le_of_bounded_parts _ _ hY h := codeDim2In_le_of_bounded_parts hY h
 
 /-- `SlalomNull` from the generic slaloms: slaloms that belong to `N`. -/
 theorem stagesIn_slalomNull {N : Set ZFSet.{u}} [TransitiveModel N] (V : StagesIn (view N))

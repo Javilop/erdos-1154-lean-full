@@ -52,15 +52,17 @@ theorem codeDimIn_union (S T : Set ℝ) :
     codeDimIn N (S ∪ T) = max (codeDimIn N S) (codeDimIn N T) := by
   sorry -- TODO(WP1)
 
-/-- Countable stability, for a sequence of sets whose union belongs to `N` piecewise: if the
-sets `S ∩ [-n, n]` all have internal dimension `≤ d`, so does `S`. -/
-theorem codeDimIn_le_of_bounded_parts {S : Set ℝ} {d : ℝ≥0∞}
+/-- Countable stability for a set of `N`: if the sets `S ∩ [-n, n]` all have internal dimension
+`≤ d`, so does `S`. (`SetIn N S` is needed: the codes of the parts are chosen inside `N`.) -/
+theorem codeDimIn_le_of_bounded_parts {S : Set ℝ} {d : ℝ≥0∞} (hS : SetIn N S)
     (h : ∀ n : ℕ, codeDimIn N (S ∩ Icc (-(n : ℝ)) n) ≤ d) : codeDimIn N S ≤ d := by
   sorry -- TODO(WP1)
 
 /-! ## Closure facts used by the assembly (for WP3) -/
 
-theorem codeDim2In_le_of_bounded_parts {Y : Set (ℝ × ℝ)} {d : ℝ≥0∞}
+/-- Countable stability for a set of the plane of `N` (`Set2In N Y` is needed: the codes of the
+parts are chosen inside `N`). -/
+theorem codeDim2In_le_of_bounded_parts {Y : Set (ℝ × ℝ)} {d : ℝ≥0∞} (hY : Set2In N Y)
     (h : ∀ n : ℕ, codeDim2In N (Y ∩ (Icc (-(n : ℝ)) n ×ˢ Icc (-(n : ℝ)) n)) ≤ d) :
     codeDim2In N Y ≤ d := by
   sorry -- TODO(WP1)
