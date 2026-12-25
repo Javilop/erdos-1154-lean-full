@@ -12,21 +12,23 @@ Files: `core/E1154/CTM/Assembly{Rows,Stubs,Tail}.lean` (Lean 4.36, core project,
 | Thm `union`, main dichotomy (S17-S18) | `ctm/.../AssemblyUnion` | reduction done, compiles (4.36 local), standard axioms | `union_bound_in`, `dichotomy_in`, `main_dichotomy_in`, `zcode_hasExponent`, `slalomNull_of_codes` |
 | Lemma `reflect` (S17) | | stated (`StagesIn.Reflect`); proof from the iteration (ℵ₂-c.c., closure points) open | |
 | Final model as a `View` | `ctm/.../FinalView` | done (CI-checked only): `view N`, `view_facts` from WP1, `dichotomyIn_of` : `DichotomyIn N` | `dichotomyIn_of`, `renWangIn_iff_view` |
-| Faithful sentence, `ConsistentWithZFC` (S19) | `ctm/.../Final*` | in progress: reuse search done, uniform Δ0 arithmetic layer being written | |
+| Uniform formulas (S19) | `ctm/.../FinalSyntax`, `FinalReals`, `FinalDim` | done, no sorry, locally compiled against a stand-in, CI for the real 4.37 build | `UF.pure`, `recT_iff`, `addT/mulT/powT/pairT_iff`, `valF_iff`, `countF_iff`; `realT_iff`, `ringT_iff`; `lineT_iff`, `expT_iff`, `coverT_iff`, `witT_iff`, `dim0T_iff`, `dim1T_iff` |
+| Faithful sentence, `ConsistentWithZFC` (S19) | `ctm/.../FinalSentence`, `FinalTheorem` | done, no sorry: `Satisfies N e1154Sentence ↔ DichotomyIn N` for every transitive `N`; certificate from one CTM | `dichoT_iff`, `e1154Sentence_iff`, `consistentWithZFC_of`, `consistentWithZFC_of_stages` |
 
 ## Measured
 
 - 25 Dec 18:45-19:45: 610 lines of Lean (3 modules) + 122 lines of design (`DEFINABILITY-DESIGN.md`), about 600 Lean lines/hour; local compile on Lean 4.36.0 / Mathlib fc4f59e.
 - 25 Dec 19:45-20:30: `AssemblyUnion` (about 470 lines), about 600 lines/hour.
+- 25 Dec, S19: `FinalSyntax` 833 + `FinalReals` 507 + `FinalDim` 561 + `FinalSentence` 111 + `FinalTheorem` 29 = about 2040 lines. That is the low end of the 2k-4k estimate.
 
 ## Open hypotheses of the reductions (who discharges them)
 
 - `TableLemmaIn K`: WP5 (`tableLemmaIn`), which needs WP1's canonical core refactor (Route I).
 - `TailGeneric K x Y C c`: WP2 (fusion into table form, freezing, Lemma `thin`, genericity), with Lemma C for the definability of the dense set.
 - `ShearClosed K`: WP1 (the integer shift keeps `Y` in the model and its internal dimension).
-- `View.Facts (view N)`: WP1 (requested: `set2In_prod`, `set2In_inter_sq`, `codeDimIn_le_codeDim2In_sq`, plane bounded parts, `LineCodeIn N (zcode S K)`).
+- `View.Facts (view N)`: WP1 (reported done on main 812a923; `LineCodeIn N (zcode S K)` is still the stub `lineCodeIn_zcode` in `AssemblyStubsCTM`).
 - `StagesIn.Reflect`: WP3 (Lemma `reflect` from topology-by-example's iteration), not started.
 
 ## Blockers
 
-- S19 (faithful sentence): topology-by-example builds uniform sentences with `PureDelta0`/`PureFormula` (Layer007: membership, Boolean operations, bounded quantifiers, `isOmega`). There is no arithmetic on `ω` there. Expressing `DichotomyIn` uniformly needs Δ0 arithmetic and the cut codes as a new generic layer, estimated at 2k-4k lines. This is the long pole of WP3.
+- None for S19. The final certificate `consistentWithZFC_of_stages` still depends on the open hypotheses above (the stubs of `AssemblyStubs`/`AssemblyStubsCTM`, `StagesIn.Reflect`, the model of the iteration).
