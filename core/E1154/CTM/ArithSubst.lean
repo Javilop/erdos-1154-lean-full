@@ -80,6 +80,11 @@ theorem substP {R : Oracle → α → Prop} (h : ArithOn R) (σ : Oracle → β 
       obtain ⟨rfl, rfl⟩ := he
       exact ⟨_, ha, hR⟩
 
+/-- A relation on pairs, read on `ℕ` through `Nat.unpair`. -/
+theorem toArith₂ {R : Oracle → ℕ × ℕ → Prop} (h : ArithOn R) :
+    Arith fun O n => R O (Nat.unpair n) :=
+  Arith.congr h fun O n => by simp [decode_prod_val]
+
 end ArithOn
 
 end E1154.CTM
