@@ -248,6 +248,72 @@ theorem cut_mul (x y : ℝ) :
     · rcases min_le_iff.mp hc1 with hc | hc <;> linarith
     · rcases min_le_iff.mp hc2 with hc | hc <;> linarith
 
+/-! ## Cuts of rationals and of inverses -/
+
+/-- The cut of a rational `a / d` (`a = a⁺ - a⁻`, `d > 0`) is arithmetic on `ℕ`. -/
+theorem cut_ratCast (q : ℚ) : cut (q : ℝ) = {t | t.1 * q.den + (-q.num).toNat * 2 ^ t.2.2 <
+    q.num.toNat * 2 ^ t.2.2 + t.2.1 * q.den} := by
+  ext t
+  simp only [mem_cut, mem_ofPred_eq]
+  have hd : (0 : ℝ) < q.den := by exact_mod_cast q.den_pos
+  have h2 : (0 : ℝ) < 2 ^ t.2.2 := by positivity
+  have hq : (q : ℝ) = ((q.num.toNat : ℝ) - ((-q.num).toNat : ℝ)) / q.den := by
+    have h := congrArg (fun z : ℤ => (z : ℝ)) (Int.toNat_sub_toNat_neg q.num)
+    simp only [Int.cast_sub, Int.cast_natCast] at h
+    rw [h]
+    exact_mod_cast (Rat.num_div_den q).symm
+  rw [hq, dy, div_lt_div_iff₀ h2 hd, ← Nat.cast_lt (α := ℝ)]
+  push_cast
+  constructor <;> intro h <;> linarith
+
+/-- The value of a triple is below `1`: arithmetic on `ℕ`. -/
+theorem dy_lt_one_iff (t : ℕ × ℕ × ℕ) : dy t < 1 ↔ t.1 < 2 ^ t.2.2 + t.2.1 := by
+  unfold dy
+  rw [div_lt_one (by positivity), ← Nat.cast_lt (α := ℝ)]
+  push_cast
+  constructor <;> intro h <;> linarith
+
+/-- The value of a triple is at most `0`: arithmetic on `ℕ`. -/
+theorem dy_nonpos_iff (t : ℕ × ℕ × ℕ) : dy t ≤ 0 ↔ t.1 ≤ t.2.1 := by
+  unfold dy
+  rw [div_nonpos_iff]
+  have h2 : (0 : ℝ) < 2 ^ t.2.2 := by positivity
+  constructor
+  · rintro (⟨-, h⟩ | ⟨h, -⟩)
+    · exact absurd h (not_le.mpr h2)
+    · exact_mod_cast sub_nonpos.mp h
+  · intro h
+    exact Or.inr ⟨sub_nonpos.mpr (by exact_mod_cast h), h2.le⟩
+
+/-- The cut of the inverse of a positive real, through the cut of the real: `r < 1/x` iff
+`r ≤ 0` or `r * s < 1` for some dyadic `s ≥ x`. -/
+theorem cut_inv_of_pos {x : ℝ} (hx : 0 < x) :
+    cut x⁻¹ = {r | dy r ≤ 0 ∨ ∃ s, s ∉ cut x ∧ dy (dyMul r s) < 1} := by
+  ext r
+  simp only [mem_cut, mem_ofPred_eq, dy_dyMul, not_lt]
+  constructor
+  · intro h
+    by_cases hr : dy r ≤ 0
+    · exact Or.inl hr
+    · push Not at hr
+      right
+      -- `x < 1 / r`: a dyadic between
+      have hlt : x < (dy r)⁻¹ := by
+        rw [lt_inv_comm₀ hx hr]
+        exact h
+      obtain ⟨s, h1, h2⟩ := exists_dy_btwn hlt
+      refine ⟨s, h1.le, ?_⟩
+      calc dy r * dy s < dy r * (dy r)⁻¹ := mul_lt_mul_of_pos_left h2 hr
+        _ = 1 := mul_inv_cancel₀ hr.ne'
+  · rintro (hr | ⟨s, hs, h⟩)
+    · exact lt_of_le_of_lt hr (inv_pos.mpr hx)
+    · by_cases hr : dy r ≤ 0
+      · exact lt_of_le_of_lt hr (inv_pos.mpr hx)
+      · push Not at hr
+        have hrx : dy r * x < 1 := lt_of_le_of_lt (mul_le_mul_of_nonneg_left hs hr.le) h
+        rw [inv_eq_one_div]
+        exact (lt_div_iff₀ hx).mpr hrx
+
 /-! ## Binary digit sets (the `Real.ofDigits` bridge) -/
 
 /-- The real in `[0,1]` with binary digits given by `A ⊆ ℕ`:

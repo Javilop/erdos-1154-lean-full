@@ -202,6 +202,17 @@ def Set2In (N : Set ZFSet.{u}) (Y : Set (ℝ × ℝ)) : Prop := codeSet2.{u} Y �
 @[simp] theorem set2In_univ (Y : Set (ℝ × ℝ)) : Set2In (Set.univ : Set ZFSet.{u}) Y :=
   Set.mem_univ _
 
+/-- A set of the plane of `N` has its points in `N`. -/
+theorem Set2In.fst_mem {N : Set ZFSet.{u}} [TransitiveModel N] {Y : Set (ℝ × ℝ)}
+    (hY : Set2In N Y) {p : ℝ × ℝ} (hp : p ∈ Y) : p.1 ∈ RealsIn N ∧ p.2 ∈ RealsIn N := by
+  have h1 : planeCode.{u} p ∈ N := TransitiveModel.trans hY (planeCode_mem_codeSet2.mpr hp)
+  have ha : ({realCode.{u} p.1} : ZFSet.{u}) ∈ N :=
+    TransitiveModel.trans h1 (by simp [planeCode, ZFSet.pair])
+  have hab : ({realCode.{u} p.1, realCode.{u} p.2} : ZFSet.{u}) ∈ N :=
+    TransitiveModel.trans h1 (by simp [planeCode, ZFSet.pair])
+  exact ⟨TransitiveModel.trans ha (ZFSet.mem_singleton.mpr rfl),
+    TransitiveModel.trans hab (by simp)⟩
+
 /-! ## Dyadic codes inside a model -/
 
 /-- The graph of a line code: the triples `(n, a, b)` with `a - b ∈ c n`. -/

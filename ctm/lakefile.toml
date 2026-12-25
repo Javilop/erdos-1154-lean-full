@@ -29,4 +29,4 @@ globs = ["E1154.FiniteCore", "E1154.Arena", "E1154.Dimension", "E1154.Codes", "E
   "E1154.Tables", "E1154.Game", "E1154.Closure", "E1154.Setup", "E1154.Tests", "E1154.Batch",
   "E1154.Epoch", "E1154.Epoch2", "E1154.Restart", "E1154.Process", "E1154.Marking",
   "E1154.EpochBound", "E1154.Final", "E1154.Assembly", "E1154.Geometry", "E1154.Model",
-  "E1154.Numbers", "E1154.Main"]
+  "E1154.Numbers", "E1154.Explicit", "E1154.Main"]

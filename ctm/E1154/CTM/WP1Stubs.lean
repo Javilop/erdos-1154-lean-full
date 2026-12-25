@@ -1,11 +1,14 @@
 import Mathlib
 import E1154.CTM.Interfaces
+import E1154.CTM.RealsArith
 
 /-!
 # WP1 interface stubs (statements fixed, proofs in progress)
 
 Every placeholder proof here is marked `-- TODO(WP1)` and will be replaced by a proof in
-`E1154.CTM.Reals*` / `E1154.CTM.Dimension*` without changing the statement. Other work packages
+`E1154.CTM.Reals*` / `E1154.CTM.Dimension*` without changing the statement. Proved so far and
+moved out: the field operations on `RealsIn N` (`E1154.CTM.RealsArith`) and
+`Set2In.fst_mem` (`E1154.CTM.Reals`). Other work packages
 may build on these statements now; their axiom reports will show `sorryAx` until WP1 lands.
 -/
 
@@ -23,25 +26,6 @@ noncomputable section
 
 variable {N : Set ZFSet.{u}} [TransitiveModel N]
 
-/-! ## The reals of a model form a subfield of `ℝ` (absoluteness of the operations) -/
-
-theorem realsIn_ratCast (q : ℚ) : (q : ℝ) ∈ RealsIn N := by
-  sorry -- TODO(WP1)
-
-theorem realsIn_add {x y : ℝ} (hx : x ∈ RealsIn N) (hy : y ∈ RealsIn N) :
-    x + y ∈ RealsIn N := by
-  sorry -- TODO(WP1)
-
-theorem realsIn_neg {x : ℝ} (hx : x ∈ RealsIn N) : -x ∈ RealsIn N := by
-  sorry -- TODO(WP1)
-
-theorem realsIn_mul {x y : ℝ} (hx : x ∈ RealsIn N) (hy : y ∈ RealsIn N) :
-    x * y ∈ RealsIn N := by
-  sorry -- TODO(WP1)
-
-theorem realsIn_inv {x : ℝ} (hx : x ∈ RealsIn N) : x⁻¹ ∈ RealsIn N := by
-  sorry -- TODO(WP1)
-
 /-! ## The `Real.ofDigits` bridge -/
 
 /-- A binary digit set of `N` gives a real of `N`. -/
@@ -58,11 +42,6 @@ theorem exists_binVal {x : ℝ} (hx : x ∈ RealsIn N) (h0 : 0 ≤ x) (h1 : x < 
 /-- Sections of a set of the plane of `N` over a line of `N` are sets of `N`. -/
 theorem setIn_secX {F : Set (ℝ × ℝ)} (hF : Set2In N F) {p : ℝ × ℝ} (hp1 : p.1 ∈ RealsIn N)
     (hp2 : p.2 ∈ RealsIn N) : SetIn N (secX F p) := by
-  sorry -- TODO(WP1)
-
-/-- A set of the plane of `N` has its points in `N`. -/
-theorem Set2In.fst_mem {Y : Set (ℝ × ℝ)} (hY : Set2In N Y) {p : ℝ × ℝ} (hp : p ∈ Y) :
-    p.1 ∈ RealsIn N ∧ p.2 ∈ RealsIn N := by
   sorry -- TODO(WP1)
 
 /-! ## Internal dimension -/

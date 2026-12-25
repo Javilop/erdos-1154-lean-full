@@ -12,3 +12,4 @@ import E1154.CTM.Interfaces
 #print axioms E1154.CTM.renWangIn_univ_iff
 #print axioms E1154.CTM.dichotomyIn_univ_iff
 #print axioms E1154.CTM.dichotomyInZF_iff
+#print axioms E1154.CTM.Set2In.fst_mem
