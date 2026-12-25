@@ -1061,6 +1061,107 @@ theorem exists_finite_compat {𝒜 : Set (Set Node)}
 
 end Front
 
+section Arith
+
+/-! ### Arithmetic forms
+
+The forms of the definitions in which every quantifier ranges over nodes, numbers or finite sets.
+They are the forms used to define the conditions by one bounded formula inside the models. -/
+
+theorem prefix_iff_getD {s t : Node} :
+    s <+: t ↔ s.length ≤ t.length ∧ ∀ i, i < s.length → s.getD i 0 = t.getD i 0 := by
+  constructor
+  · intro h
+    refine ⟨h.length_le, fun i hi ↦ ?_⟩
+    obtain ⟨u, rfl⟩ := h
+    simp [List.getD_eq_getElem?_getD, List.getElem?_append_left hi]
+  · rintro ⟨hl, h⟩
+    refine List.prefix_iff_eq_take.mpr (List.ext_getElem (by simp [hl]) fun i h1 h2 ↦ ?_)
+    have := h i h1
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h1,
+      List.getElem?_eq_getElem (h1.trans_le hl), Option.getD_some] at this
+    simp [this]
+
+theorem mem_full_iff_getD {s : Node} :
+    s ∈ Φ.Full ↔ ∀ i, i < s.length → s.getD i 0 ∈ Φ.opts i := by
+  refine forall_congr' fun i ↦ ⟨fun h hi ↦ ?_, fun h hi ↦ ?_⟩
+  · simpa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi] using h hi
+  · simpa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi] using h hi
+
+theorem le_norAt_iff {T : Set Node} {s : Node} {n : ℕ} :
+    n ≤ Φ.norAt T s ↔ ∃ F : Finset ℕ, (F ⊆ Φ.opts s.length ∧ n ≤ Φ.nor s.length F) ∧
+      ∀ t, (∃ o ∈ F, t = s ++ [o]) → t ∈ T := by
+  constructor
+  · intro h
+    refine ⟨Φ.succF T s, ⟨fun o ho ↦ (mem_succF.mp ho).1, h⟩, ?_⟩
+    rintro t ⟨o, ho, rfl⟩
+    exact (mem_succF.mp ho).2
+  · rintro ⟨F, ⟨hF, hn⟩, hT⟩
+    refine hn.trans (Φ.nor_mono _ fun o ho ↦ mem_succF.mpr ⟨hF ho, hT _ ⟨o, ho, rfl⟩⟩)
+
+/-- The conditions in arithmetic form. -/
+theorem isCond_iff_arith {T : Set Node} : Φ.IsCond T ↔
+    (∀ s ∈ T, s ∈ Φ.Full) ∧ [] ∈ T ∧ (∀ t ∈ T, ∀ s : Node, s <+: t → s ∈ T) ∧
+      (∀ s ∈ T, ∃ t ∈ T, ∃ o, t = s ++ [o]) ∧
+      ∀ n, ∃ K, ∀ s ∈ T, K ≤ s.length → ∃ F : Finset ℕ,
+        (F ⊆ Φ.opts s.length ∧ n ≤ Φ.nor s.length F) ∧ ∀ t, (∃ o ∈ F, t = s ++ [o]) → t ∈ T := by
+  constructor
+  · rintro ⟨hT, hn⟩
+    refine ⟨fun s hs ↦ hT.full hs, hT.nil_mem, fun t ht s hst ↦ hT.prefix_mem ht hst,
+      fun s hs ↦ ?_, fun n ↦ ?_⟩
+    · obtain ⟨o, ho⟩ := hT.succ s hs
+      exact ⟨_, ho, o, rfl⟩
+    · obtain ⟨K, hK⟩ := hn n
+      exact ⟨K, fun s hs hl ↦ le_norAt_iff.mp (hK s hs hl)⟩
+  · rintro ⟨h1, h2, h3, h4, h5⟩
+    refine ⟨⟨h2, fun ht hst ↦ h3 _ ht _ hst, fun s hs ↦ h1 s hs, fun s hs ↦ ?_⟩, fun n ↦ ?_⟩
+    · obtain ⟨t, ht, o, rfl⟩ := h4 s hs
+      exact ⟨o, ht⟩
+    · obtain ⟨K, hK⟩ := h5 n
+      exact ⟨K, fun s hs hl ↦ le_norAt_iff.mpr (hK s hs hl)⟩
+
+/-- The height `ell` in a form without `Nat.find`. -/
+theorem ell_eq_iff {n K : ℕ} {T : Set Node} : K = Φ.ell n T ↔
+    ((∃ K', Φ.NormGe T n K') ∧ Φ.NormGe T n K ∧ ∀ K' < K, ¬ Φ.NormGe T n K') ∨
+      ((¬ ∃ K', Φ.NormGe T n K') ∧ K = 0) := by
+  classical
+  unfold ell
+  by_cases h : ∃ K', Φ.NormGe T n K'
+  · rw [dif_pos h, eq_comm, Nat.find_eq_iff]
+    simp only [h, true_and, not_true_eq_false, false_and, or_false]
+  · rw [dif_neg h]
+    simp only [h, false_and, not_false_eq_true, true_and, false_or]
+
+variable (Φ) in
+/-- The witnesses of `Marked` in a form in which every quantifier ranges over nodes. -/
+theorem isWitness_iff {p : Set Node} {n : ℕ} {Init : Node → Prop} {u : Node}
+    {W : Finset Node} : Φ.IsWitness p n Init u W ↔
+      u ∈ W ∧ (∀ w, w ∈ W → w ∈ p) ∧ (∀ w, w ∈ W → u <+: w) ∧
+      (∀ w, w ∈ W → w ≠ u → ∃ v, v ∈ W ∧ ∃ o : ℕ, w = v ++ [o]) ∧
+      ∀ w, w ∈ W → (Init w ∧ ¬ (Φ.wsucc W w).Nonempty) ∨
+        ((Φ.wsucc W w).Nonempty ∧ (Φ.wsucc W w ⊆ Φ.opts w.length ∧
+          n ≤ Φ.nor w.length (Φ.wsucc W w))) := by
+  have hsub (w : Node) : Φ.wsucc W w ⊆ Φ.opts w.length := fun o ho ↦ (mem_wsucc.mp ho).1
+  constructor
+  · rintro ⟨h1, h2, h3, h4, h5⟩
+    refine ⟨h1, h2, h3, fun w hw hwu ↦ ?_, fun w hw ↦ ?_⟩
+    · have hne : w ≠ [] := by
+        rintro rfl
+        exact hwu (List.prefix_nil.mp (h3 _ hw)).symm
+      exact ⟨w.dropLast, h4 w hw hwu, w.getLast hne, (List.dropLast_append_getLast hne).symm⟩
+    · rcases h5 w hw with ⟨hi, he⟩ | ⟨hne, hn⟩
+      · exact .inl ⟨hi, by rw [he]; exact Finset.not_nonempty_empty⟩
+      · exact .inr ⟨hne, hsub w, hn⟩
+  · rintro ⟨h1, h2, h3, h4, h5⟩
+    refine ⟨h1, h2, h3, fun w hw hwu ↦ ?_, fun w hw ↦ ?_⟩
+    · obtain ⟨v, hv, o, rfl⟩ := h4 w hw hwu
+      rwa [List.dropLast_concat]
+    · rcases h5 w hw with ⟨hi, he⟩ | ⟨hne, -, hn⟩
+      · exact .inl ⟨hi, Finset.not_nonempty_iff_eq_empty.mp he⟩
+      · exact .inr ⟨hne, hn⟩
+
+end Arith
+
 end CappedNorm
 
 end E1154.CTM.Iterand

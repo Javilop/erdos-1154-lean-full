@@ -26,8 +26,7 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | `IterandProbe` | the topology-by-example interfaces used, as `example`s | built in CI on 4.37 (run 51829352845) |
 | `IterandTree` | `CappedNorm`, trees, conditions, `LeN` (refl, trans, mono, `ell_eq`), `fusion`, cones, levels, marking witnesses, `unmarked_isCond`, `exists_front`, `exists_finite_compat` (antichain clause), `isCond_full`, `exists_branching` | proved, Mathlib only, local 4.36 build; first CI build with this commit |
 | `IterandNorm` | the paper's instance `paperNorm` of `CappedNorm`: capped logarithm `capNor`, halving `capNor_split` (from `wd(A ∪ B) ≤ wd A + wd B` and `c_k² ≤ B_k`), all fields | proved, local 4.36 build |
-| `IterandCode` | coding of nodes (`List ℕ`, reversed) and trees as reals, `Term`s for the list operations, definability of `IsCond`, `LeN`, `unmarked` | next |
-| `IterandPoset` | `ForcingPoset` and `BoundedQSet.Described` | after `IterandCode` |
+| `IterandPoset` | numbering of nodes (`Denumerable (List ℕ)`), terms for nodes and for `ex`, `B_k`, `N_k`; the conditions by one bounded formula (`iCondOn`, `iOrderOn`); `iterPoset`, `iterDescribed : BoundedQSet.Described M` | done, CI green |
 | `IterandProper` | Axiom A inside the model (`leSeq ∈ M`, fusion, antichain clause), properness, `IsPicIn` | after `IterandPoset` |
 | `IterandSpec` | `CSIterSpec`, `AllPic`, `ℵ₂`-c.c., alephs preserved, `𝔠 = ℵ₂` | after `IterandProper` |
 | `IterandReflect` | Lemma `reflect` (WP3's `StagesIn.Reflect`), CTM form `reflect_stage` for any spec with `AllPic` and CH (statement proposed to WP3 on 25 Dec) | after S7-S8 |
@@ -40,7 +39,8 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | 19:09 | 0 | 0 | start: plan, paper §§2-5, topology-by-example closure (294 modules, 234k lines) read |
 | 19:29 | 220 | 0 | shared `ctm/` project and `ctm.yml` (`525ded1`); TBE closure builds in CI in about 7 min |
 | 20:00 | 1,060 | 88 | `IterandTree`: the whole combinatorial core of Axiom A (`67f0f7c`, CI green on 4.37) |
-| 20:25 | 1,330 | 110 | `IterandNorm`: the paper's norm as a `CappedNorm` (this commit) |
+| 20:25 | 1,330 | 110 | `IterandNorm`: the paper's norm as a `CappedNorm` (`1c10a2a`) |
+| 21:30 | 1,950 | 160 | `IterandPoset`: the iterand as a `BoundedQSet.Described` poset in every model; CI green on 4.37 (this commit) |
 
 ## Measured
 

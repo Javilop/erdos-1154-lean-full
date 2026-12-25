@@ -255,4 +255,53 @@ noncomputable def paperNorm : CappedNorm where
 
 end Instance
 
+section Arith
+
+/-! ### Arithmetic forms
+
+The options and the norm in a form in which every quantifier ranges over numbers or finite sets.
+Here `dec` is an inverse of the encoding `enc`. -/
+
+variable (enc : Finset ℕ → ℕ) (henc : Function.Injective enc) (dec : ℕ → Finset ℕ)
+
+theorem mem_allOpts_iff {k : ℕ} {S : Finset ℕ} :
+    S ∈ allOpts k ↔ (∀ a ∈ S, a < 2 ^ Nk k) ∧ S.card ≤ 2 ^ Bk k := by
+  simp [allOpts, words, Finset.subset_iff]
+
+theorem mem_paperOpts_iff (hde : ∀ S, dec (enc S) = S) (hed : ∀ m, enc (dec m) = m) {k m : ℕ} :
+    m ∈ (paperNorm enc henc).opts k ↔ dec m ∈ allOpts k := by
+  change m ∈ (allOpts k).image enc ↔ _
+  constructor
+  · intro h
+    obtain ⟨S, hS, rfl⟩ := mem_image.mp h
+    rwa [hde]
+  · exact fun h ↦ mem_image.mpr ⟨_, h, hed m⟩
+
+/-- The norm in arithmetic form. -/
+theorem le_paperNor_iff (hde : ∀ S, dec (enc S) = S) (hed : ∀ m, enc (dec m) = m)
+    {k n : ℕ} {F : Finset ℕ} :
+    n ≤ (paperNorm enc henc).nor k F ↔ n * n ≤ Bk k ∧ ∀ D : Finset ℕ, (∀ a ∈ D, a < 2 ^ Nk k) →
+      (∀ m ∈ F, dec m ∈ allOpts k → ¬ D ⊆ dec m) → 2 ^ ((n - 1) * Bk k) ≤ D.card ^ n := by
+  change n ≤ paperNor enc k F ↔ _
+  have hmiss (D : Finset ℕ) : Miss (optsIn enc k F) D ↔
+      ∀ m ∈ F, dec m ∈ allOpts k → ¬ D ⊆ dec m := by
+    constructor
+    · intro h m hm hS
+      exact h _ (mem_filter.mpr ⟨hS, by rwa [hed]⟩)
+    · intro h S hS
+      obtain ⟨hS, hF⟩ := mem_filter.mp hS
+      have := h _ hF (by rwa [hde])
+      rwa [hde] at this
+  have hwords (D : Finset ℕ) : D ⊆ words k ↔ ∀ a ∈ D, a < 2 ^ Nk k := by
+    simp [words, Finset.subset_iff]
+  unfold paperNor
+  rw [le_capNor_iff, capK, Nat.le_sqrt]
+  refine and_congr_right fun _ ↦ ⟨fun h D hD hm ↦ ?_, fun h ↦ ?_⟩
+  · exact h.trans (Nat.pow_le_pow_left (wdU_le ((hwords D).mpr hD) ((hmiss D).mpr hm)) n)
+  · obtain ⟨D, hD, hDc, hDm⟩ := (boundedIn_optsIn enc k F).witness
+    have := h D ((hwords D).mp hD) ((hmiss D).mp hDm)
+    rwa [hDc] at this
+
+end Arith
+
 end E1154.CTM.Iterand
