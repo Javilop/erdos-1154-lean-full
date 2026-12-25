@@ -1,7 +1,9 @@
 # WP4 progress: a countable transitive model in which the dichotomy fails
 
-Branch `wp4-mauldin`. Sources in `core/E1154/CTM/Mauldin*.lean`; CI in `.github/workflows/wp4.yml`
-and `ci/wp4/` (Lean 4.37.0-rc1, Mathlib `d747d52`, topology-by-example `bc1c08a`).
+Sources in `ctm/E1154/CTM/Mauldin*.lean`, built by the shared `ctm/` project (Lean 4.37.0-rc1,
+Mathlib `d747d52`, topology-by-example `bc1c08a`) on WP1's interfaces (`E1154.CTM.Reals`,
+`DimensionCode`, `Interfaces`). Axiom report: `ctm/ci/AxiomsWP4.lean`. Working branch
+`wp4-mauldin` (workflow `.github/workflows/wp4.yml` runs the shared checks there).
 
 ## Route (replaces option A of plan step S20)
 
@@ -15,7 +17,7 @@ base does not provide). The route used here needs neither CH nor internal recurs
 2. Force over `M₀` with the σ-closed poset of countable subfields of `mauldinHull s ∪ ℚ`
    (as sets of cut codes), ordered by reverse inclusion. σ-closed forcing adds no reals
    (topology-by-example `sigmaClosed_powersetIn_omega_eq`).
-3. `R = ⋃ G` is a subfield in `M₀[G]`. `R ⊆ mauldinHull s ∪ ℚ` gives `codeDimIn ≤ s`; every
+3. `R = ⋃ G` codes a subfield `F`, with `SetIn M₀[G] F`. `R ⊆ mauldinHull s ∪ ℚ` gives `codeDimIn ≤ s`; every
    code of `M₀[G]` lies in `M₀`, its dense set lies in `M₀` by elementarity, and one step of
    Mauldin's construction (vendored from ChironTheCentaur/formal-conjectures-proofs@3ebbe22)
    gives density, so `codeDimIn ≥ s`.
@@ -24,9 +26,9 @@ base does not provide). The route used here needs neither CH nor internal recurs
 
 | Piece | File | State |
 |---|---|---|
-| Mauldin's ambient lemmas, vendored with attribution | `MauldinVendor.lean` | porting to 4.37 |
-| Elementary collapse with parameters, generic union of a σ-closed family | `MauldinCollapse.lean` | in progress (goes to the toolkit when done) |
-| The model and the subfield of dimension `s` | `MauldinMain.lean` | in progress |
+| Mauldin's ambient lemmas, vendored with attribution | `MauldinVendor.lean` | done, CI green (standard axioms) |
+| Elementary collapse with parameters, generic union of a σ-closed family (`exists_ctm_generic_union`) | `MauldinCollapse.lean` | done, CI green (standard axioms); generic, candidate for the toolkit |
+| The model: `exists_ctm_subfield_codeDim` (every `0 < s < 1`), `exists_ctm_subring_codeDim`, `exists_ctm_not_dichotomyIn` | `MauldinMain.lean` | written, CI pending |
 
 ## Search record
 
