@@ -143,6 +143,168 @@ theorem codeDim2_univ (Y : Set (ℝ × ℝ)) : codeDim2 (fun _ => True) Y = dimH
 
 end Plane
 
+/-! ## Full codes: the bounds `codeDim ≤ 1` and `codeDim2 ≤ 2` -/
+
+/-- The full line code from level `n0` on: every dyadic interval of level `n` in `[-n, n]`. -/
+def fullCode (n0 : ℕ) : LineCode := fun n =>
+  if n0 ≤ n then Finset.Icc (-((n : ℤ) * 2 ^ n)) ((n : ℤ) * 2 ^ n) else ∅
+
+/-- The full plane code from level `n0` on. -/
+def fullCode2 (n0 : ℕ) : PlaneCode := fun n => fullCode n0 n ×ˢ fullCode n0 n
+
+/-- Linear growth is eventually below exponential growth of any positive rate. -/
+theorem exists_linear_le_rpow {a : ℝ} (ha : 0 < a) :
+    ∃ n0 : ℕ, ∀ n : ℕ, n0 ≤ n → (2 * n + 1 : ℝ) ≤ (2 : ℝ) ^ (a * n) := by
+  set c := a * Real.log 2 with hc
+  have hc0 : 0 < c := mul_pos ha (Real.log_pos (by norm_num))
+  refine ⟨⌈6 / c ^ 2⌉₊ + 1, fun n hn => ?_⟩
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
+  have hn6 : 6 / c ^ 2 ≤ n := by
+    have := Nat.le_ceil (6 / c ^ 2)
+    have h2 : ((⌈6 / c ^ 2⌉₊ : ℕ) : ℝ) ≤ n := by exact_mod_cast (show ⌈6 / c ^ 2⌉₊ ≤ n by omega)
+    linarith
+  have hexp : (2 : ℝ) ^ (a * n) = Real.exp (c * n) := by
+    rw [Real.rpow_def_of_pos (by norm_num), hc]
+    ring_nf
+  rw [hexp]
+  have hq := Real.quadratic_le_exp_of_nonneg (show 0 ≤ c * n by positivity)
+  have h6 : 6 ≤ c ^ 2 * n := by
+    rw [div_le_iff₀ (by positivity)] at hn6
+    linarith
+  nlinarith
+
+theorem card_fullCode (n0 n : ℕ) (h : n0 ≤ n) :
+    ((fullCode n0 n).card : ℝ) = 2 * n * 2 ^ n + 1 := by
+  simp only [fullCode, if_pos h, Int.card_Icc]
+  have : ((n : ℤ) * 2 ^ n + 1 - -((n : ℤ) * 2 ^ n)).toNat = 2 * n * 2 ^ n + 1 := by
+    have h' : ((n : ℤ) * 2 ^ n + 1 - -((n : ℤ) * 2 ^ n)) = ((2 * n * 2 ^ n + 1 : ℕ) : ℤ) := by
+      push_cast; ring
+    rw [h', Int.toNat_natCast]
+  rw [this]
+  push_cast
+  ring
+
+theorem exists_fullCode_exp {b : ℝ} (hb : 1 < b) : ∃ n0, HasExponent (fullCode n0) b := by
+  obtain ⟨n0, hn0⟩ := exists_linear_le_rpow (sub_pos.mpr hb)
+  refine ⟨n0, fun n _ => ?_⟩
+  by_cases h : n0 ≤ n
+  · rw [card_fullCode n0 n h]
+    have h1 := hn0 n h
+    have h2 : (2 : ℝ) ^ (b * n) = 2 ^ ((b - 1) * n) * 2 ^ n := by
+      rw [← Real.rpow_natCast, ← Real.rpow_add (by norm_num)]
+      ring_nf
+    rw [h2]
+    have h3 : (0 : ℝ) < 2 ^ n := by positivity
+    have h4 : (1 : ℝ) ≤ 2 ^ n := one_le_pow₀ (by norm_num)
+    have h5 := mul_le_mul_of_nonneg_right h1 h3.le
+    nlinarith
+  · simp only [fullCode, if_neg h, Finset.card_empty, Nat.cast_zero]
+    positivity
+
+theorem exists_fullCode2_exp {b : ℝ} (hb : 2 < b) : ∃ n0, HasExponent (fullCode2 n0) b := by
+  obtain ⟨n0, hn0⟩ := exists_fullCode_exp (show 1 < b / 2 by linarith)
+  refine ⟨n0, fun n hn => ?_⟩
+  simp only [fullCode2, Finset.card_product, Nat.cast_mul]
+  have h := hn0 n hn
+  have h2 : (2 : ℝ) ^ (b * n) = 2 ^ (b / 2 * n) * 2 ^ (b / 2 * n) := by
+    rw [← Real.rpow_add (by norm_num)]
+    ring_nf
+  rw [h2]
+  exact mul_le_mul h h (by positivity) (by positivity)
+
+/-- Every real lies in the limsup set of every full code. -/
+theorem mem_limsupSet_fullCode (n0 : ℕ) (x : ℝ) : x ∈ limsupSet cell1 (fullCode n0) := by
+  intro M
+  obtain ⟨m, hm⟩ := exists_nat_ge (|x| + 1)
+  set n := max (max M n0) m
+  refine ⟨n, le_max_of_le_left (le_max_left _ _), ⌊x * 2 ^ n⌋, ?_, ?_⟩
+  · have hn0 : n0 ≤ n := le_max_of_le_left (le_max_right _ _)
+    have hmn : (m : ℝ) ≤ n := by exact_mod_cast le_max_right _ _
+    simp only [fullCode, if_pos hn0, Finset.mem_Icc]
+    have h2 : (0 : ℝ) < 2 ^ n := by positivity
+    have hx1 : |x| + 1 ≤ n := hm.trans hmn
+    have hf1 : (⌊x * 2 ^ n⌋ : ℝ) ≤ x * 2 ^ n := Int.floor_le _
+    have hf2 : x * 2 ^ n - 1 < ⌊x * 2 ^ n⌋ := by linarith [Int.lt_floor_add_one (x * 2 ^ n)]
+    have hax := abs_le.mp (le_refl |x|)
+    have h1n : (1 : ℝ) ≤ 2 ^ n := one_le_pow₀ (by norm_num)
+    constructor
+    · have : (-((n : ℤ) * 2 ^ n) : ℝ) ≤ ⌊x * 2 ^ n⌋ := by
+        push_cast
+        nlinarith [abs_nonneg x]
+      exact_mod_cast this
+    · have : (⌊x * 2 ^ n⌋ : ℝ) ≤ ((n : ℤ) * 2 ^ n : ℤ) := by
+        push_cast
+        nlinarith [abs_nonneg x]
+      exact_mod_cast this
+  · simp only [cell1, Set.mem_Icc]
+    have h2 : (0 : ℝ) < 2 ^ n := by positivity
+    constructor
+    · rw [div_le_iff₀ h2]; exact Int.floor_le _
+    · rw [le_div_iff₀ h2]; exact (Int.lt_floor_add_one _).le
+
+theorem mem_limsupSet_fullCode2 (n0 : ℕ) (p : ℝ × ℝ) : p ∈ limsupSet cell2 (fullCode2 n0) := by
+  intro M
+  -- a common level for both coordinates: take the level given for the first coordinate
+  -- above the one for the second
+  obtain ⟨m, hm⟩ := exists_nat_ge (max |p.1| |p.2| + 1)
+  set n := max (max M n0) m
+  have h1 := mem_limsupSet_fullCode n0 p.1
+  have hn0 : n0 ≤ n := le_max_of_le_left (le_max_right _ _)
+  have hmn : (m : ℝ) ≤ n := by exact_mod_cast le_max_right _ _
+  have key : ∀ x : ℝ, |x| + 1 ≤ n → ⌊x * 2 ^ n⌋ ∈ fullCode n0 n ∧ x ∈ cell1 n ⌊x * 2 ^ n⌋ := by
+    intro x hx1
+    have h2 : (0 : ℝ) < 2 ^ n := by positivity
+    have hf1 : (⌊x * 2 ^ n⌋ : ℝ) ≤ x * 2 ^ n := Int.floor_le _
+    have hf2 : x * 2 ^ n - 1 < ⌊x * 2 ^ n⌋ := by linarith [Int.lt_floor_add_one (x * 2 ^ n)]
+    have hax := abs_le.mp (le_refl |x|)
+    have h1n : (1 : ℝ) ≤ 2 ^ n := one_le_pow₀ (by norm_num)
+    refine ⟨?_, ?_⟩
+    · simp only [fullCode, if_pos hn0, Finset.mem_Icc]
+      constructor
+      · have : (-((n : ℤ) * 2 ^ n) : ℝ) ≤ ⌊x * 2 ^ n⌋ := by
+          push_cast
+          nlinarith [abs_nonneg x]
+        exact_mod_cast this
+      · have : (⌊x * 2 ^ n⌋ : ℝ) ≤ ((n : ℤ) * 2 ^ n : ℤ) := by
+          push_cast
+          nlinarith [abs_nonneg x]
+        exact_mod_cast this
+    · simp only [cell1, Set.mem_Icc]
+      constructor
+      · rw [div_le_iff₀ h2]; exact Int.floor_le _
+      · rw [le_div_iff₀ h2]; exact (Int.lt_floor_add_one _).le
+  have hx := key p.1 (by linarith [le_max_left |p.1| |p.2|, hm.trans hmn])
+  have hy := key p.2 (by linarith [le_max_right |p.1| |p.2|, hm.trans hmn])
+  refine ⟨n, le_max_of_le_left (le_max_left _ _), (⌊p.1 * 2 ^ n⌋, ⌊p.2 * 2 ^ n⌋),
+    Finset.mem_product.mpr ⟨hx.1, hy.1⟩, ?_⟩
+  exact ⟨hx.2, hy.2⟩
+
+/-- If every full code is available, the code dimension is at most `1`. -/
+theorem codeDim_le_one {avail : LineCode → Prop} (h : ∀ n0, avail (fullCode n0)) (S : Set ℝ) :
+    codeDim avail S ≤ 1 := by
+  refine le_of_forall_gt_imp_ge_of_dense fun e he => ?_
+  obtain ⟨q, hq0, hq1, hq2⟩ := ENNReal.lt_iff_exists_rat_btwn.mp he
+  change ENNReal.ofReal 1 < ENNReal.ofReal q at hq1
+  change ENNReal.ofReal q < e at hq2
+  have hq : (1 : ℝ) < q := (ENNReal.ofReal_lt_ofReal_iff_of_nonneg zero_le_one).mp hq1
+  obtain ⟨n0, hn0⟩ := exists_fullCode_exp hq
+  have hqpos : (0 : ℚ) < q := by exact_mod_cast (zero_lt_one.trans hq)
+  exact (codeDim_le_of_code hqpos (h n0) hn0 fun x _ => mem_limsupSet_fullCode n0 x).trans
+    hq2.le
+
+/-- If every full plane code is available, the plane code dimension is at most `2`. -/
+theorem codeDim2_le_two {avail : PlaneCode → Prop} (h : ∀ n0, avail (fullCode2 n0))
+    (Y : Set (ℝ × ℝ)) : codeDim2 avail Y ≤ 2 := by
+  refine le_of_forall_gt_imp_ge_of_dense fun e he => ?_
+  obtain ⟨q, hq0, hq1, hq2⟩ := ENNReal.lt_iff_exists_rat_btwn.mp he
+  change ENNReal.ofReal 2 < ENNReal.ofReal q at hq1
+  change ENNReal.ofReal q < e at hq2
+  have hq : (2 : ℝ) < q := (ENNReal.ofReal_lt_ofReal_iff_of_nonneg zero_le_two).mp hq1
+  obtain ⟨n0, hn0⟩ := exists_fullCode2_exp hq
+  have hqpos : (0 : ℚ) < q := by exact_mod_cast (zero_lt_two.trans hq)
+  exact (codeDim2_le_of_code hqpos (h n0) hn0 fun p _ => mem_limsupSet_fullCode2 n0 p).trans
+    hq2.le
+
 /-- `codeDim` in the code form of `dim_H Y > s` used by `TableLemma` and `Stages.DimGt`:
 `s < codeDim2 avail Y` iff some `d > s` admits no available covering code of exponent `d`
 (for rational `d`, which is the form the paper uses). -/

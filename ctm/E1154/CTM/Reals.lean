@@ -242,6 +242,38 @@ theorem planeGraph_injective : Function.Injective planeGraph := fun c c' h => by
     rw [Int.toNat_sub_toNat_neg, Int.toNat_sub_toNat_neg]
   rw [key c, key c', h]
 
+theorem mem_fullCode_iff (n0 n a b : ℕ) :
+    ((a : ℤ) - b) ∈ fullCode n0 n ↔ n0 ≤ n ∧ b ≤ a + n * 2 ^ n ∧ a ≤ b + n * 2 ^ n := by
+  unfold fullCode
+  split_ifs with h
+  · simp only [Finset.mem_Icc, h, true_and]
+    constructor
+    · rintro ⟨h1, h2⟩
+      constructor
+      · have : (b : ℤ) ≤ a + n * 2 ^ n := by linarith
+        exact_mod_cast this
+      · have : (a : ℤ) ≤ b + n * 2 ^ n := by linarith
+        exact_mod_cast this
+    · rintro ⟨h1, h2⟩
+      have h1' : (b : ℤ) ≤ a + n * 2 ^ n := by exact_mod_cast h1
+      have h2' : (a : ℤ) ≤ b + n * 2 ^ n := by exact_mod_cast h2
+      constructor <;> linarith
+  · simp [h]
+
+/-- The graph of a full code is arithmetic. -/
+theorem lineGraph_fullCode (n0 : ℕ) : lineGraph (fullCode n0) =
+    {t | n0 ≤ t.1 ∧ t.2.2 ≤ t.2.1 + t.1 * 2 ^ t.1 ∧ t.2.1 ≤ t.2.2 + t.1 * 2 ^ t.1} := by
+  ext t
+  exact mem_fullCode_iff n0 t.1 t.2.1 t.2.2
+
+theorem planeGraph_fullCode2 (n0 : ℕ) : planeGraph (fullCode2 n0) =
+    {t | (n0 ≤ t.1 ∧ t.2.1.2 ≤ t.2.1.1 + t.1 * 2 ^ t.1 ∧ t.2.1.1 ≤ t.2.1.2 + t.1 * 2 ^ t.1) ∧
+      (n0 ≤ t.1 ∧ t.2.2.2 ≤ t.2.2.1 + t.1 * 2 ^ t.1 ∧ t.2.2.1 ≤ t.2.2.2 + t.1 * 2 ^ t.1)} := by
+  ext t
+  change (_, _) ∈ fullCode n0 t.1 ×ˢ fullCode n0 t.1 ↔ _
+  rw [Finset.mem_product]
+  exact and_congr (mem_fullCode_iff n0 t.1 t.2.1.1 t.2.1.2) (mem_fullCode_iff n0 t.1 t.2.2.1 t.2.2.2)
+
 /-- The line code `c` belongs to `N`. -/
 def LineCodeIn (N : Set ZFSet.{u}) (c : LineCode) : Prop := Real N (lineGraph c)
 

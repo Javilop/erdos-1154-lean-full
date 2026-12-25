@@ -7,7 +7,7 @@ import E1154.CTM.RealsArith
 
 Every placeholder proof here is marked `-- TODO(WP1)` and will be replaced by a proof in
 `E1154.CTM.Reals*` / `E1154.CTM.Dimension*` without changing the statement. Proved so far and
-moved out: the field operations on `RealsIn N` (`E1154.CTM.RealsArith`) and
+moved out: the field operations on `RealsIn N` and `codeDimIn_le_one` (`E1154.CTM.RealsArith`), and
 `Set2In.fst_mem` (`E1154.CTM.Reals`). Other work packages
 may build on these statements now; their axiom reports will show `sorryAx` until WP1 lands.
 -/
@@ -45,9 +45,6 @@ theorem setIn_secX {F : Set (ℝ × ℝ)} (hF : Set2In N F) {p : ℝ × ℝ} (hp
   sorry -- TODO(WP1)
 
 /-! ## Internal dimension -/
-
-theorem codeDimIn_le_one (S : Set ℝ) : codeDimIn N S ≤ 1 := by
-  sorry -- TODO(WP1)
 
 theorem codeDim2In_le_two (Y : Set (ℝ × ℝ)) : codeDim2In N Y ≤ 2 := by
   sorry -- TODO(WP1)
