@@ -22,7 +22,7 @@ universe u
 
 namespace E1154.CTM.Iterand
 
-open TopologyByExample.Forcing TopologyByExample.Forcing.FinTree
+open TopologyByExample.Forcing TopologyByExample.Forcing.FinTree TransitiveModel
 
 attribute [local instance] iterFinTree
 
@@ -34,7 +34,7 @@ theorem iter_keep_predense_finite (M : CTM.{u}) {β p D : ZFSet.{u}}
     (hD : D ∈ M.carrier) (hd : IsPredenseBelow (csIterPoset M (iterSpec M) hβ) D p) :
     ∃ q, (csIterPoset M (iterSpec M) hβ).Le q p ∧
       (∀ ξ (hξ : ξ ∈ aleph2In M.carrier), ξ ∈ F →
-        TreeIterLocal.TreeIterKeep M hξ (zfNat.{u} n) q p) ∧
+        TreeIterKeep M hξ (zfNat.{u} n) q p) ∧
       ∃ g ∈ finSeqs D, IsPredenseBelow (csIterPoset M (iterSpec M) hβ) (ran g) q :=
   TreeIterLocal.treeIter_keep_predense_finite M hβ hp n F hF hD hd
 
