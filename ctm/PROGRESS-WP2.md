@@ -35,7 +35,7 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | `IterandFront` | Lemma `one` inside a model (first step of `TailGeneric`): `exists_front_in` (for a dense open `E ∈ N`, `q ≤ₙ p` and finitely many `V w ∈ E` below `q`, one in every generic through `q`), `exists_reading` (if `p` forces `τ` into a ground set `a`, then `q ≤ₙ p` and a finite table `w ↦ b w ∈ a` with `V w ⊩ τ = b w`) | done, CI green |
 | `IterandTreeIter` | the fields of topology-by-example's `TreeIteration` that the iterand satisfies: `IterLeAt` (`≤ₙ` on codes), `IterLeAt.le`, `iterLeAt_refl`, `IterLeAt.trans`, `IterLeAt.mono`, `iterLeAt_fusion` (internal fusion sequences), `iterSpec_eval`, `iterSpec_allProper`; `iterLeAt_narrowFin` (an `n`-refinement compatible with finitely many members of an antichain: the finite form of `narrow`) | done, CI green |
 | `IterandCoord` | the generic filter at a coordinate: `exists_step_coord` (keeps the last conjunct of `CSIterSucc.Stage.split`: `H` contains `val G_α (p α)` for every `p ∈ G` with `α ∈ dom p`), `iterSpec_exists_coord` (generic slalom, `IsSlalom`, `SlalomIn`, and the generic branch at `α` lies in the tree of every condition of `G` at `α`) | done, CI green |
-| `FinTree/*` (21 files) | topology-by-example's tree-iteration files (`TreeIteration/{Basic, FusionStage, FusionInternal, FusionGood, FusionAssembly, Fusion, FusionMixFunction, FusionMixCondition, FusionMixOrder, FusionMix, LocalBasic, LocalUniform, LocalKeep, LocalFormula, LocalProjection, LocalFibre, LocalSuccessor, LocalBranches, ScheduleHistory, ScheduleFusion, Schedule}`, Apache-2.0, notices kept) ported to the class `FinTreeIteration` (namespace `TopologyByExample.Forcing.FinTree`). The class has `narrowFin` (finite narrowing) in place of `width`/`narrow`, and its bounded test may use four auxiliary parameters from every transitive model. Adapted: `Basic`, `LocalUniform`, `LocalKeep`, `LocalFormula` (auxiliary parameters), `LocalSuccessor` (`narrowFin_successor`); new `LocalNarrowFin` (`narrowFin_fibre`, in place of `LocalNarrow`) and `LocalFinite` (from `Sacks/Localize.lean` without the colour bound: `narrowFin_successor_fin`, and `treeIter_keep_predense_finite`, Lemma `iteration` as finite localization). Results: `treeIterFusion`, `treeIter_fusion_meet`, `treeIter_schedule(_generic)`, `treeIter_mix`, `TreeIterLocal.{uniform_formula, keep_formula, pullback, narrowFin_successor, mix_branches}`, `definable_treeIterKeep` | done, CI green (51856006872; `LocalFinite` 51858114216); generic, a candidate for `lean-forcing-toolkit` (extraction after the assembly, coordinator decision) |
+| `FinTree/*` (22 files) | topology-by-example's tree-iteration files (`TreeIteration/{Basic, FusionStage, FusionInternal, FusionGood, FusionAssembly, Fusion, FusionMixFunction, FusionMixCondition, FusionMixOrder, FusionMix, LocalBasic, LocalUniform, LocalKeep, LocalFormula, LocalProjection, LocalFibre, LocalSuccessor, LocalBranches, ScheduleHistory, ScheduleFusion, Schedule}`, Apache-2.0, notices kept) ported to the class `FinTreeIteration` (namespace `TopologyByExample.Forcing.FinTree`). The class has `narrowFin` (finite narrowing) in place of `width`/`narrow`, and its bounded test may use four auxiliary parameters from every transitive model. Adapted: `Basic`, `LocalUniform`, `LocalKeep`, `LocalFormula` (auxiliary parameters), `LocalSuccessor` (`narrowFin_successor`); new `LocalNarrowFin` (`narrowFin_fibre`, in place of `LocalNarrow`) and `LocalFinite` (from `Sacks/Localize.lean` without the colour bound: `narrowFin_successor_fin`, and `treeIter_keep_predense_finite`, Lemma `iteration` as finite localization) and `Slalom` (`treeIter_slalom`: every `f : ω → A` of the extension lies in a ground slalom with finite slices, from `sacksIter_slalom` without the bound). Results: `treeIterFusion`, `treeIter_fusion_meet`, `treeIter_schedule(_generic)`, `treeIter_mix`, `TreeIterLocal.{uniform_formula, keep_formula, pullback, narrowFin_successor, mix_branches}`, `definable_treeIterKeep` | done, CI green (51856006872; `LocalFinite` 51858114216; `Slalom` 51859699306); generic, a candidate for `lean-forcing-toolkit` (extraction after the assembly, coordinator decision) |
 | `IterandFinTree` | the iterand as a `FinTreeIteration` (`iterFinTree`). The bounded test `iTest` for `LeN` uses the graphs of `LongGe`, `IsFst`, `NorGe`, `IsKid` (`iPar`): `NormGeOn`, `AgreeOn`, `LeAtOn`, `iTest_pure`, `normGeOn_st`, `agreeOn_st`, `leAtOn_st`, `iTest_st`, `iTest_iff`; `narrowFin` from `iterLeAt_narrowFin` | done, CI green (51854304638) |
 | `TailGeneric` (core `AssemblyStubs`), localization (S6) | the forcing input of Proposition `tail`; see "Long poles" below | hand-off |
 
@@ -56,6 +56,7 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | 23:05 | 5,970 | 360 | `iterLeAt_narrowFin`; `FinTree/*` (the fusion chain for `FinTreeIteration`, CI green); `IterandFinTree` (the iterand as an instance) |
 | 23:25 | 7,143 | 428 | `FinTree`: narrowing and mixing files (`LocalFormula`, `LocalProjection`, `LocalFibre`, `LocalNarrowFin`, `LocalSuccessor`, `FusionMix*`, `LocalBranches`); CI green (51856006872) |
 | 23:40 | 7,447 | 436 | `FinTree/LocalFinite`: `narrowFin_successor_fin`, `treeIter_keep_predense_finite` (Lemma `iteration`); CI green (51858114216) |
+| 23:58 | 7,835 | 448 | `FinTree/Slalom`: `treeIter_slalom` (finite slaloms, S6 without a bound); CI green (51859699306) |
 
 ## Measured
 
@@ -67,7 +68,7 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 ## Blockers and long poles
 
 - The definability layer (S3, S4 inside the model) is done: `IterandPoset`, `IterandProper`.
-- S6 (localization) is not needed by the final certificate: `FinalTheorem.consistentWithZFC_of_stages`
+- S6 (localization): finite slaloms are done (`FinTree.treeIter_slalom`, without the size bound). It is not needed by the final certificate: `FinalTheorem.consistentWithZFC_of_stages`
   asks for `Trap`, `Reflect`, `IsSlalom` and `SlalomIn` only.
 - **Long pole: `TailGeneric`** (core `AssemblyStubs.lean`, assigned to WP2). It is the forcing
   half of Proposition `tail`: §5.3 (fusion of the iteration into table form with `θ` activated
@@ -100,8 +101,10 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
        - `thin` lifts WP3's `thin_isCond` (`IterandThin.lean`) coordinatewise, as in the proof of
          Lemma `thin`.
 
-       topology-by-example's `sacksIter_slalom` (`Sacks/Localize.lean`) is the model for reading a
-       name for a function `ω → A` from a fusion condition.
+       `FinTree.treeIter_slalom` (`FinTree/Slalom.lean`) already reads a name for `f : ω → A`
+       below a fusion condition, with these two lemmas. It is the template for reading the digits
+       of `x` in table form; what is missing is the table structure (which branch prefixes decide
+       which digit).
      - Lemma `thin` at one coordinate is done by WP3: `IterandThin.thin_isCond`, a thinning with
        loss `o(B_k)` of a condition is a condition, with no rate hypothesis (wp3-s19, `20e1a34`).
   3. Table form and freezing: canonical evaluation of the readings at each coordinate, as in
