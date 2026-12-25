@@ -10,7 +10,8 @@ Files: `core/E1154/CTM/Assembly{Rows,Stubs,Tail}.lean` (Lean 4.36, core project,
 | Interfaces | `AssemblyStubs` | frozen v1 (statements only, no sorry) | `Coding`, `TableLemmaIn`, `GoodThin`, `FrozenSystem`, `TailGeneric` |
 | Prop `tail` (S16) | `AssemblyTail` | reduction done, compiles, standard axioms | `trapAt_of` (from `TableLemmaIn`, `TailGeneric`, `ShearClosed`), `avoid_of_not_mem_Zset`, `shear_box` |
 | Thm `union`, main dichotomy (S17-S18) | `ctm/.../AssemblyUnion` | reduction done, compiles (4.36 local), standard axioms | `union_bound_in`, `dichotomy_in`, `main_dichotomy_in`, `zcode_hasExponent`, `slalomNull_of_codes` |
-| Lemma `reflect` (S17) | | stated (`StagesIn.Reflect`); proof from the iteration (ℵ₂-c.c., closure points) open | |
+| Lemma `reflect` (S17) | `ctm/.../FinalReflect` | done, no sorry, standard axioms (CI 51848713299): reduction to reflection of functions to a stage | `UF.definable`, `limT_iff`, `limS_iff`, `inLimS_planeCode`, `definable_relS`, `reflect_of_stages`, `trap_of_trapAt` |
+| Glue for the iteration | `ctm/.../FinalIteration` | done, no sorry, standard axioms: stages of `iterSpec`, Reflect from WP2's `iterSpec_reflect_stage`, slaloms from `iterSpec_exists_slalom`, Trap from `trapAt_of` + WP1's `shearClosed_of_model`/`realsIn_sub_floor`, CTM of CH from `exists_ctm_ch_constructible`, generic from `exists_generic` | `iterStages_reflect`, `iterStages_isSlalom`, `iterStages_slalomIn`, `iterStages_trap`, `dichotomyIn_iteration`, `consistentWithZFC_of_inputs` |
 | Final model as a `View` | `ctm/.../FinalView` | done (CI-checked only): `view N`, `view_facts` from WP1, `dichotomyIn_of` : `DichotomyIn N` | `dichotomyIn_of`, `renWangIn_iff_view` |
 | Uniform formulas (S19) | `ctm/.../FinalSyntax`, `FinalReals`, `FinalDim` | done, no sorry, locally compiled against a stand-in, CI for the real 4.37 build | `UF.pure`, `recT_iff`, `addT/mulT/powT/pairT_iff`, `valF_iff`, `countF_iff`; `realT_iff`, `ringT_iff`; `lineT_iff`, `expT_iff`, `coverT_iff`, `witT_iff`, `dim0T_iff`, `dim1T_iff` |
 | Faithful sentence, `ConsistentWithZFC` (S19) | `ctm/.../FinalSentence`, `FinalTheorem` | done, no sorry: `Satisfies N e1154Sentence ↔ DichotomyIn N` for every transitive `N`; certificate from one CTM | `dichoT_iff`, `e1154Sentence_iff`, `consistentWithZFC_of`, `consistentWithZFC_of_stages` |
@@ -20,15 +21,21 @@ Files: `core/E1154/CTM/Assembly{Rows,Stubs,Tail}.lean` (Lean 4.36, core project,
 - 25 Dec 18:45-19:45: 610 lines of Lean (3 modules) + 122 lines of design (`DEFINABILITY-DESIGN.md`), about 600 Lean lines/hour; local compile on Lean 4.36.0 / Mathlib fc4f59e.
 - 25 Dec 19:45-20:30: `AssemblyUnion` (about 470 lines), about 600 lines/hour.
 - 25 Dec, S19: `FinalSyntax` 833 + `FinalReals` 507 + `FinalDim` 561 + `FinalSentence` 111 + `FinalTheorem` 29 = about 2040 lines. That is the low end of the 2k-4k estimate.
+- 25-26 Dec, glue: `FinalReflect` 342 + `FinalIteration` 122 = about 460 lines, roughly 1.5 h (about 300 lines/hour, including CI round trips).
 
 ## Open hypotheses of the reductions (who discharges them)
 
 - `TableLemmaIn K`: WP5 (`tableLemmaIn`), which needs WP1's canonical core refactor (Route I).
 - `TailGeneric K x Y C c`: WP2 (fusion into table form, freezing, Lemma `thin`, genericity), with Lemma C for the definability of the dense set.
-- `ShearClosed K`: WP1, in progress as `shearClosed_of_model` (for `pairs = Set2In N`, `planeCode = PlaneCodeIn N`).
+- `ShearClosed K`: WP1, done on main (5a2ce43, `shearClosed_of_model`); `realsIn_sub_floor` (d8f99a3) discharges `trapAt_of`'s `hX`. Both are used in `iterStages_trap`.
 - `View.Facts (view N)`: WP1, done on main (812a923; `lineCodeIn_zcode` proved in b53b97e). `view_facts` and `stagesIn_slalomNull` have no WP1 sorry left.
-- `StagesIn.Reflect`: WP3 (Lemma `reflect` from topology-by-example's iteration), not started.
+- `StagesIn.Reflect`: done (`iterStages_reflect`, from WP2's `iterSpec_reflect_stage`).
+- What `consistentWithZFC_of_inputs` still assumes, for every final model `M[G]` of `iterSpec` over a CTM of CH: `RenWangIn M[G]` and `TailInputs` at every stage (a coding `K` of the stage with `TableLemmaIn K` (WP5) and `TailGeneric` (WP2)).
+
+## Decision (coordinator, 25 Dec): toolkit extraction after the assembly
+
+`FinalSyntax` and the other generic pieces (`UF.definable`, the limsup formulas of `FinalReflect`, `StageReflect`, ...) move to `Javilop/lean-forcing-toolkit` (`ForcingToolkit/CTM/`) only AFTER the assembly is complete, in one consolidated step, so the build graph does not change mid-flight. Until then they stay in `ctm/` under the `ForcingToolkit.CTM` namespace.
 
 ## Blockers
 
-- None for S19. The final certificate `consistentWithZFC_of_stages` still depends on the open hypotheses above (the stubs of `AssemblyStubs`/`AssemblyStubsCTM`, `StagesIn.Reflect`, the model of the iteration).
+- None on WP3's side. The certificate `consistentWithZFC_of_inputs` is unconditional except for `RenWangIn` in the final model and `TailInputs` (WP5 `TableLemmaIn`, WP2 `TailGeneric`).

@@ -16,12 +16,12 @@ countable transitive model `M` of CH (WP2), with its stages `M[G_α]` and the ge
   `reflect_of_stages`.
 - `iterStages_isSlalom`, `iterStages_slalomIn`: the slaloms, from WP2's `iterSpec_exists_slalom`.
 - `iterStages_trap`: Proposition `tail` at a stage, from `trapAt_of` (`AssemblyTail`), WP1's
-  `shearClosed_of_model`, and the forcing inputs `TailInputs` (WP5's `TableLemmaIn`, WP2's
-  `TailGeneric`) for a coding of the stage.
+  `shearClosed_of_model` and `realsIn_sub_floor`, and the forcing inputs `TailInputs` (WP5's
+  `TableLemmaIn`, WP2's `TailGeneric`) for a coding of the stage.
 - `dichotomyIn_iteration`: `DichotomyIn M[G]`.
 - `consistentWithZFC_of_inputs`: topology-by-example's `ConsistentWithZFC` for the dichotomy
   with Mathlib's `dimH`. Its only hypothesis is the remaining inputs, for every such `M[G]`:
-  Ren–Wang inside `M[G]`, closure of the reals of `M[G]` under `x ↦ x - ⌊x⌋`, and `TailInputs`.
+  Ren–Wang inside `M[G]` and `TailInputs` at every stage.
   The model of CH is `exists_ctm_ch_constructible` and the generic filter is `exists_generic`.
 
 Search record: glue between our modules and WP2's (`IterandReflect`, `IterandSlalom`);
@@ -91,13 +91,11 @@ def TailInputs (hG : IsGeneric (csIterPoset M (iterSpec M) (ZFSet.mem_insert _ _
 
 theorem iterStages_trap
     (hG : IsGeneric (csIterPoset M (iterSpec M) (ZFSet.mem_insert _ _)) G) (θ : Stage M)
-    (hT : TailInputs hG θ)
-    (hX : ∀ x ∈ RealsIn (M.extend _ hG).carrier, x - ⌊x⌋ ∈ RealsIn (M.extend _ hG).carrier) :
-    (iterStages hG).Trap θ := by
+    (hT : TailInputs hG θ) : (iterStages hG).Trap θ := by
   obtain ⟨K, hKp, hK1, hK2, hTL, hgen⟩ := hT
   exact trap_of_trapAt (iterStages hG) θ K hK1 hK2 hKp
     (trapAt_of K _ _ hTL (shearClosed_of_model (N := (stageModel hG θ).carrier) K hKp hK2)
-      hgen hX)
+      hgen fun _ hx => realsIn_sub_floor hx)
 
 /-- **The dichotomy in the final model of the iteration.** -/
 theorem dichotomyIn_iteration (hCH : CHIn M.carrier)
@@ -112,16 +110,13 @@ iteration over a countable transitive model of CH. -/
 noncomputable def consistentWithZFC_of_inputs
     (h : ∀ (M : CTM.{0}), CHIn M.carrier → ∀ (G : Set ZFSet.{0})
       (hG : IsGeneric (csIterPoset M (iterSpec M) (ZFSet.mem_insert _ _)) G),
-      RenWangIn (M.extend _ hG).carrier ∧
-      (∀ x ∈ RealsIn (M.extend _ hG).carrier, x - ⌊x⌋ ∈ RealsIn (M.extend _ hG).carrier) ∧
-      ∀ θ : Stage M, TailInputs hG θ) :
+      RenWangIn (M.extend _ hG).carrier ∧ ∀ θ : Stage M, TailInputs hG θ) :
     ConsistentWithZFC DimDichotomy :=
   consistentWithZFC_of (by
     obtain ⟨M, hCH⟩ := exists_ctm_ch_constructible.{0}
     obtain ⟨G, hG, -⟩ := exists_generic M (csIterPoset M (iterSpec M) (ZFSet.mem_insert _ _))
       (csIterPoset M (iterSpec M) (ZFSet.mem_insert _ _)).one_mem_P
-    obtain ⟨hrw, hX, hT⟩ := h M hCH G hG
-    exact ⟨M.extend _ hG, dichotomyIn_iteration hCH hG hrw fun θ =>
-      iterStages_trap hG θ (hT θ) hX⟩)
+    obtain ⟨hrw, hT⟩ := h M hCH G hG
+    exact ⟨M.extend _ hG, dichotomyIn_iteration hCH hG hrw fun θ => iterStages_trap hG θ (hT θ)⟩)
 
 end E1154.CTM.Iterand
