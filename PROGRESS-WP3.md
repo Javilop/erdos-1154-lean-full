@@ -25,8 +25,8 @@ Files: `core/E1154/CTM/Assembly{Rows,Stubs,Tail}.lean` (Lean 4.36, core project,
 
 - `TableLemmaIn K`: WP5 (`tableLemmaIn`), which needs WP1's canonical core refactor (Route I).
 - `TailGeneric K x Y C c`: WP2 (fusion into table form, freezing, Lemma `thin`, genericity), with Lemma C for the definability of the dense set.
-- `ShearClosed K`: WP1 (the integer shift keeps `Y` in the model and its internal dimension).
-- `View.Facts (view N)`: WP1 (reported done on main 812a923; `LineCodeIn N (zcode S K)` is still the stub `lineCodeIn_zcode` in `AssemblyStubsCTM`).
+- `ShearClosed K`: WP1, in progress as `shearClosed_of_model` (for `pairs = Set2In N`, `planeCode = PlaneCodeIn N`).
+- `View.Facts (view N)`: WP1, done on main (812a923; `lineCodeIn_zcode` proved in b53b97e). `view_facts` and `stagesIn_slalomNull` have no WP1 sorry left.
 - `StagesIn.Reflect`: WP3 (Lemma `reflect` from topology-by-example's iteration), not started.
 
 ## Blockers
