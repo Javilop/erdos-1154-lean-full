@@ -127,10 +127,14 @@ def UnionEstimate : Prop :=
 
 end View
 
-/-- The stages `V[G_θ]`, seen from the ambient universe, inside the final model `M`. -/
+universe v
+
+/-- The stages `V[G_θ]`, seen from the ambient universe, inside the final model `M`. The
+indices may live in any universe (for the iteration they are ordinals of a model, in
+`ZFSet.{u}`). -/
 structure StagesIn (M : View) where
   /-- stage indices -/
-  ι : Type
+  ι : Type v
   /-- sets of pairs belonging to `V[G_θ]` -/
   pairs : ι → Set (ℝ × ℝ) → Prop
   /-- line codes belonging to `V[G_θ]` -/

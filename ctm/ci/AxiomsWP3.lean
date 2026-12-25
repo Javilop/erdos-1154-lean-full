@@ -1,5 +1,7 @@
 import E1154.CTM.AssemblyUnion
 import E1154.CTM.FinalSentence
+import E1154.CTM.FinalReflect
+import E1154.CTM.FinalIteration
 
 #print axioms E1154.CTM.union_bound_in
 #print axioms E1154.CTM.dichotomy_in
@@ -12,3 +14,10 @@ import E1154.CTM.FinalSentence
 #print axioms E1154.CTM.dichoT_iff
 #print axioms E1154.CTM.e1154Sentence_iff
 #print axioms E1154.CTM.consistentWithZFC_of
+#print axioms ForcingToolkit.CTM.UF.definable
+#print axioms E1154.CTM.reflect_of_stages
+#print axioms E1154.CTM.trap_of_trapAt
+#print axioms E1154.CTM.Iterand.iterStages_reflect
+#print axioms E1154.CTM.Iterand.iterStages_slalomIn
+#print axioms E1154.CTM.Iterand.dichotomyIn_iteration
+#print axioms E1154.CTM.Iterand.consistentWithZFC_of_inputs
