@@ -33,8 +33,10 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | `IterandReflect` | Lemma `reflect` (WP3's `StagesIn.Reflect`): `reflect_stage` in the statement agreed with WP3 (any spec with `AllPic`, `CHIn M.carrier`; `f` from reals to pairs of reals, `B ⊆ ω`; `B` and `restrict f (P(ω) ∩ N_α)` in the stage `N_α`), `iterSpec_reflect_stage`; the graph is coded by reals (`code`, `Tagged`, `codedGraph`, `decoded`) | done, CI green |
 | `IterandSlalom` | the generic slalom: `genNodes_level` (one node of each length), `genSlalom`, `genSlalom_isSlalom` (core `IsSlalom`), `genSlalom_slalomIn` (WP1's `SlalomIn`), `iterSpec_exists_slalom` (at every coordinate `α < ω₂`, a generic slalom over `N_α` in the final model) | done, CI green |
 | `IterandFront` | Lemma `one` inside a model (first step of `TailGeneric`): `exists_front_in` (for a dense open `E ∈ N`, `q ≤ₙ p` and finitely many `V w ∈ E` below `q`, one in every generic through `q`), `exists_reading` (if `p` forces `τ` into a ground set `a`, then `q ≤ₙ p` and a finite table `w ↦ b w ∈ a` with `V w ⊩ τ = b w`) | done, CI green |
-| `IterandTreeIter` | the fields of topology-by-example's `TreeIteration` that the iterand satisfies: `IterLeAt` (`≤ₙ` on codes), `IterLeAt.le`, `iterLeAt_refl`, `IterLeAt.trans`, `IterLeAt.mono`, `iterLeAt_fusion` (internal fusion sequences), `iterSpec_eval`, `iterSpec_allProper`; missing: `test` (pure `Δ₀` form of `LeN`) and `narrow` | done, CI green |
+| `IterandTreeIter` | the fields of topology-by-example's `TreeIteration` that the iterand satisfies: `IterLeAt` (`≤ₙ` on codes), `IterLeAt.le`, `iterLeAt_refl`, `IterLeAt.trans`, `IterLeAt.mono`, `iterLeAt_fusion` (internal fusion sequences), `iterSpec_eval`, `iterSpec_allProper`; `iterLeAt_narrowFin` (an `n`-refinement compatible with finitely many members of an antichain: the finite form of `narrow`) | done, CI green |
 | `IterandCoord` | the generic filter at a coordinate: `exists_step_coord` (keeps the last conjunct of `CSIterSucc.Stage.split`: `H` contains `val G_α (p α)` for every `p ∈ G` with `α ∈ dom p`), `iterSpec_exists_coord` (generic slalom, `IsSlalom`, `SlalomIn`, and the generic branch at `α` lies in the tree of every condition of `G` at `α`) | done, CI green |
+| `FinTree/*` (12 files) | topology-by-example's tree-iteration fusion (`TreeIteration/{Basic, FusionStage, FusionInternal, FusionGood, FusionAssembly, Fusion, LocalBasic, LocalUniform, LocalKeep, ScheduleHistory, ScheduleFusion, Schedule}`, Apache-2.0, notices kept) ported to the class `FinTreeIteration` (namespace `TopologyByExample.Forcing.FinTree`): no `width`/`narrow`, and the bounded test may use four auxiliary parameters from every transitive model. The mathematics is unchanged; it gives `treeIterFusion`, `treeIter_fusion_meet`, `treeIter_schedule(_generic)`, `TreeIterLocal.uniform_formula`, `definable_treeIterKeep` | done, CI green (51853319080); generic, a candidate for `lean-forcing-toolkit` |
+| `IterandFinTree` | the iterand as a `FinTreeIteration` (`iterFinTree`). The bounded test `iTest` for `LeN` uses the graphs of `LongGe`, `IsFst`, `NorGe`, `IsKid` (`iPar`): `NormGeOn`, `AgreeOn`, `LeAtOn`, `iTest_pure`, `normGeOn_st`, `agreeOn_st`, `leAtOn_st`, `iTest_st`, `iTest_iff` | CI_ITER |
 | `TailGeneric` (core `AssemblyStubs`), localization (S6) | the forcing input of Proposition `tail`; see "Long poles" below | hand-off |
 
 ## Log
@@ -51,6 +53,7 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | 21:50 | 3,705 | 297 | `IterandStageReflect`, `IterandReflect` (Lemma `reflect`), `IterandSlalom` (generic slalom, `IsSlalom`, `SlalomIn`); CI green on 4.37 (`3f18b94`) |
 | 22:10 | 3,943 | 302 | `IterandFront`: Lemma `one` inside every model, front form and name-reading form; CI green on 4.37 first try (`0bea186`) |
 | 22:25 | 4,192 | 313 | `IterandTreeIter` (the `TreeIteration` fields the iterand satisfies), `IterandCoord` (generic filter and branch at each coordinate, against the conditions of `G`); CI green on 4.37 (this commit) |
+| 23:05 | 5,970 | 360 | `iterLeAt_narrowFin`; `FinTree/*` (the fusion chain for `FinTreeIteration`, CI green); `IterandFinTree` (the iterand as an instance) |
 
 ## Measured
 
@@ -72,32 +75,28 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
   stage `N_θ` (WP3/WP1), against which `TailGeneric` must be proved, and WP5's `tableLemmaIn`.
   Estimated at several thousand lines. Plan:
   1. Lemma `one` for one iterand: **done** (`IterandFront.exists_reading`).
-  2. Lemma `iteration` and the fusion of §5.3 for `csIterPoset`. topology-by-example already
-     has this machinery for its class `TreeIteration` (`TreeIteration/Fusion.lean`
-     `treeIterFusion`, `ScheduleFusion.lean` `treeIter_fusion_meet`, `ScheduleHistory.lean`:
-     dovetailed protection of finitely many coordinates per round, exactly the paper's
-     schedule; about 2,800 lines with `FusionMix*`, `Local*`). Our iterand cannot instantiate
-     `TreeIteration` as it stands, for two reasons:
-     - its field `narrow` bounds the colours of an antichain by `width n`, a function of `n`
-       only, while `≤ₙ` here keeps every node up to the height `ell n T`, whose number depends
-       on `T`;
-     - its field `test` needs `≤ₙ` as a pure `Δ₀` formula, while `LeN` is arithmetical through
-       the norms.
-
-     The fusion chain (`Basic`, `FusionChoice`, `FusionSequence`, `FusionStage`,
-     `FusionInternal`, `FusionGood`, `FusionAssembly`, `Fusion`, `LocalBasic`, `LocalUniform`,
-     `LocalKeep`, `ScheduleHistory`, `ScheduleChoice`, `ScheduleFusion`, `Schedule`: about
-     1,700 lines) does not use `narrow`. It uses `test` only in `LocalUniform.uniform_formula`,
-     which needs one `ZFFormula` defining `≤ₙ` in every generic extension. Suggested route:
-     - parametrise that chain over a class without `narrow`, with "one formula defines `leAt`
-       in every transitive model" in place of `pure`/`test_iff`, as `IterandStageReflect` did
-       for the Miller reflection, and put it in `lean-forcing-toolkit`;
-     - instantiate it with `IterandTreeIter`.
-
-     The missing piece for the instance is a uniform formula for `LeN`. `IterandProper.def_leN`
-     and WP1's `ArithBridge` give one formula per model (`DefinablePred N`), not one for all
-     models. One option is a uniform version of `ArithBridge` for primitive recursive matrices.
+  2. Lemma `iteration` and the fusion of §5.3 for `csIterPoset`: **fusion done**. The
+     iterand cannot instantiate topology-by-example's `TreeIteration`: `narrow` bounds colours by
+     `width n` alone, and `test` wants `≤ₙ` as a pure `Δ₀` formula in `R, T, ω, finSeqs ω, n`.
+     - `FinTree/*` ports its fusion chain (which never uses `narrow`) to `FinTreeIteration`,
+       whose test may use four auxiliary parameters. Only `Basic`, `LocalUniform` and `LocalKeep`
+       change; `FusionChoice`, `FusionSequence`, `ScheduleChoice` are imported unchanged.
+     - `IterandFinTree.iterFinTree` is the instance, so `FinTree.treeIter_fusion_meet` and
+       `FinTree.treeIter_schedule(_generic)` apply to the paper's iteration.
+     - **Next**: the narrowing files (`LocalFormula`, `LocalProjection`, `LocalFibre`,
+       `LocalNarrow`, `LocalSuccessor`, `LocalBranches`, then Sacks' `keep_predense_finite`
+       induction), about 1,000 lines. Only `LocalNarrow.narrow_fibre` uses `narrow`.
+     - Open point (mathematics, not Lean): ground-model finiteness of the readings needs a bound
+       independent of the generic. `narrow` gets it from `width n`. Here `iterLeAt_narrowFin`
+       gives finiteness inside each `M[G_ξ]` only.
+     - Suggested route: use `FinTree.treeIter_schedule` to bound `ell n` of the active
+       coordinates by a ground function `w(n)`. Then at most `∏_{i<w(n)} |opts i|` nodes lie
+       below the fusion level, which plays the part of `width`.
+     - The result feeds WP1's `TailForm.tf_dense` through `Projection.quotient_dense_of_dense`
+       (WP1, main `bd797d8`), which needs the table-form class `TF` definable over `M`.
   3. Table form and freezing: canonical evaluation of the readings at each coordinate, as in
-     §5.3 "The limit", and legal histories.
+     §5.3 "The limit", and legal histories. Freezing below `θ` is WP1's core `TailFreeze`
+     (`frozenSystem_freeze`), and the density argument is WP1's `TailDensity` (`TailForm`).
+     The target statement is WP3's `TailInputs hG θ` (`FinalIteration.lean`).
   4. Lemma `thin` and the genericity argument, with WP5's `GoodThin` and `noHit_iff_rows`.
 - No blockers.

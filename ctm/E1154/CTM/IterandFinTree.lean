@@ -82,7 +82,7 @@ theorem leAtOn_pure (w L F Nr Kd R T m : ℕ) : PureDelta0 (fun ρ : ℕ → ZFS
     ((ball (w + 1) ((PureDelta0.mem 0 1).imp
       (normGeOn_pure (w + 2) (L + 2) (F + 2) (Nr + 2) (Kd + 2) (T + 2) (m + 2) 0).not)).and
     ((agreeOn_pure (w + 1) (L + 1) (R + 1) (T + 1) 0).and
-      (normGeOn_pure (w + 1) (L + 1) (F + 1) (Nr + 1) (Kd + 1) (R + 1) (m + 1) 0))))))).of_iff
+      (normGeOn_pure (w + 1) (L + 1) (F + 1) (Nr + 1) (Kd + 1) (R + 1) (m + 1) 0)))))).of_iff
     fun _ ↦ Iff.rfl
 
 open PureDelta0 in
@@ -121,7 +121,7 @@ theorem normGeOn_st (X : Set (List ℕ)) (m K : ℕ) :
 
 theorem agreeOn_st (U T : Set (List ℕ)) (K : ℕ) :
     AgreeOn ZFSet.omega (graph LongGe) (st U : ZFSet.{u}) (st T) (en K) ↔
-      pNorm.Agree U T K := by
+      CappedNorm.Agree U T K := by
   unfold AgreeOn CappedNorm.Agree
   rw [forall_omega (α := List ℕ)]
   refine forall_congr' fun s ↦ ?_
@@ -208,7 +208,7 @@ open TopologyByExample.Forcing
 /-- **The paper's iterand as a `FinTreeIteration`**: the fusion of topology-by-example's tree
 iterations (`FinTree.treeIterFusion`, `FinTree.treeIter_fusion_meet`, `FinTree.treeIter_schedule`)
 applies to the iteration of the paper. -/
-noncomputable def iterFinTree : FinTree.FinTreeIteration.{u} where
+@[instance_reducible] noncomputable def iterFinTree : FinTree.FinTreeIteration.{u} where
   spec := iterSpec
   proper := iterSpec_allProper
   poset := iterPoset
