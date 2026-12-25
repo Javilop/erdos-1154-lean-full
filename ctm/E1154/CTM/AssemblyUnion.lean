@@ -117,7 +117,7 @@ structure Facts : Prop where
   dim1_le_one : ∀ S, M.dim1 S ≤ 1
   dim2_le_two : ∀ Y, M.dim2 Y ≤ 2
   dim1_le_dim2_sq : ∀ S : Set ℝ, S.Nonempty → M.dim1 S ≤ M.dim2 (S ×ˢ S)
-  dim2_le_of_bounded_parts : ∀ (Y : Set (ℝ × ℝ)) (d : ℝ≥0∞),
+  dim2_le_of_bounded_parts : ∀ (Y : Set (ℝ × ℝ)) (d : ℝ≥0∞), M.sets2 Y →
     (∀ n : ℕ, M.dim2 (Y ∩ sq n) ≤ d) → M.dim2 Y ≤ d
 
 /-- Theorem `union` in the model, as a property of the model. -/
@@ -220,7 +220,7 @@ theorem union_bound_in {M : View} (hM : M.Facts) (V : StagesIn M) (htrap : ∀ �
   obtain ⟨n, hn⟩ : ∃ n : ℕ, ENNReal.ofReal d < M.dim2 (P ∩ sq n) := by
     by_contra h
     push Not at h
-    exact absurd (hM.dim2_le_of_bounded_parts P _ h) (not_le.mpr hPd)
+    exact absurd (hM.dim2_le_of_bounded_parts P _ hP h) (not_le.mpr hPd)
   set C : ℚ := n + 1 with hCdef
   have hC : 0 < C := by positivity
   have hCr : ((C : ℚ) : ℝ) = n + 1 := by rw [hCdef]; push_cast; ring
