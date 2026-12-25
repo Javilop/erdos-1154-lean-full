@@ -48,7 +48,9 @@ axioms; core CI builds them through the `E1154.+` globs.
 | Row code of a thinning, arithmetical (`thinRowC_iff`, `arith_thinRowC`) | `CodedThin.lean` | done |
 | Nonempty polygons through dyadic points (compactness) | `DyadicPoly.lean` | done |
 | `Exc`, marks, survivors on codes (`excC_iff`, `arith_excC`); list oracles `7`, `8` | `CodedExc.lean` | done |
-| `Cond`, candidates, one step, state packing | `CodedStep.lean` | next |
+| Parametric substitution of oracles (`ArithOn.substP`) | `ArithSubst.lean` | done |
+| Packed state code `stCode`; success test `sucC_iff`, next state `nextC_iff`, initial state `initC_iff`, all arithmetical | `CodedStep.lean` | done |
+| Eventual values (`Tstar`, `Lfin`), `excCode`, `finalT` on codes | `CodedFinal.lean` | next |
 | Run inside `N`; `Tstar`, `Lfin`, `excCode`, `finalT` | | planned |
 | Bridge `Arith → DefinablePred`, `Real N` (WP1: `arith_definable`, `arith_real`) | `ctm/E1154/CTM/Definable/ArithBridge.lean` | done (WP1) |
 | Internal recursion, eventual values, `tableLemmaIn` | `ctm/E1154/CTM/Definable/` | planned |
