@@ -56,7 +56,7 @@ namespace E1154.CTM.Mauldin
 open TopologyByExample.Forcing
 
 /-- The ambient set of the construction: Mauldin's hull together with the rationals. -/
-def hullQ (s : ℝ) : Set ℝ := MauldinVendor.mauldinHull s ∪ Set.range ((↑) : ℚ → ℝ)
+noncomputable def hullQ (s : ℝ) : Set ℝ := MauldinVendor.mauldinHull s ∪ Set.range ((↑) : ℚ → ℝ)
 
 theorem dimH_hullQ_le {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
     dimH (hullQ s) ≤ ENNReal.ofReal s := by
@@ -64,7 +64,7 @@ theorem dimH_hullQ_le {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
   rw [dimH_union]
   refine max_le (MauldinVendor.dimH_mauldinHull_le hs0 hs1) ?_
   rw [(Set.countable_range _).dimH_zero]
-  exact zero_le _
+  exact zero_le
 
 /-- The prime field is countable and contained in the rationals. -/
 theorem bot_subset_range : ((⊥ : Subfield ℝ) : Set ℝ) ⊆ Set.range ((↑) : ℚ → ℝ) := by
@@ -246,7 +246,7 @@ theorem exists_ctm_subfield_codeDim {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
   have hGK : ∀ q : G, ∃ K : Subfield ℝ, (K : Set ℝ).Countable ∧ (K : Set ℝ) ⊆ hullQ s ∧
       q.1 = codeSet (K : Set ℝ) := fun q => mem_condsM.mp (hGQ q.1 q.2)
   choose K hKc hKs hKq using hGK
-  haveI : Nonempty G := ⟨⟨_, hq₀G⟩⟩
+  have : Nonempty G := ⟨⟨_, hq₀G⟩⟩
   have hdir : Directed (· ≤ ·) K := by
     intro a b
     obtain ⟨q, hq, haq, hbq⟩ := hGdir a.1 a.2 b.1 b.2
