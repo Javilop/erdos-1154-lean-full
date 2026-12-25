@@ -3,6 +3,8 @@ import E1154.CTM.IterandNorm
 import E1154.CTM.IterandPoset
 import E1154.CTM.IterandProper
 import E1154.CTM.IterandSpec
+import E1154.CTM.IterandReflect
+import E1154.CTM.IterandSlalom
 
 -- WP2: the main results so far use only the standard axioms.
 #print axioms E1154.CTM.Iterand.CappedNorm.LeN.trans
@@ -24,3 +26,10 @@ import E1154.CTM.IterandSpec
 #print axioms E1154.CTM.Iterand.iterSpec_aleph2CC
 #print axioms E1154.CTM.Iterand.iterSpec_alephNatIn_eq
 #print axioms E1154.CTM.Iterand.iterSpec_continuumEqAleph2In
+#print axioms ForcingToolkit.CTM.StageReflect.reflect
+#print axioms ForcingToolkit.CTM.StageReflect.trace_early_def
+#print axioms E1154.CTM.Iterand.reflect_stage
+#print axioms E1154.CTM.Iterand.iterSpec_reflect_stage
+#print axioms E1154.CTM.Iterand.genSlalom_isSlalom
+#print axioms E1154.CTM.Iterand.genSlalom_slalomIn
+#print axioms E1154.CTM.Iterand.iterSpec_exists_slalom

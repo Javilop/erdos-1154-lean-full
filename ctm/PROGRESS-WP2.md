@@ -29,8 +29,10 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | `IterandPoset` | numbering of nodes (`Denumerable (List ℕ)`), terms for nodes and for `ex`, `B_k`, `N_k`; the conditions by one bounded formula (`iCondOn`, `iOrderOn`); `iterPoset`, `iterDescribed : BoundedQSet.Described M` | done, CI green |
 | `IterandProper` | Axiom A inside every model (`iterPoset_isAxiomA`: `leSeq ∈ N` by `exists_selector_of_definable`, fusion, antichain clause via `exists_finite_compat`), `iterPoset_isProper`, `iterPoset_isPic`; definability of `NormGe`, `ell`, `LeN`, `IsCond`, cones, `Marked`, `unmarked` over any transitive model | done, CI green |
 | `IterandSpec` | `iterSpec M` (the `ω₂`-iteration via `Described.spec`), `iterSpec_allPic`, `iterPoset_addsReal` (the generic branch), `iterSpec_aleph2CC`, `iterSpec_alephNatIn_eq`, `iterSpec_continuumEqAleph2In` (all under `CHIn M.carrier`) | done, CI green |
-| `IterandReflect` | Lemma `reflect` (WP3's `StagesIn.Reflect`), CTM form `reflect_stage` for any spec with `AllPic` and CH (statement proposed to WP3 on 25 Dec) | after S7-S8 |
-| localization (S6), Lemma `thin`, legal histories (used by WP3) | | after S7-S8 |
+| `IterandStageReflect` | generic, namespace `ForcingToolkit.CTM.StageReflect`: topology-by-example's Miller reflection (`Miller/Reflect{Stage,Early,Continuity,Tests,Trace}`) parametrised by any `spec` with `AllPic` over `CH` (stages of `generic_upTo`; `Trace` for any countable ground set): `reflect` (definable increasing tests reflect to one stage of uncountable cofinality), `trace_eventually`, `trace_sound`, `trace_early_def`, `appears`, `earlier`, `uniform` | done, CI green; to be mirrored into `lean-forcing-toolkit` once its CTM package depends on topology-by-example |
+| `IterandReflect` | Lemma `reflect` (WP3's `StagesIn.Reflect`): `reflect_stage` in the statement agreed with WP3 (any spec with `AllPic`, `CHIn M.carrier`; `f` from reals to pairs of reals, `B ⊆ ω`; `B` and `restrict f (P(ω) ∩ N_α)` in the stage `N_α`), `iterSpec_reflect_stage`; the graph is coded by reals (`code`, `Tagged`, `codedGraph`, `decoded`) | done, CI green |
+| `IterandSlalom` | the generic slalom: `genNodes_level` (one node of each length), `genSlalom`, `genSlalom_isSlalom` (core `IsSlalom`), `genSlalom_slalomIn` (WP1's `SlalomIn`), `iterSpec_exists_slalom` (at every coordinate `α < ω₂`, a generic slalom over `N_α` in the final model) | done, CI green |
+| `TailGeneric` (core `AssemblyStubs`), localization (S6) | the forcing input of Proposition `tail`; see "Long poles" below | hand-off |
 
 ## Log
 
@@ -42,7 +44,8 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | 20:25 | 1,330 | 110 | `IterandNorm`: the paper's norm as a `CappedNorm` (`1c10a2a`) |
 | 20:45 | 1,950 | 160 | `IterandPoset`: the iterand as a `BoundedQSet.Described` poset in every model; CI green on 4.37 (`285e76a`) |
 | 21:11 | 2,550 | 190 | `IterandProper`: Axiom A inside every model, properness, `IsPicIn`; CI green on 4.37 first try (`e0b8fe8`) |
-| 21:18 | 2,718 | 200 | `IterandSpec`: the iteration `iterSpec`, `AllPic`, every iterand adds a real (`genBranch`), `ℵ₂`-c.c., alephs preserved, `𝔠 = ℵ₂` under `CH`; CI green on 4.37 first try (this commit) |
+| 21:18 | 2,718 | 200 | `IterandSpec`: the iteration `iterSpec`, `AllPic`, every iterand adds a real (`genBranch`), `ℵ₂`-c.c., alephs preserved, `𝔠 = ℵ₂` under `CH`; CI green on 4.37 first try (`194fb62`) |
+| 21:50 | 3,705 | 297 | `IterandStageReflect`, `IterandReflect` (Lemma `reflect`), `IterandSlalom` (generic slalom, `IsSlalom`, `SlalomIn`); CI green on 4.37 (this commit) |
 
 ## Measured
 
@@ -53,9 +56,17 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 
 ## Blockers and long poles
 
-- Long pole: the definability layer (S3, S4 inside the model). The marking set must be a real of
-  the model (separation with quantifiers over reals and over the antichain), and the Axiom A
-  sequence `leSeq` must be a set of the model. Tools exist in topology-by-example
-  (`ex_real`, `all_real`, `STerm.real_of`, `Term.natRec`, `Term.finCard`, `Term.primrec`,
-  `sep_mem_of_definable`); what is missing is a `Term` calculus for lists, which I write.
+- The definability layer (S3, S4 inside the model) is done: `IterandPoset`, `IterandProper`.
+- **Long pole: `TailGeneric`** (core `AssemblyStubs.lean`, assigned to WP2). It is the forcing
+  half of Proposition `tail`: §5.3 (fusion of the iteration into table form with `θ` activated
+  first), §6 (freezing the branches below `θ`), Lemma `thin` with the maximum principle, and a
+  genericity argument with a dense set of the ground model (definable because `GoodThin` is
+  arithmetical in the row codes, `AssemblyRows.noHit_iff_rows`). It needs continuous reading of
+  names for the countable support iteration (every real of the final model read by finite tables
+  from countably many coordinates). topology-by-example's countable support framework has no
+  such reading (scout verdict: NO), so this is new work, estimated at several thousand lines.
+  Suggested order: (1) reading of names for one iterand from `IterandTree` fusion (`LeN`,
+  `fusion`, fronts); (2) the same for `csIterPoset`, by induction on the support with
+  `CSIterSucc.Stage.split`; (3) freezing and table form; (4) the dense set and genericity, with
+  WP5's `GoodThin`.
 - No blockers.
