@@ -1,4 +1,5 @@
 import E1154.CTM.IterandTree
+import E1154.CTM.IterandNorm
 
 -- WP2: the main results so far use only the standard axioms.
 #print axioms E1154.CTM.Iterand.CappedNorm.LeN.trans
@@ -7,3 +8,5 @@ import E1154.CTM.IterandTree
 #print axioms E1154.CTM.Iterand.CappedNorm.exists_finite_compat
 #print axioms E1154.CTM.Iterand.CappedNorm.isCond_full
 #print axioms E1154.CTM.Iterand.CappedNorm.IsCond.exists_branching
+#print axioms E1154.CTM.Iterand.paperNorm
+#print axioms E1154.CTM.Iterand.capNor_split
