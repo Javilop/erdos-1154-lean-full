@@ -21,8 +21,10 @@ for f in ci/Axioms*.lean; do
   out="logs/$(basename "$f" .lean).txt"
   lake env lean "$f" 2>&1 | tee "$out"
   if grep -q sorryAx "$out"; then echo "sorryAx in $f"; exit 1; fi
-  if grep -E 'depends on axioms' "$out" \
-      | grep -vE 'depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]$'; then
+  # `#print axioms` wraps long lists over several lines: flatten before matching.
+  flat="$(tr '\n' ' ' < "$out" | tr -s ' ' | grep -oE 'depends on axioms: \[[^]]*\]' || true)"
+  if printf '%s\n' "$flat" | grep -E 'depends on axioms' \
+      | grep -vE '^depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]$'; then
     echo "non-standard axiom in $f"; exit 1
   fi
 done
