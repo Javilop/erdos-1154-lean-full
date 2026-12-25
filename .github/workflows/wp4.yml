@@ -1,0 +1,62 @@
+name: "WP4: a countable transitive model in which the #1154 dichotomy fails"
+'on':
+  push:
+    branches: [wp4-mauldin]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ambient:
+    name: "Mathlib part (vendored Mauldin lemmas), Lean 4.37.0-rc1"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - working-directory: ci/wp4/ambient
+        run: bash ../install-lean.sh
+      - run: bash ci/wp4/check.sh ambient resolve
+      - run: bash ci/wp4/check.sh ambient build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: wp4-ambient-logs
+          path: ci/wp4/ambient/logs/*.txt
+          if-no-files-found: warn
+  ctm:
+    name: "CTM part on topology-by-example bc1c08a, Lean 4.37.0-rc1"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - working-directory: ci/wp4/ctm
+        run: bash ../install-lean.sh
+      - run: bash ci/wp4/check.sh ctm resolve
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ci/wp4/ctm/.lake/packages/TopologyByExample/lean/.lake
+            ci/wp4/ctm/.lake/packages/ForcingToolkitCTM/ForcingToolkit/CTM/.lake
+          key: wp4-deps-tbe-bc1c08a-tk-50f59e6-v1
+      - run: bash ci/wp4/check.sh ctm deps
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: always()
+        with:
+          path: |
+            ci/wp4/ctm/.lake/packages/TopologyByExample/lean/.lake
+            ci/wp4/ctm/.lake/packages/ForcingToolkitCTM/ForcingToolkit/CTM/.lake
+          key: wp4-deps-tbe-bc1c08a-tk-50f59e6-v1
+      - run: bash ci/wp4/check.sh ctm build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: wp4-ctm-logs
+          path: ci/wp4/ctm/logs/*.txt
+          if-no-files-found: warn

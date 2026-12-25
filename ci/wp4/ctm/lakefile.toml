@@ -1,0 +1,26 @@
+# CI package for the internal-model part of WP4 (a CTM in which the dichotomy fails).
+# The sources live in core/E1154/CTM/ and are copied here by ci/wp4/check.sh.
+name = "WP4CTM"
+version = "0.1.0"
+defaultTargets = ["E1154"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "d747d5237e0ed5c590edf2e8a9bf17702373c0a4"
+
+[[require]]
+name = "TopologyByExample"
+git = "https://github.com/DRMacIver/topology-by-example.git"
+rev = "bc1c08a364f3d55beca7e2b637ebbd1035ff1ab9"
+subDir = "lean"
+
+[[require]]
+name = "ForcingToolkitCTM"
+git = "https://github.com/Javilop/lean-forcing-toolkit.git"
+rev = "50f59e6d06ce91882522be8c808a72c639aa2429"
+subDir = "ForcingToolkit/CTM"
+
+[[lean_lib]]
+name = "E1154"
+roots = ["E1154.CTM.MauldinMain"]
