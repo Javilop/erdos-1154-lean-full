@@ -1,7 +1,7 @@
 # WP5 progress: the definability layer (table lemma inside a CTM)
 
 Design: [`core/E1154/CTM/DEFINABILITY-DESIGN.md`](core/E1154/CTM/DEFINABILITY-DESIGN.md) (WP3).
-Target: `tableLemmaIn : TableLemmaIn (coding N)` for every transitive model `N`
+Target (**done**): `tableLemmaIn : TableLemmaIn (codingIn N)` for every transitive model `N`
 (`core/E1154/CTM/AssemblyStubs.lean`, frozen v1 at 88dbeb6).
 
 ## Architecture
@@ -51,13 +51,13 @@ axioms; core CI builds them through the `E1154.+` globs.
 | Parametric substitution of oracles (`ArithOn.substP`) | `ArithSubst.lean` | done |
 | Packed state code `stCode`; success test `sucC_iff`, next state `nextC_iff`, initial state `initC_iff`, all arithmetical | `CodedStep.lean` | done |
 | Eventual values on codes: final state `sfin = ⟨Tstar, Lfin⟩` as the eventual section of the run code (`evS_runCode`, `arith_evS`); `excCode` on codes (`excCodeC_iff`, `arith_excCodeC`) | `CodedFinal.lean` | done |
-| Numeric data primitive recursive for rational `C`, `t`, `d` (`exists_excData`) | `ExcDataPrim.lean` | WP3 (branch `wp3-s19`) |
-| Row code of the final tables, arithmetical (`finalRowC_iff`, `arith_finalRowC`) | `CodedFinalT.lean` | WP3 (branch `wp3-s19`) |
+| Numeric data primitive recursive for rational `C`, `t`, `d` (`exists_excData`) | `ExcDataPrim.lean` | done (WP3) |
+| Row code of the final tables, arithmetical (`finalRowC_iff`, `arith_finalRowC`) | `CodedFinalT.lean` | done (WP3) |
 | Bridge `Arith → DefinablePred`, `Real N` (WP1: `arith_definable`, `arith_real`) | `ctm/E1154/CTM/Definable/ArithBridge.lean` | done (WP1) |
 | Step relation definable over `N` (`definable_relZ`); selector in `N` (`exists_selFn`, `selOf_mem`); the run as a sequence of `N` (`exists_run_seq`); the run code is a real (`real_runCode`) | `ctm/E1154/CTM/Definable/RunIn.lean` | done (CTM CI green) |
 | Final state, `Tstar` and `excCode` in `N` (`real_sfin`, `real_Tstar`, `planeCodeIn_excCode`) | `ctm/E1154/CTM/Definable/FinalIn.lean` | done (CTM CI green) |
-| `codingIn N : Coding` | `ctm/E1154/CTM/Definable/CodingIn.lean` | WP3 (branch `wp3-s19`) |
-| `tableLemmaIn_of (hfin : FinalTIn N) : TableLemmaIn (codingIn N)`; `FinalTIn` from `arith_finalRowC` | `ctm/E1154/CTM/Definable/TableLemmaIn.lean` | drafted; lands when WP3's files reach main |
+| `codingIn N : Coding` | `ctm/E1154/CTM/Definable/CodingIn.lean` | done (WP3) |
+| **`tableLemmaIn N : TableLemmaIn (codingIn N)`** for every transitive model `N` (and `tableLemmaIn_ctm` for `consistentWithZFC_of_parts`); `finalTIn` from `arith_finalRowC` | `ctm/E1154/CTM/Definable/TableLemmaIn.lean` | **done** (CTM CI green, standard axioms, `ci/AxiomsWP5.lean`) |
 
 Files without a directory are in `core/E1154/CTM/`.
 
@@ -82,8 +82,8 @@ parameters (section `{n | ⟪i, n⟫ ∈ O 7}` is the cut of `L[i].1`).
    The selector is `selOf N F` for a selector `F ∈ N` on the subsets of `codeSet2 Y` in `N`
    (TBE `exists_selector_of_definable`), so the ambient run is the internal one.
 5. Eventual values (done): the final state code is the eventual section of the run code;
-   `excCode` is a plane code of `N`. The `finalT` row code is WP3's `CodedFinalT`; then
-   `tableLemmaIn` via `Setup.explicit` (drafted).
+   `excCode` is a plane code of `N`. The `finalT` row code is WP3's `CodedFinalT`, and
+   `tableLemmaIn` follows from `Setup.explicit` (done).
 
 ## Dependencies
 

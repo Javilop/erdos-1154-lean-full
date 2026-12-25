@@ -15,3 +15,4 @@ import E1154.CTM.Definable.TableLemmaIn
 #print axioms E1154.CTM.finalTIn
 #print axioms E1154.CTM.tableLemmaIn_of
 #print axioms E1154.CTM.tableLemmaIn
+#print axioms E1154.CTM.tableLemmaIn_ctm

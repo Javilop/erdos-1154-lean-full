@@ -31,7 +31,7 @@ open TopologyByExample.Forcing TopologyByExample.Forcing.FilterMiller ForcingToo
 
 namespace E1154.CTM
 
-open Erdos1154 E1154
+open E1154
 
 noncomputable section
 
@@ -92,6 +92,10 @@ theorem finalTIn (N : Set ZFSet.{u}) [TransitiveModel N] : FinalTIn N := by
 /-- **Theorem 6 inside every transitive model.** -/
 theorem tableLemmaIn (N : Set ZFSet.{u}) [TransitiveModel N] : TableLemmaIn (codingIn N) :=
   tableLemmaIn_of N (finalTIn N)
+
+/-- The form used by `Iterand.consistentWithZFC_of_parts`. -/
+theorem tableLemmaIn_ctm (N : CTM.{u}) : TableLemmaIn (codingIn N.carrier) :=
+  tableLemmaIn N.carrier
 
 end
 
