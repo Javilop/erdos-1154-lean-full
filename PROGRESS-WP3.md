@@ -13,6 +13,7 @@ Files: `core/E1154/CTM/Assembly{Rows,Stubs,Tail}.lean` (Lean 4.36, core project,
 | Lemma `reflect` (S17) | `ctm/.../FinalReflect` | done, no sorry, standard axioms (CI 51848713299): reduction to reflection of functions to a stage | `UF.definable`, `limT_iff`, `limS_iff`, `inLimS_planeCode`, `definable_relS`, `reflect_of_stages`, `trap_of_trapAt` |
 | Glue for the iteration | `ctm/.../FinalIteration` | done, no sorry, standard axioms: stages of `iterSpec`, Reflect from WP2's `iterSpec_reflect_stage`, slaloms from `iterSpec_exists_slalom`, Trap from `trapAt_of` + WP1's `shearClosed_of_model`/`realsIn_sub_floor`, CTM of CH from `exists_ctm_ch_constructible`, generic from `exists_generic` | `iterStages_reflect`, `iterStages_isSlalom`, `iterStages_slalomIn`, `iterStages_trap`, `dichotomyIn_iteration`, `consistentWithZFC_of_inputs`, `consistentWithZFC_of_renWang`, `consistentWithZFC_of_parts` |
 | For WP5 (TableLemmaIn, agreed split) | `core/.../ExcDataPrim`, `ctm/.../Definable/CodingIn` | done, no sorry; ExcDataPrim compiled locally (4.36), standard axioms | `exists_excData` (primitive recursive `ExcData` for rational `C, t, d`; `lsearch`, `ceilDiv`, `floorRoot`, `thrN`), `codingIn N : Coding` |
+| For WP5: final tables on codes | `core/.../CodedFinalT` | done, no sorry, compiled locally (4.36), standard axioms | `subRC_iff`, `reqRC_iff` (Avoid's least choices on codes), `finalValC_iff`, `finalRowC_iff` (row code of `finalT Ts ℓ₁ y` from the oracles of `Ts`, uniformly in `ℓ₁`), `arith_finalRowC` |
 | Final model as a `View` | `ctm/.../FinalView` | done (CI-checked only): `view N`, `view_facts` from WP1, `dichotomyIn_of` : `DichotomyIn N` | `dichotomyIn_of`, `renWangIn_iff_view` |
 | Uniform formulas (S19) | `ctm/.../FinalSyntax`, `FinalReals`, `FinalDim` | done, no sorry, locally compiled against a stand-in, CI for the real 4.37 build | `UF.pure`, `recT_iff`, `addT/mulT/powT/pairT_iff`, `valF_iff`, `countF_iff`; `realT_iff`, `ringT_iff`; `lineT_iff`, `expT_iff`, `coverT_iff`, `witT_iff`, `dim0T_iff`, `dim1T_iff` |
 | Faithful sentence, `ConsistentWithZFC` (S19) | `ctm/.../FinalSentence`, `FinalTheorem` | done, no sorry: `Satisfies N e1154Sentence ↔ DichotomyIn N` for every transitive `N`; certificate from one CTM | `dichoT_iff`, `e1154Sentence_iff`, `consistentWithZFC_of`, `consistentWithZFC_of_stages` |
@@ -24,6 +25,7 @@ Files: `core/E1154/CTM/Assembly{Rows,Stubs,Tail}.lean` (Lean 4.36, core project,
 - 25 Dec, S19: `FinalSyntax` 833 + `FinalReals` 507 + `FinalDim` 561 + `FinalSentence` 111 + `FinalTheorem` 29 = about 2040 lines. That is the low end of the 2k-4k estimate.
 - 25-26 Dec, glue: `FinalReflect` 342 + `FinalIteration` 122 = about 460 lines, roughly 1.5 h (about 300 lines/hour, including CI round trips).
 - 26 Dec, for WP5: `ExcDataPrim` 313 + `CodingIn` 66 lines, plus `consistentWithZFC_of_parts`; about 1 h.
+- 26 Dec, for WP5: `CodedFinalT` 710 lines (least codes, semantics, arithmeticity); about 1.5 h, about 470 lines/h.
 
 ## Open hypotheses of the reductions (who discharges them)
 
