@@ -2,6 +2,7 @@ import E1154.CTM.IterandTree
 import E1154.CTM.IterandNorm
 import E1154.CTM.IterandPoset
 import E1154.CTM.IterandProper
+import E1154.CTM.IterandSpec
 
 -- WP2: the main results so far use only the standard axioms.
 #print axioms E1154.CTM.Iterand.CappedNorm.LeN.trans
@@ -18,3 +19,8 @@ import E1154.CTM.IterandProper
 #print axioms E1154.CTM.Iterand.iterPoset_isAxiomA
 #print axioms E1154.CTM.Iterand.iterPoset_isProper
 #print axioms E1154.CTM.Iterand.iterPoset_isPic
+#print axioms E1154.CTM.Iterand.iterPoset_addsReal
+#print axioms E1154.CTM.Iterand.iterSpec_allPic
+#print axioms E1154.CTM.Iterand.iterSpec_aleph2CC
+#print axioms E1154.CTM.Iterand.iterSpec_alephNatIn_eq
+#print axioms E1154.CTM.Iterand.iterSpec_continuumEqAleph2In

@@ -28,7 +28,7 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | `IterandNorm` | the paper's instance `paperNorm` of `CappedNorm`: capped logarithm `capNor`, halving `capNor_split` (from `wd(A ∪ B) ≤ wd A + wd B` and `c_k² ≤ B_k`), all fields | proved, local 4.36 build |
 | `IterandPoset` | numbering of nodes (`Denumerable (List ℕ)`), terms for nodes and for `ex`, `B_k`, `N_k`; the conditions by one bounded formula (`iCondOn`, `iOrderOn`); `iterPoset`, `iterDescribed : BoundedQSet.Described M` | done, CI green |
 | `IterandProper` | Axiom A inside every model (`iterPoset_isAxiomA`: `leSeq ∈ N` by `exists_selector_of_definable`, fusion, antichain clause via `exists_finite_compat`), `iterPoset_isProper`, `iterPoset_isPic`; definability of `NormGe`, `ell`, `LeN`, `IsCond`, cones, `Marked`, `unmarked` over any transitive model | done, CI green |
-| `IterandSpec` | `CSIterSpec`, `AllPic`, `ℵ₂`-c.c., alephs preserved, `𝔠 = ℵ₂` | after `IterandProper` |
+| `IterandSpec` | `iterSpec M` (the `ω₂`-iteration via `Described.spec`), `iterSpec_allPic`, `iterPoset_addsReal` (the generic branch), `iterSpec_aleph2CC`, `iterSpec_alephNatIn_eq`, `iterSpec_continuumEqAleph2In` (all under `CHIn M.carrier`) | done, CI green |
 | `IterandReflect` | Lemma `reflect` (WP3's `StagesIn.Reflect`), CTM form `reflect_stage` for any spec with `AllPic` and CH (statement proposed to WP3 on 25 Dec) | after S7-S8 |
 | localization (S6), Lemma `thin`, legal histories (used by WP3) | | after S7-S8 |
 
@@ -40,8 +40,9 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | 19:29 | 220 | 0 | shared `ctm/` project and `ctm.yml` (`525ded1`); TBE closure builds in CI in about 7 min |
 | 20:00 | 1,060 | 88 | `IterandTree`: the whole combinatorial core of Axiom A (`67f0f7c`, CI green on 4.37) |
 | 20:25 | 1,330 | 110 | `IterandNorm`: the paper's norm as a `CappedNorm` (`1c10a2a`) |
-| 21:30 | 1,950 | 160 | `IterandPoset`: the iterand as a `BoundedQSet.Described` poset in every model; CI green on 4.37 (`285e76a`) |
-| 21:11 | 2,550 | 190 | `IterandProper`: Axiom A inside every model, properness, `IsPicIn`; CI green on 4.37 first try (this commit) |
+| 20:45 | 1,950 | 160 | `IterandPoset`: the iterand as a `BoundedQSet.Described` poset in every model; CI green on 4.37 (`285e76a`) |
+| 21:11 | 2,550 | 190 | `IterandProper`: Axiom A inside every model, properness, `IsPicIn`; CI green on 4.37 first try (`e0b8fe8`) |
+| 21:18 | 2,718 | 200 | `IterandSpec`: the iteration `iterSpec`, `AllPic`, every iterand adds a real (`genBranch`), `ℵ₂`-c.c., alephs preserved, `𝔠 = ℵ₂` under `CH`; CI green on 4.37 first try (this commit) |
 
 ## Measured
 

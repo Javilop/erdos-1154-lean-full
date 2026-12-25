@@ -123,7 +123,7 @@ variable {N}
 theorem init_iff {A : ZFSet.{u}} (hA : A ∈ N) {p : Set (List ℕ)} {n : ℕ} {w : List ℕ} :
     pNorm.Init {T | Real N T} (DSet N A) p n w ↔ InitArith N A p n w := by
   have hR {a : Set (List ℕ)} (ha : (st a : ZFSet.{u}) ∈ A) : Real N a := trans hA ha
-  simp only [CappedNorm.Init, InitArith, DSet, ASet, CappedNorm.Compat, Set.mem_setOf_eq]
+  simp only [CappedNorm.Init, InitArith, DSet, ASet, CappedNorm.Compat, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨V, hV, hD, h⟩
     refine ⟨V, hV, ?_, h⟩
@@ -263,7 +263,7 @@ theorem real_union {U T : Set (List ℕ)} (hU : Real N U) (hT : Real N T) : Real
 
 theorem real_empty : Real N (∅ : Set (List ℕ)) := by
   have h : Real N {s : List ℕ | False} := STerm.real (STerm.setOf (DefinablePred.prop' False))
-  rwa [Set.setOf_false] at h
+  rwa [Set.ofPred_false] at h
 
 theorem real_cone {T : Set (List ℕ)} (hT : Real N T) (w : List ℕ) :
     Real N (CappedNorm.cone T w) :=
@@ -425,7 +425,7 @@ theorem iterPoset_isAxiomA : IsAxiomAIn N (iterPoset N) := by
     have hI : (⋂ m, rd (List ℕ) (apply r (zfNat.{u} m))) = rd (List ℕ) (ZFSet.sep
         (fun x ↦ ∀ m ∈ ZFSet.omega, ∀ y ∈ iterP N, ZFSet.pair m y ∈ r → x ∈ y) ZFSet.omega) := by
       ext a
-      simp only [Set.mem_iInter, rd, Set.mem_setOf_eq, ZFSet.mem_sep, en_mem_omega, true_and]
+      simp only [Set.mem_iInter, rd, Set.mem_ofPred_eq, ZFSet.mem_sep, en_mem_omega, true_and]
       constructor
       · intro h m hm y _ hmy
         obtain ⟨k, rfl⟩ := mem_omega_iff.mp hm
