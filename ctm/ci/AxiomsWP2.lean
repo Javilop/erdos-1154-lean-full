@@ -16,6 +16,7 @@ import E1154.CTM.FinTree.LocalBranches
 import E1154.CTM.FinTree.LocalFinite
 import E1154.CTM.FinTree.Slalom
 import E1154.CTM.IterandLocalize
+import E1154.CTM.TailRound
 
 -- WP2: the main results so far use only the standard axioms.
 #print axioms E1154.CTM.Iterand.CappedNorm.LeN.trans
@@ -69,3 +70,4 @@ import E1154.CTM.IterandLocalize
 #print axioms TopologyByExample.Forcing.FinTree.treeIter_slalom
 #print axioms E1154.CTM.Iterand.iter_keep_predense_finite
 #print axioms E1154.CTM.Iterand.iter_slalom
+#print axioms E1154.CTM.Iterand.stemNormOn_st
