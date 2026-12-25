@@ -99,6 +99,7 @@ theorem treeIter_slalom (M : CTM.{u}) {β : ZFSet.{u}}
     (DefinablePred.bex_const M.model.trans hSeqs
       (hDenseInRanDef.reindex (fun | 0 => 2 | 1 => 1 | _ => 0))).of_iff fun _ _ => by
         simp only [Function.comp_apply, envCons_zero, envCons_succ]
+        exact Iff.rfl
   have hDense : ∀ v ∈ P.P, P.Le v p → ∃ q ∈ P.P, P.Le q v ∧ ∀ n ∈ ZFSet.omega.{u}, R n q := by
     intro v hvP hvp
     obtain ⟨q, hqv, hqR⟩ := treeIter_fusion_meet M hβ hvP hR_def
