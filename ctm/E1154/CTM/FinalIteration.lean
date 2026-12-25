@@ -6,6 +6,7 @@ import E1154.CTM.IterandReflect
 import E1154.CTM.IterandSlalom
 import E1154.CTM.IterandCoord
 import E1154.CTM.ShearIn
+import E1154.CTM.Definable.CodingIn
 
 /-!
 # The assembly for the paper's iteration (WP3)
@@ -26,6 +27,9 @@ countable transitive model `M` of CH (WP2), with its stages `M[G_α]` and the ge
   Ren–Wang inside `M[G]` and `TailInputs` at every stage.
   The model of CH is `exists_ctm_ch_constructible` and the generic filter is `exists_generic`.
 - `consistentWithZFC_of_renWang`: the same, with Ren–Wang in every countable transitive model.
+- `consistentWithZFC_of_parts`: the same, with the coding `codingIn` of the stages: its
+  hypotheses are Ren–Wang and WP5's `TableLemmaIn (codingIn N)` in every countable transitive
+  model, and WP2's `TailGeneric` at the stages.
 
 Search record: glue between our modules and WP2's (`IterandReflect`, `IterandSlalom`);
 topology-by-example's `exists_ctm_ch_constructible`, `exists_generic`, `upTo_subset`.
@@ -151,5 +155,31 @@ noncomputable def consistentWithZFC_of_renWang (hRW : ∀ N : CTM.{0}, RenWangIn
       TailInputs hG θ) :
     ConsistentWithZFC DimDichotomy :=
   consistentWithZFC_of_inputs fun M hCH G hG => ⟨hRW _, hT M hCH G hG⟩
+
+/-- `TailInputs` with the coding `codingIn` of the stage model. -/
+theorem tailInputs_of_codingIn
+    (hG : IsGeneric (csIterPoset M (iterSpec M) (ZFSet.mem_insert _ _)) G) (θ : Stage M)
+    (hTL : TableLemmaIn (codingIn (stageModel hG θ).carrier))
+    (hgen : ∀ x ∈ RealsIn (M.extend _ hG).carrier, 0 ≤ x → x < 1 → x ∉ Zset (stageSlalom hG θ) →
+      ∀ (Y : Set (ℝ × ℝ)) (C : ℝ) (c : LineCode), Set2In (stageModel hG θ).carrier Y →
+        LineCodeIn (stageModel hG θ).carrier c → 0 < C → Y ⊆ box C →
+        TailGeneric (codingIn (stageModel hG θ).carrier) x Y C c) :
+    TailInputs hG θ :=
+  ⟨codingIn _, fun _ => Iff.rfl, fun _ => Iff.rfl, fun _ => Iff.rfl, hTL, hgen⟩
+
+/-- **The consistency certificate from its three parts**: Ren–Wang in every countable
+transitive model, WP5's table lemma in every countable transitive model (for `codingIn`), and
+WP2's genericity statement `TailGeneric` at the stages of the iteration. -/
+noncomputable def consistentWithZFC_of_parts (hRW : ∀ N : CTM.{0}, RenWangIn N.carrier)
+    (hTL : ∀ N : CTM.{0}, TableLemmaIn (codingIn N.carrier))
+    (hgen : ∀ (M : CTM.{0}), CHIn M.carrier → ∀ (G : Set ZFSet.{0})
+      (hG : IsGeneric (csIterPoset M (iterSpec M) (ZFSet.mem_insert _ _)) G) (θ : Stage M),
+      ∀ x ∈ RealsIn (M.extend _ hG).carrier, 0 ≤ x → x < 1 → x ∉ Zset (stageSlalom hG θ) →
+      ∀ (Y : Set (ℝ × ℝ)) (C : ℝ) (c : LineCode), Set2In (stageModel hG θ).carrier Y →
+        LineCodeIn (stageModel hG θ).carrier c → 0 < C → Y ⊆ box C →
+        TailGeneric (codingIn (stageModel hG θ).carrier) x Y C c) :
+    ConsistentWithZFC DimDichotomy :=
+  consistentWithZFC_of_renWang hRW fun M hCH G hG θ =>
+    tailInputs_of_codingIn hG θ (hTL _) (hgen M hCH G hG θ)
 
 end E1154.CTM.Iterand
