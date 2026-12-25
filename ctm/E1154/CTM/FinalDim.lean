@@ -339,7 +339,7 @@ def coverT : UF :=
 
 theorem coverT_iff {T : Set ZFSet.{u}} [TransitiveModel T] (ρ : ℕ → ZFSet.{u})
     (hw : ρ 0 = ZFSet.omega) {c : LineCode} (hg : ρ 1 = st (lineGraph c)) {S : Set ℝ}
-    (hr : ρ 2 = codeSet S) : coverT.eval T ρ ↔ S ⊆ limsupSet cell1 c := by
+    (hr : ρ 2 = E1154.CTM.codeSet S) : coverT.eval T ρ ↔ S ⊆ limsupSet cell1 c := by
   simp only [coverT]
   ud_simp
   rw [hr, hg]
@@ -369,7 +369,7 @@ def Wit (avail : LineCode → Prop) (S : Set ℝ) (b : ℝ) : Prop :=
   ∃ c, avail c ∧ HasExponent c b ∧ S ⊆ limsupSet cell1 c
 
 theorem witT_iff {T : Set ZFSet.{u}} [TransitiveModel T] (ρ : ℕ → ZFSet.{u})
-    (hw : ρ 0 = ZFSet.omega) {S : Set ℝ} (hr : ρ 1 = codeSet S) {p q : ℕ}
+    (hw : ρ 0 = ZFSet.omega) {S : Set ℝ} (hr : ρ 1 = E1154.CTM.codeSet S) {p q : ℕ}
     (hp : ρ 2 = zfNat p) (hq : ρ 3 = zfNat q) (hq1 : 1 ≤ q) :
     witT.eval T ρ ↔ Wit (LineCodeIn T) S (((p : ℚ) / q : ℚ) : ℝ) := by
   simp only [witT, UF.eval_ex, UF.eval_and, UF.eval_at]
@@ -486,14 +486,14 @@ def dim1T : UF :=
       (witT.at_ [2, 3, 1, 0])))))
 
 theorem witT_at_iff {T : Set ZFSet.{u}} [TransitiveModel T] (ρ : ℕ → ZFSet.{u})
-    (hw : ρ 0 = ZFSet.omega) {S : Set ℝ} (hr : ρ 1 = codeSet S) (p q : ℕ) (hq1 : 1 ≤ q) :
+    (hw : ρ 0 = ZFSet.omega) {S : Set ℝ} (hr : ρ 1 = E1154.CTM.codeSet S) (p q : ℕ) (hq1 : 1 ≤ q) :
     (witT.at_ [2, 3, 1, 0]).eval T (envCons (zfNat q) (envCons (zfNat p) ρ)) ↔
       Wit (LineCodeIn T) S (((p : ℚ) / q : ℚ) : ℝ) := by
   rw [UF.eval_at]
   exact witT_iff _ (by simpa using hw) (by simpa using hr) (by simp) (by simp) hq1
 
 theorem dim0T_iff {T : Set ZFSet.{u}} [TransitiveModel T] (ρ : ℕ → ZFSet.{u})
-    (hw : ρ 0 = ZFSet.omega) {S : Set ℝ} (hr : ρ 1 = codeSet S) :
+    (hw : ρ 0 = ZFSet.omega) {S : Set ℝ} (hr : ρ 1 = E1154.CTM.codeSet S) :
     dim0T.eval T ρ ↔ codeDimIn T S = 0 := by
   rw [codeDimIn, codeDim_eq_zero_iff, forall_pos_rat_iff]
   simp only [dim0T, UF.eval_imp]
@@ -509,7 +509,7 @@ theorem dim0T_iff {T : Set ZFSet.{u}} [TransitiveModel T] (ρ : ℕ → ZFSet.{u
   exact forall_congr' fun hq => witT_at_iff ρ hw hr p q hq
 
 theorem dim1T_iff {T : Set ZFSet.{u}} [TransitiveModel T] (ρ : ℕ → ZFSet.{u})
-    (hw : ρ 0 = ZFSet.omega) {S : Set ℝ} (hr : ρ 1 = codeSet S) :
+    (hw : ρ 0 = ZFSet.omega) {S : Set ℝ} (hr : ρ 1 = E1154.CTM.codeSet S) :
     dim1T.eval T ρ ↔ codeDimIn T S = 1 := by
   rw [codeDimIn, codeDim_eq_one_iff]
   have h1 : (∀ b : ℚ, 1 < b → Wit (LineCodeIn T) S b) ↔

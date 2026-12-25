@@ -445,7 +445,7 @@ theorem ring_codes_iff (R : ZFSet.{u}) :
         (∃ z ∈ R, ∀ r, (en r ∈ z ↔ ∃ t, en t ∈ x ∧ ∃ t', en t' ∉ x ∧ ∃ s, en s ∈ y ∧
           ∃ s', en s' ∉ y ∧ dy r < dy (dyMul t s) ∧ dy r < dy (dyMul t s') ∧
           dy r < dy (dyMul t' s) ∧ dy r < dy (dyMul t' s'))))) ↔
-      ∃ S : Subring ℝ, R = codeSet (S : Set ℝ) := by
+      ∃ S : Subring ℝ, R = E1154.CTM.codeSet (S : Set ℝ) := by
   constructor
   · rintro ⟨hreal, ⟨z₁, hz₁, h₁⟩, hneg, hop⟩
     have one : realCode.{u} 1 ∈ R := by
@@ -476,7 +476,7 @@ theorem ring_codes_iff (R : ZFSet.{u}) :
         neg_mem' := fun {a} ha => neg a ha }
     exact ⟨S, (codeSet_realsOf hreal).symm⟩
   · rintro ⟨S, rfl⟩
-    have code : ∀ z ∈ codeSet.{u} (S : Set ℝ), ∃ a ∈ S, z = realCode a := fun z hz =>
+    have code : ∀ z ∈ E1154.CTM.codeSet.{u} (S : Set ℝ), ∃ a ∈ S, z = realCode a := fun z hz =>
       mem_codeSet.mp hz
     refine ⟨fun z hz => ?_, ⟨realCode 1, realCode_mem_codeSet.mpr S.one_mem, (one_codes 1).mpr rfl⟩,
       fun x hx => ?_, fun x hx y hy => ?_⟩
@@ -497,7 +497,8 @@ def ringT : UF :=
       (ball 1 (ball 2 (and (bex 3 (sumT.at_ [3, 2, 1, 0])) (bex 3 (prodT.at_ [3, 2, 1, 0])))))))
 
 theorem ringT_iff {T : Set ZFSet.{u}} [TransitiveModel T] (ρ : ℕ → ZFSet.{u})
-    (hw : ρ 0 = ZFSet.omega) : ringT.eval T ρ ↔ ∃ S : Subring ℝ, ρ 1 = codeSet (S : Set ℝ) := by
+    (hw : ρ 0 = ZFSet.omega) :
+    ringT.eval T ρ ↔ ∃ S : Subring ℝ, ρ 1 = E1154.CTM.codeSet (S : Set ℝ) := by
   rw [← ring_codes_iff]
   simp only [ringT]
   simp (disch := simp [*]) only [UF.eval_and, UF.eval_ball, UF.eval_bex, UF.eval_at,
