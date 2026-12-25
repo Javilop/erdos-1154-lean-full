@@ -15,9 +15,9 @@ Let `S ⪯ ZFSet` be a countable elementary substructure and `π` its Mostowski 
   (`subset_of_countable`), so countable sets of reals in `S` are fixed by `π`;
 * existential statements with a `Δ₀` matrix and parameters in `S` have witnesses in `S`
   (`exists_mem_of_pure`), and `Δ₀` properties are preserved by `π` (`pure_collapse_iff`);
-* `exists_ctm_generic_union`: given a family `Q` of countable sets of reals, closed under unions
-  of increasing sequences and containing `∅`, and a family of "tasks" `t ⊆ ω` each with a dense
-  set of conditions `{q | (t, q) ∈ D}`, there is a countable transitive model `N` containing a
+* `exists_ctm_generic_union`: given a family `Q` of countable sets of reals with a least
+  element, in which increasing sequences are bounded, and a family of "tasks" `t ⊆ ω` each with
+  a dense set of conditions `{q | (t, q) ∈ D}`, there is a countable transitive model `N` containing a
   set `R = ⋃ G` for a directed `G ⊆ Q`, such that every task in `N` is met by some `q ∈ G`.
   The model is a generic extension of `π '' S` by the σ-closed poset `(Q ∩ S, ⊇)`, so it has
   no new reals.
@@ -240,37 +240,38 @@ theorem upair_mem_pair (a b : ZFSet.{u}) : ({a, b} : ZFSet.{u}) ∈ ZFSet.pair a
 open TransitiveModel in
 /-- **Generic union over an elementary collapse.**
 
-Let `Q` be a set of countable sets of subsets of `ω` with `∅ ∈ Q`, closed under unions of
-increasing sequences, and let `Task` be a property of subsets of `ω` such that for every task `t`
-the conditions `q` with `(t, q) ∈ D` are cofinal in `(Q, ⊆)`. Then some countable transitive
-model `N` contains the union `R` of a directed family `G ⊆ Q` which meets every task of `N`.
-A prescribed countable set `E` of subsets of `ω` lies in `N`. -/
+Let `Q` be a set of countable sets of subsets of `ω` with a least element `q₀`, in which every
+increasing sequence has an upper bound, and let `Task` be a property of subsets of `ω` such that
+for every task `t` the conditions `q` with `(t, q) ∈ D` are cofinal in `(Q, ⊆)`. Then some
+countable transitive model `N` contains the union `R` of a directed family `G ⊆ Q` with `q₀ ∈ G`
+which meets every task of `N`. A prescribed countable set `E` of subsets of `ω` lies in `N`. -/
 theorem exists_ctm_generic_union (Q D : ZFSet.{u}) (E : Set ZFSet.{u})
-    (Task : ZFSet.{u} → Prop)
+    (Task : ZFSet.{u} → Prop) (q₀ : ZFSet.{u})
     (hE : E.Countable) (hEω : ∀ e ∈ E, e ⊆ ZFSet.omega)
     (hQc : ∀ q ∈ Q, Set.Countable {y : ZFSet.{u} | y ∈ q})
     (hQω : ∀ q ∈ Q, ∀ y ∈ q, y ⊆ ZFSet.omega)
-    (hQ0 : (∅ : ZFSet.{u}) ∈ Q)
+    (hq₀ : q₀ ∈ Q) (hq₀le : ∀ q ∈ Q, q₀ ⊆ q)
     (hQchain : ∀ g : ℕ → ZFSet.{u}, (∀ n, g n ∈ Q) → (∀ n, g n ⊆ g (n + 1)) →
       ∃ q ∈ Q, ∀ n, g n ⊆ q)
     (hTω : ∀ t, Task t → t ⊆ ZFSet.omega)
     (hD : ∀ t, Task t → ∀ q ∈ Q, ∃ q' ∈ Q, q ⊆ q' ∧ ZFSet.pair t q' ∈ D) :
     ∃ (N : CTM.{u}) (G : Set ZFSet.{u}),
-      (∀ q ∈ G, q ∈ Q) ∧
+      (∀ q ∈ G, q ∈ Q) ∧ q₀ ∈ G ∧
       (∀ q₁ ∈ G, ∀ q₂ ∈ G, ∃ q ∈ G, q₁ ⊆ q ∧ q₂ ⊆ q) ∧
       (∃ R ∈ N.carrier, ∀ x, x ∈ R ↔ ∃ q ∈ G, x ∈ q) ∧
       (∀ t, Task t → t ∈ N.carrier → ∃ q ∈ G, ZFSet.pair t q ∈ D) ∧
       (∀ e ∈ E, e ∈ N.carrier) := by
   classical
   -- The elementary substructure and its collapse.
-  let s : Set ZFSet.{u} := ({Q, D, ZFSet.omega} ∪ Set.range zfNat.{u}) ∪ E
+  let s : Set ZFSet.{u} := ({Q, D, ZFSet.omega, q₀} ∪ Set.range zfNat.{u}) ∪ E
   have hs : s.Countable :=
-    ((Set.toFinite ({Q, D, ZFSet.omega} : Set ZFSet.{u})).countable.union
+    ((Set.toFinite ({Q, D, ZFSet.omega, q₀} : Set ZFSet.{u})).countable.union
       (Set.countable_range _)).union hE
   obtain ⟨S, hsS, hScount⟩ := exists_countable_elementarySubstructure_superset s hs
   have hQS : Q ∈ (S : Set ZFSet.{u}) := hsS (by simp [s])
   have hDS : D ∈ (S : Set ZFSet.{u}) := hsS (by simp [s])
   have hωS : ZFSet.omega ∈ (S : Set ZFSet.{u}) := hsS (by simp [s])
+  have hq₀S : q₀ ∈ (S : Set ZFSet.{u}) := hsS (by simp [s])
   have hnat : ∀ n, zfNat.{u} n ∈ (S : Set ZFSet.{u}) := fun n => hsS (by simp [s])
   have hES : ∀ e ∈ E, e ∈ (S : Set ZFSet.{u}) := fun e he => hsS (by simp [s, he])
   have hext := isExtensionalIn_elementarySubstructure S
@@ -292,8 +293,8 @@ theorem exists_ctm_generic_union (Q D : ZFSet.{u}) (E : Set ZFSet.{u})
     · rintro ⟨hpQ, hpS⟩
       exact mem_mostowskiCollapse.mpr ⟨p, hpS, hpQ, fixQ p hpQ hpS⟩
   have hP₀C : P₀ ∈ C := ⟨Q, hQS, rfl⟩
-  have h0S : (∅ : ZFSet.{u}) ∈ (S : Set ZFSet.{u}) := hnat 0
-  have h0P : (∅ : ZFSet.{u}) ∈ P₀ := (memP ∅).mpr ⟨hQ0, h0S⟩
+  have hq₀P : q₀ ∈ P₀ := (memP q₀).mpr ⟨hq₀, hq₀S⟩
+  have hq₀C : q₀ ∈ C := ⟨q₀, hq₀S, fixQ q₀ hq₀ hq₀S⟩
   -- The poset `(Q ∩ S, ⊇)` in `C`.
   let le₀ : ZFSet.{u} := ZFSet.pairSep (fun a b => b ⊆ a) P₀ P₀
   have hle : ∀ a b, ZFSet.pair a b ∈ le₀ ↔ a ∈ P₀ ∧ b ∈ P₀ ∧ b ⊆ a := fun a b => by
@@ -309,11 +310,11 @@ theorem exists_ctm_generic_union (Q D : ZFSet.{u}) (E : Set ZFSet.{u})
   let poset : ForcingPoset M₀.carrier :=
     { P := P₀
       le := le₀
-      one := ∅
+      one := q₀
       P_mem := hP₀C
       le_mem := hleC
-      one_mem := TransitiveModel.empty_mem M₀.carrier
-      one_mem_P := h0P
+      one_mem := hq₀C
+      one_mem_P := hq₀P
       le_subset := by
         intro z hz
         obtain ⟨a, ha, b, hb, rfl, -⟩ := ZFSet.mem_pairSep.mp hz
@@ -324,7 +325,7 @@ theorem exists_ctm_generic_union (Q D : ZFSet.{u}) (E : Set ZFSet.{u})
         obtain ⟨hp, -, hqp⟩ := (hle p q).mp h₁
         obtain ⟨-, hr, hrq⟩ := (hle q r).mp h₂
         exact (hle p r).mpr ⟨hp, hr, fun _ h => hqp (hrq h)⟩
-      le_one := fun p hp => (hle p ∅).mpr ⟨hp, h0P, ZFSet.empty_subset p⟩ }
+      le_one := fun p hp => (hle p q₀).mpr ⟨hp, hq₀P, hq₀le p ((memP p).mp hp).1⟩ }
   have hLe : ∀ a b, poset.Le a b ↔ a ∈ P₀ ∧ b ∈ P₀ ∧ b ⊆ a := hle
   -- The poset is σ-closed.
   have hclosed : IsSigmaClosed M₀.carrier poset := by
@@ -399,10 +400,10 @@ theorem exists_ctm_generic_union (Q D : ZFSet.{u}) (E : Set ZFSet.{u})
     rw [hbapp]
     exact (hLe _ _).mpr ⟨hu₁P, hbP n, hbu₁ n⟩
   -- A generic filter and the extension.
-  obtain ⟨G, hG, -⟩ := exists_generic M₀ poset h0P
+  obtain ⟨G, hG, -⟩ := exists_generic M₀ poset hq₀P
   let N : CTM.{u} := M₀.extend poset hG
   have hGP : ∀ q ∈ G, q ∈ P₀ := fun q hq => hG.subset hq
-  refine ⟨N, G, fun q hq => ((memP q).mp (hGP q hq)).1, ?_, ?_, ?_, ?_⟩
+  refine ⟨N, G, fun q hq => ((memP q).mp (hGP q hq)).1, hG.one_mem, ?_, ?_, ?_, ?_⟩
   · intro q₁ hq₁ q₂ hq₂
     obtain ⟨r, hr, hr₁, hr₂⟩ := hG.directed hq₁ hq₂
     exact ⟨r, hr, ((hLe _ _).mp hr₁).2.2, ((hLe _ _).mp hr₂).2.2⟩
