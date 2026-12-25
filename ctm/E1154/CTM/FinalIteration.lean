@@ -4,6 +4,7 @@ import E1154.CTM.FinalReflect
 import E1154.CTM.FinalTheorem
 import E1154.CTM.IterandReflect
 import E1154.CTM.IterandSlalom
+import E1154.CTM.IterandCoord
 import E1154.CTM.ShearIn
 
 /-!
@@ -14,7 +15,8 @@ countable transitive model `M` of CH (WP2), with its stages `M[G_α]` and the ge
 (`iterStages`).
 - `iterStages_reflect`: Lemma `reflect`, from WP2's `iterSpec_reflect_stage` and
   `reflect_of_stages`.
-- `iterStages_isSlalom`, `iterStages_slalomIn`: the slaloms, from WP2's `iterSpec_exists_slalom`.
+- `iterStages_isSlalom`, `iterStages_slalomIn`: the slaloms of the coordinate generics
+  `stageGeneric`, tied to `G` (`stageGeneric_spec`, from WP2's `iterSpec_exists_coord`).
 - `iterStages_trap`: Proposition `tail` at a stage, from `trapAt_of` (`AssemblyTail`), WP1's
   `shearClosed_of_model` and `realsIn_sub_floor`, and the forcing inputs `TailInputs` (WP5's
   `TableLemmaIn`, WP2's `TailGeneric`) for a coding of the stage.
@@ -23,6 +25,7 @@ countable transitive model `M` of CH (WP2), with its stages `M[G_α]` and the ge
   with Mathlib's `dimH`. Its only hypothesis is the remaining inputs, for every such `M[G]`:
   Ren–Wang inside `M[G]` and `TailInputs` at every stage.
   The model of CH is `exists_ctm_ch_constructible` and the generic filter is `exists_generic`.
+- `consistentWithZFC_of_renWang`: the same, with Ren–Wang in every countable transitive model.
 
 Search record: glue between our modules and WP2's (`IterandReflect`, `IterandSlalom`);
 topology-by-example's `exists_ctm_ch_constructible`, `exists_generic`, `upTo_subset`.
@@ -32,7 +35,7 @@ universe u
 
 namespace E1154.CTM.Iterand
 
-open TopologyByExample.Forcing ProperIteration ForcingToolkit.CTM Erdos1154 E1154
+open TopologyByExample.Forcing FilterMiller ProperIteration ForcingToolkit.CTM Erdos1154 E1154
 
 variable {M : CTM.{u}} {G : Set ZFSet.{u}}
 
@@ -45,11 +48,31 @@ noncomputable abbrev stageModel
     CTM.{u} :=
   M.extend _ (generic_upTo hG θ.2)
 
-/-- The generic slalom added over the stage `α`. -/
+/-- The generic filter of the iterand at the coordinate `α`, tied to `G` (WP2's
+`iterSpec_exists_coord`): its branch lies in the tree of every condition of `G` at `α`. -/
+noncomputable def stageGeneric
+    (hG : IsGeneric (csIterPoset M (iterSpec M) (ZFSet.mem_insert _ _)) G) (θ : Stage M) :
+    Set ZFSet.{u} :=
+  (iterSpec_exists_coord hG θ.2).choose
+
+theorem stageGeneric_spec
+    (hG : IsGeneric (csIterPoset M (iterSpec M) (ZFSet.mem_insert _ _)) G) (θ : Stage M) :
+    ∃ hH : IsGeneric (iterPoset (M.extend _ (generic_upTo hG θ.2)).carrier) (stageGeneric hG θ),
+      ((M.extend _ (generic_upTo hG θ.2)).extend _ hH).carrier ⊆ (M.extend _ hG).carrier ∧
+      IsSlalom (genSlalom (M.extend _ (generic_upTo hG θ.2)) (stageGeneric hG θ)) ∧
+      SlalomIn (M.extend _ hG).carrier
+        (genSlalom (M.extend _ (generic_upTo hG θ.2)) (stageGeneric hG θ)) ∧
+      ∀ p ∈ G, θ.1 ∈ dom p →
+        val (upTo (S := iterSpec M) θ.1 G) (apply p θ.1) ∈ stageGeneric hG θ ∧
+        genNodes (M.extend _ (generic_upTo hG θ.2)) (stageGeneric hG θ) ⊆
+          rd (List ℕ) (val (upTo (S := iterSpec M) θ.1 G) (apply p θ.1)) :=
+  (iterSpec_exists_coord hG θ.2).choose_spec
+
+/-- The generic slalom added at the coordinate `α`. -/
 noncomputable def stageSlalom
     (hG : IsGeneric (csIterPoset M (iterSpec M) (ZFSet.mem_insert _ _)) G) (θ : Stage M) :
     ℕ → Finset ℕ :=
-  genSlalom (stageModel hG θ) (iterSpec_exists_slalom hG θ.2).choose
+  genSlalom (stageModel hG θ) (stageGeneric hG θ)
 
 /-- The stages of the iteration inside its final model. -/
 noncomputable def iterStages
@@ -71,12 +94,12 @@ theorem iterStages_reflect (hCH : CHIn M.carrier)
 theorem iterStages_isSlalom
     (hG : IsGeneric (csIterPoset M (iterSpec M) (ZFSet.mem_insert _ _)) G) (θ : Stage M) :
     IsSlalom ((iterStages hG).slalom θ) :=
-  (iterSpec_exists_slalom hG θ.2).choose_spec.choose_spec.2.1
+  (stageGeneric_spec hG θ).choose_spec.2.1
 
 theorem iterStages_slalomIn
     (hG : IsGeneric (csIterPoset M (iterSpec M) (ZFSet.mem_insert _ _)) G) (θ : Stage M) :
     SlalomIn (M.extend _ hG).carrier ((iterStages hG).slalom θ) :=
-  (iterSpec_exists_slalom hG θ.2).choose_spec.choose_spec.2.2
+  (stageGeneric_spec hG θ).choose_spec.2.2.1
 
 /-- The forcing inputs of Proposition `tail` at a stage: a coding `K` of the stage model with
 WP5's table lemma and WP2's genericity statement. -/
@@ -118,5 +141,15 @@ noncomputable def consistentWithZFC_of_inputs
       (csIterPoset M (iterSpec M) (ZFSet.mem_insert _ _)).one_mem_P
     obtain ⟨hrw, hT⟩ := h M hCH G hG
     exact ⟨M.extend _ hG, dichotomyIn_iteration hCH hG hrw fun θ => iterStages_trap hG θ (hT θ)⟩)
+
+/-- **The consistency certificate**, with Ren–Wang relativised to every countable transitive
+model (it is a ZFC theorem, so it holds there; `renWangIn_univ_iff`: in the universe it is
+`PlanarEstimate`) and the forcing inputs of Proposition `tail` at the stages. -/
+noncomputable def consistentWithZFC_of_renWang (hRW : ∀ N : CTM.{0}, RenWangIn N.carrier)
+    (hT : ∀ (M : CTM.{0}), CHIn M.carrier → ∀ (G : Set ZFSet.{0})
+      (hG : IsGeneric (csIterPoset M (iterSpec M) (ZFSet.mem_insert _ _)) G) (θ : Stage M),
+      TailInputs hG θ) :
+    ConsistentWithZFC DimDichotomy :=
+  consistentWithZFC_of_inputs fun M hCH G hG => ⟨hRW _, hT M hCH G hG⟩
 
 end E1154.CTM.Iterand

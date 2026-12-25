@@ -21,3 +21,5 @@ import E1154.CTM.FinalIteration
 #print axioms E1154.CTM.Iterand.iterStages_slalomIn
 #print axioms E1154.CTM.Iterand.dichotomyIn_iteration
 #print axioms E1154.CTM.Iterand.consistentWithZFC_of_inputs
+#print axioms E1154.CTM.Iterand.stageGeneric_spec
+#print axioms E1154.CTM.Iterand.consistentWithZFC_of_renWang
