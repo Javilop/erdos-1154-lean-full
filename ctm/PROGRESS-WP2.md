@@ -58,6 +58,51 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | 23:40 | 7,447 | 436 | `FinTree/LocalFinite`: `narrowFin_successor_fin`, `treeIter_keep_predense_finite` (Lemma `iteration`); CI green (51858114216) |
 | 23:58 | 7,835 | 448 | `FinTree/Slalom`: `treeIter_slalom` (finite slaloms, S6 without a bound); CI green (51859699306) |
 
+## TailGeneric: where it stands (checkpoint 26 Dec, 00:05)
+
+Target: the hypothesis `hgen` of `consistentWithZFC_of_parts` (`FinalIteration.lean`), i.e.
+`TailGeneric (codingIn stage) x Y C c` for every real `x ∉ Zset`, obtained from WP1's
+`TailForm.tailGeneric` (`TailDensity.lean`). A `TailForm` over the stage model `N_θ` needs:
+`Q`, `H`, `TF`, `sys`, `Forces`, `tf_dense`, `tf_frozen`, `thin`, `generic_path`, `definable`.
+
+**Done (main, CI green, standard axioms):**
+- Iterand side: the iterand as a `FinTreeIteration` instance (`IterandFinTree.iterFinTree`),
+  with the bounded test for `≤ₙ` and the finite narrowing `iterLeAt_narrowFin`.
+- Fusion: `FinTree.treeIter_fusion_meet`, plus `treeIter_schedule(_generic)` for the dovetailing.
+- Lemma `iteration`: `FinTree.TreeIterLocal.treeIter_keep_predense_finite` (`LocalFinite`).
+- Reading a name below a fusion condition: `FinTree.treeIter_slalom` (`Slalom`). This is the
+  template for the "Reading" paragraph of §5.3.
+- Lemma `thin` at one coordinate: WP3's `IterandThin.thin_isCond` (wp3-s19 `20e1a34`, merging).
+- From WP1: freezing (`TailFreeze`), the density argument (`TailDensity`), and
+  `Projection.quotient_dense_of_dense` / `csIter_quotient_generic` for the tail forcing.
+
+**On wip/wp2 only, CI red (51860560377), not merged:** `IterandLocalize.lean`, the `iterSpec`
+instances of the last two results. Two name fixes are needed:
+- `TreeIterLocal.TreeIterKeep` should be `TreeIterKeep` (it lives in `FinTree`, see
+  `FinTree/FusionStage.lean`);
+- add `open TransitiveModel` for `funsIn` / `powersetIn`.
+
+**Next step: §5.3 table form (paper l. 737-812).** Define `TF q` (a condition with ground
+tables) and prove density:
+1. **Activation.** At round `n`, `treeIter_keep_predense_finite` on the initial segment gives a
+   ground bound `L_i`; then restrict the tree at `i` to one stem of length `L_i`.
+2. **Reading.** `treeIter_keep_predense_finite` reads the first `n+1` bits on `P_δ`. For each
+   `i ∈ F_n`, in decreasing order, it reads the tree at `i` through height `n+1` on `P_i`.
+3. **Limit.** `treeIter_fusion_meet` with `R n q :=` "round `n` done", which is monotone and
+   definable as in `Slalom.lean`. The norm accounting uses `thin_isCond`-style estimates.
+4. **Canonical evaluation and legal histories:** `sys q : FrozenData` (WP1's `TailFreeze`
+   from the ground tables).
+
+**Open interfaces:**
+- `TF` must be `Definable1` over `M` for `quotient_dense_of_dense`, which gives `tf_dense` over
+  `N_θ`.
+- `Forces q' q T'` (the generic tail path goes through `T'`) and `generic_path` need the tail
+  quotient's generic path as a `Path (sys q).I`.
+- `thin` lifts `thin_isCond` coordinatewise over a prefix, as in the proof of Lemma `thin`.
+- `definable` uses WP5's arithmetical `GoodThin` (`AssemblyRows.noHit_iff_rows`).
+
+Split agreed with WP3: WP3 took Lemma `thin`; the table form (steps 1-4) is open.
+
 ## Measured
 
 - `IterandTree`: about 1,000 lines in about 30 minutes of writing plus local compiles,
