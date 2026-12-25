@@ -118,7 +118,7 @@ theorem avoid_of_not_mem_Zset {I : Type} [LinearOrder I] (R : Reading I) (i₀ :
 theorem trapAt_of (K : Coding) (X : Set ℝ) (S : ℕ → Finset ℕ) (hTL : TableLemmaIn K)
     (hsh : ShearClosed K)
     (hgen : ∀ x ∈ X, 0 ≤ x → x < 1 → x ∉ Zset S → ∀ (Y : Set (ℝ × ℝ)) (C : ℝ) (c : LineCode),
-      K.pairs Y → K.lineCode c → TailGeneric K x Y C c)
+      K.pairs Y → K.lineCode c → 0 < C → Y ⊆ box C → TailGeneric K x Y C c)
     (hX : ∀ x ∈ X, x - ⌊x⌋ ∈ X) : TrapAt K X S := by
   intro Y hY C hC hYC t ht ht1 hdim B hB hBt x hxX hx
   by_contra hnot
@@ -145,7 +145,7 @@ theorem trapAt_of (K : Coding) (X : Set ℝ) (S : ℕ → Finset ℕ) (hTL : Tab
     exact hTL I ι i₀ hleast hι T A R hT hR hrate havoid C' t hC' ht ht1 B hB hBt
       (shear z Y) hY' hbox hdim'
   obtain ⟨I, _, _, _, ι, i₀, T, A, R, -, T', hgood, g, hg, hgx⟩ :=
-    hgen x' (hX x hxX) hx'0 hx'1 hx'Z (shear z Y) C' B hY' hB hall
+    hgen x' (hX x hxX) hx'0 hx'1 hx'Z (shear z Y) C' B hY' hB (by exact_mod_cast hC') hbox hall
   obtain ⟨-, -, y, hyY, q, hq, j₁, hno⟩ := hgood
   have hyC := hbox hyY
   obtain ⟨p, hpY, rfl⟩ := hyY

@@ -11,7 +11,8 @@ Files: `core/E1154/CTM/Assembly{Rows,Stubs,Tail}.lean` (Lean 4.36, core project,
 | Prop `tail` (S16) | `AssemblyTail` | reduction done, compiles, standard axioms | `trapAt_of` (from `TableLemmaIn`, `TailGeneric`, `ShearClosed`), `avoid_of_not_mem_Zset`, `shear_box` |
 | Thm `union`, main dichotomy (S17-S18) | `ctm/.../AssemblyUnion` | reduction done, compiles (4.36 local), standard axioms | `union_bound_in`, `dichotomy_in`, `main_dichotomy_in`, `zcode_hasExponent`, `slalomNull_of_codes` |
 | Lemma `reflect` (S17) | | stated (`StagesIn.Reflect`); proof from the iteration (ℵ₂-c.c., closure points) open | |
-| Faithful sentence, `ConsistentWithZFC` (S19) | `ctm/.../Final*` | after S18 | |
+| Final model as a `View` | `ctm/.../FinalView` | done (CI-checked only): `view N`, `view_facts` from WP1, `dichotomyIn_of` : `DichotomyIn N` | `dichotomyIn_of`, `renWangIn_iff_view` |
+| Faithful sentence, `ConsistentWithZFC` (S19) | `ctm/.../Final*` | in progress: reuse search done, uniform Δ0 arithmetic layer being written | |
 
 ## Measured
 
