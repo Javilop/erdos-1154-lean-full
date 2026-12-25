@@ -233,6 +233,10 @@ macro_rules
     | with_reducible refine $t ?_
     | with_reducible refine $t ?_ ?_
     | with_reducible refine $t ?_ ?_ ?_
+    | with_reducible refine $t ?_ ?_ ?_ ?_
+    | with_reducible refine $t ?_ ?_ ?_ ?_ ?_
+    | with_reducible refine $t ?_ ?_ ?_ ?_ ?_ ?_
+    | with_reducible refine $t ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
     | with_reducible refine Primrec.comp $t ?_
     | with_reducible refine Primrec₂.comp $t ?_ ?_
     | with_reducible refine ArithOn.comp $t ?_)

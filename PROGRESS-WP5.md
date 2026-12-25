@@ -31,14 +31,40 @@ Two layers, so that most proofs compile locally:
 
 ## Status
 
+All core-side files compile locally (Lean 4.36, Mathlib cache) with no `sorry` and standard
+axioms; core CI builds them through the `E1154.+` globs.
+
 | Piece | File | State |
 |---|---|---|
-| Finite games: value, finite certificates, simulation | `core/E1154/CTM/FinGame.lean` | done (local 4.36) |
-| Codes of moves, options, assignments; row codes; lookups | `core/E1154/CTM/Coding.lean` | in progress |
-| Coded game of one group; bridge to `avoidWin` | `core/E1154/CTM/CodedGame.lean` | next |
-| Coded closure, thinning, hit test, `Exc` | | planned |
+| Finite games: value, finite certificates, simulation | `FinGame.lean` | done |
+| Uniformly arithmetical relations in oracles (`Arith`, `ArithOn`, tactic `arith`) | `Arith.lean` | done |
+| Arithmetical finite games (value through certificate lists) | `ArithGame.lean` | done |
+| Codes of options and families (`fdec`, `gdec`, `wd` arithmetical) | `FinCode.lean` | done |
+| Row codes of tables and readings; lookups | `RowCode.lean` | done |
+| Game of one group on codes; simulation theorem against `avoidWin` | `CodedGame.lean` | done |
+| Linear inequalities through dyadic cuts | `CutArith.lean` | done |
+| Hit test on codes (`hitC`, `termC`), arithmetical, equal to `HitTest` / `term` | `CodedTest.lean` | done |
+| Coded closure `U` (essential deps from row codes, index order oracle) | `CodedClosure.lean` | next |
+| Thinning row code, `Cond`, `Exc`, marks, one step | | planned |
 | Run inside `N`; `Tstar`, `Lfin`, `excCode`, `finalT` | | planned |
-| Definability over `N` | `ctm/E1154/CTM/Definable/` | planned |
+| Definability over `N` (bridge `Arith → DefinablePred`, internal recursion) | `ctm/E1154/CTM/Definable/` | planned |
+
+All files above are in `core/E1154/CTM/`.
+
+## Plan for the rest
+
+1. `CodedClosure`: `ν ∈ deps T μ` is Σ1 in the row code (two functional pieces that differ only
+   at `ν` and determine different offers). From it, `cl T (Sl ℓ)` as a sorted list of move codes
+   is arithmetical in the row codes and the order oracle of `ι`.
+2. Thinning: the row code of `thin T ℓ y` is arithmetical in the row code of `T`, the digit
+   code, the cuts of `y` and the line graph. It quantifies over pieces on `before T ℓ μ`, and
+   the coded game decides `AW` and `phi` (`codedGame_win_iff`).
+3. `Cond`, `Exc` and marks: rational data (`C`, `t`, `d` are rational in `TableLemmaIn`).
+4. Internal run: the state at time `t` is a real of `N` (row code plus finite lists of
+   parameters). One step is a definable relation, and `exists_sequence_of_definable` picks the
+   sequence in `N`. The selector is the `W`-least candidate for a well-order `W ∈ N` of `Y`.
+5. Eventual values (`Tstar`, `Lfin`) by separation; `excCode` as a plane code of `N`; the
+   `finalT` row code; `tableLemmaIn` via `Setup.explicit_all`.
 
 ## Dependencies
 
