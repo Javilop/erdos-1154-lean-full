@@ -95,6 +95,19 @@ theorem definable_linear_le (a b c : ℚ) :
       (a : ℝ) * decode (ρ 0) + b * decode (ρ 1) ≤ c) := by
   sorry -- TODO(WP1)
 
+/-- Rational linear inequalities on a coded point of the plane are first-order over `N`. -/
+theorem definable_planeCode_linear_le (a b c : ℚ) :
+    DefinablePred N (fun ρ => ∃ p : ℝ × ℝ, ρ 0 = planeCode.{u} p ∧
+      (a : ℝ) * p.1 + b * p.2 ≤ c) := by
+  sorry -- TODO(WP1)
+
+/-- Strict rational linear inequalities on a coded point of the plane are first-order over
+`N`. -/
+theorem definable_planeCode_linear_lt (a b c : ℚ) :
+    DefinablePred N (fun ρ => ∃ p : ℝ × ℝ, ρ 0 = planeCode.{u} p ∧
+      (a : ℝ) * p.1 + b * p.2 < c) := by
+  sorry -- TODO(WP1)
+
 /-- Membership of a coded real in the limsup set of a line code of `N` is first-order over `N`
 (through the graph of the code). -/
 theorem definable_mem_limsupSet :
