@@ -1,4 +1,5 @@
 import E1154.CTM.RealsArith
+import E1154.CTM.RealsSets
 #print axioms ForcingToolkit.CTM.cut_ratCast
 #print axioms ForcingToolkit.CTM.cut_inv_of_pos
 #print axioms E1154.CTM.realsIn_ratCast
@@ -11,3 +12,10 @@ import E1154.CTM.RealsArith
 #print axioms E1154.CTM.codeDimIn_le_one
 #print axioms E1154.CTM.codeDim_le_one
 #print axioms E1154.CTM.codeDim2_le_two
+#print axioms E1154.CTM.planeCodeIn_fullCode2
+#print axioms E1154.CTM.codeDim2In_le_two
+#print axioms E1154.CTM.lineCodeIn_projCode
+#print axioms E1154.CTM.codeDimIn_le_codeDim2In_sq
+#print axioms E1154.CTM.codeDim_le_codeDim2_sq
+#print axioms E1154.CTM.set2In_prod
+#print axioms E1154.CTM.set2In_inter_sq

@@ -1,14 +1,16 @@
 import Mathlib
 import E1154.CTM.Interfaces
 import E1154.CTM.RealsArith
+import E1154.CTM.RealsSets
 
 /-!
 # WP1 interface stubs (statements fixed, proofs in progress)
 
 Every placeholder proof here is marked `-- TODO(WP1)` and will be replaced by a proof in
 `E1154.CTM.Reals*` / `E1154.CTM.Dimension*` without changing the statement. Proved so far and
-moved out: the field operations on `RealsIn N` and `codeDimIn_le_one` (`E1154.CTM.RealsArith`), and
-`Set2In.fst_mem` (`E1154.CTM.Reals`). Other work packages
+moved out: the field operations on `RealsIn N`, `codeDimIn_le_one`, `codeDim2In_le_two` and
+`codeDimIn_le_codeDim2In_sq` (`E1154.CTM.RealsArith`), `set2In_prod` and `set2In_inter_sq`
+(`E1154.CTM.RealsSets`), and `Set2In.fst_mem` (`E1154.CTM.Reals`). Other work packages
 may build on these statements now; their axiom reports will show `sorryAx` until WP1 lands.
 -/
 
@@ -46,9 +48,6 @@ theorem setIn_secX {F : Set (ℝ × ℝ)} (hF : Set2In N F) {p : ℝ × ℝ} (hp
 
 /-! ## Internal dimension -/
 
-theorem codeDim2In_le_two (Y : Set (ℝ × ℝ)) : codeDim2In N Y ≤ 2 := by
-  sorry -- TODO(WP1)
-
 theorem codeDimIn_union (S T : Set ℝ) :
     codeDimIn N (S ∪ T) = max (codeDimIn N S) (codeDimIn N T) := by
   sorry -- TODO(WP1)
@@ -60,17 +59,6 @@ theorem codeDimIn_le_of_bounded_parts {S : Set ℝ} {d : ℝ≥0∞}
   sorry -- TODO(WP1)
 
 /-! ## Closure facts used by the assembly (for WP3) -/
-
-theorem set2In_prod {S : Set ℝ} (hS : SetIn N S) : Set2In N (S ×ˢ S) := by
-  sorry -- TODO(WP1)
-
-theorem set2In_inter_sq {Y : Set (ℝ × ℝ)} (hY : Set2In N Y) (C : ℚ) :
-    Set2In N (Y ∩ (Icc (-(C : ℝ)) C ×ˢ Icc (-(C : ℝ)) C)) := by
-  sorry -- TODO(WP1)
-
-theorem codeDimIn_le_codeDim2In_sq {S : Set ℝ} (hS : S.Nonempty) :
-    codeDimIn N S ≤ codeDim2In N (S ×ˢ S) := by
-  sorry -- TODO(WP1)
 
 theorem codeDim2In_le_of_bounded_parts {Y : Set (ℝ × ℝ)} {d : ℝ≥0∞}
     (h : ∀ n : ℕ, codeDim2In N (Y ∩ (Icc (-(n : ℝ)) n ×ˢ Icc (-(n : ℝ)) n)) ≤ d) :

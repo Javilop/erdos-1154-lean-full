@@ -1,6 +1,6 @@
 name = "E1154CTM"
 version = "0.1.0"
-defaultTargets = ["E1154CTM"]
+defaultTargets = ["E1154CTM", "E1154Core"]
 
 # Same Lean and Mathlib as DRMacIver/topology-by-example@bc1c08a.
 [[require]]
@@ -20,8 +20,9 @@ path = "../.tbe/lean"
 name = "E1154CTM"
 globs = ["E1154.CTM.+"]
 
-# The core sources under Lean 4.37 (port in progress, WP1). Not a default target:
-# CI builds it in a separate step that may fail without blocking the rest.
+# The core sources under Lean 4.37 (ported, WP1): a default target, so ci/check.sh builds
+# them and ci/AxiomsCore.lean checks the axioms of the main theorems under Lean 4.37. The
+# same sources build under Lean 4.36 in core/ (dual compatibility).
 [[lean_lib]]
 name = "E1154Core"
 srcDir = "../core"

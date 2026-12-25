@@ -75,6 +75,40 @@ theorem exists_not_mem_flat {T : Set (ℕ × ℕ × ℕ)} {P : ℕ × ℕ × ℕ
       ∃ t1 t2 t3 : ℕ, Nat.pair t1 (Nat.pair t2 t3) ∉ flat T ∧ P (t1, t2, t3) := by
   simp only [pair_mem_flat, Prod.exists]
 
+/-- A set of codes of plane cells (`planeGraph`) as the set of their numbers. -/
+def flat2 (T : Set (ℕ × (ℕ × ℕ) × (ℕ × ℕ))) : Set ℕ := {m | (Coded.dec m : ℕ × (ℕ × ℕ) × (ℕ × ℕ)) ∈ T}
+
+theorem st_flat2 (T : Set (ℕ × (ℕ × ℕ) × (ℕ × ℕ))) : st.{u} (flat2 T) = st.{u} T := rfl
+
+theorem real_flat2_iff {N : Set ZFSet.{u}} {T : Set (ℕ × (ℕ × ℕ) × (ℕ × ℕ))} :
+    Real N (flat2 T) ↔ Real N T := by
+  unfold FilterMiller.Real
+  rw [st_flat2]
+
+theorem rd_st_flat2 (T : Set (ℕ × (ℕ × ℕ) × (ℕ × ℕ))) : rd ℕ (st.{u} T) = flat2 T := by
+  rw [← st_flat2, rd_st]
+
+theorem pair_mem_flat2 {T : Set (ℕ × (ℕ × ℕ) × (ℕ × ℕ))} {n a b p q : ℕ} :
+    Nat.pair n (Nat.pair (Nat.pair a b) (Nat.pair p q)) ∈ flat2 T ↔ (n, (a, b), (p, q)) ∈ T := by
+  show (Coded.dec (Coded.enc ((n, (a, b), (p, q)) : ℕ × (ℕ × ℕ) × (ℕ × ℕ))) :
+    ℕ × (ℕ × ℕ) × (ℕ × ℕ)) ∈ T ↔ _
+  rw [Coded.dec_enc]
+
+theorem flat2_eq {T : Set (ℕ × (ℕ × ℕ) × (ℕ × ℕ))} {Q : ℕ → ℕ → ℕ → ℕ → ℕ → Prop}
+    (h : ∀ n a b p q, (n, (a, b), (p, q)) ∈ T ↔ Q n a b p q) :
+    flat2 T = {m | ∃ n a b p q : ℕ, m = Nat.pair n (Nat.pair (Nat.pair a b) (Nat.pair p q)) ∧
+      Q n a b p q} := by
+  ext m
+  constructor
+  · intro hm
+    refine ⟨m.unpair.1, m.unpair.2.unpair.1.unpair.1, m.unpair.2.unpair.1.unpair.2,
+      m.unpair.2.unpair.2.unpair.1, m.unpair.2.unpair.2.unpair.2,
+      by simp only [Nat.pair_unpair], ?_⟩
+    rw [← h]
+    exact hm
+  · rintro ⟨n, a, b, p, q, rfl, hq⟩
+    exact pair_mem_flat2.mpr ((h n a b p q).mpr hq)
+
 /-! ## The cut formulas over numbers -/
 
 theorem cut_ratCast_flat (q : ℚ) : ∀ a b n : ℕ, (a, b, n) ∈ cut (q : ℝ) ↔
@@ -253,6 +287,39 @@ theorem lineCodeIn_fullCode (n0 : ℕ) : LineCodeIn N (fullCode n0) := by
 
 theorem codeDimIn_le_one (S : Set ℝ) : codeDimIn N S ≤ 1 :=
   codeDim_le_one (fun n0 => lineCodeIn_fullCode n0) S
+
+theorem planeCodeIn_fullCode2 (n0 : ℕ) : PlaneCodeIn N (fullCode2 n0) := by
+  show Real N (planeGraph (fullCode2 n0))
+  rw [planeGraph_fullCode2]
+  refine real_flat2_iff.mp ?_
+  rw [flat2_eq (Q := fun n a b p q =>
+    (n0 ≤ n ∧ b ≤ a + n * 2 ^ n ∧ a ≤ b + n * 2 ^ n) ∧
+    (n0 ≤ n ∧ q ≤ p + n * 2 ^ n ∧ p ≤ q + n * 2 ^ n)) (fun n a b p q => Iff.rfl)]
+  exact STerm.real (by rdef [Term.natPair])
+
+theorem codeDim2In_le_two (Y : Set (ℝ × ℝ)) : codeDim2In N Y ≤ 2 :=
+  codeDim2_le_two (fun n0 => planeCodeIn_fullCode2 n0) Y
+
+/-! ## Projections of plane codes of a model -/
+
+theorem lineCodeIn_projCode {e : PlaneCode} (he : PlaneCodeIn N e) : LineCodeIn N (projCode e) := by
+  show Real N (lineGraph (projCode e))
+  refine real_flat_iff.mp ?_
+  rw [flat_eq (Q := fun n a b => ∃ p q : ℕ,
+    Nat.pair n (Nat.pair (Nat.pair a b) (Nat.pair p q)) ∈ flat2 (planeGraph e))
+    (fun n a b => by rw [lineGraph_projCode]; simp only [Set.mem_setOf_eq, pair_mem_flat2])]
+  have hT : STerm N (fun ρ : ℕ → ZFSet.{u} => {m : ℕ | ∃ n a b : ℕ,
+      m = Nat.pair n (Nat.pair a b) ∧ ∃ p q : ℕ,
+        Nat.pair n (Nat.pair (Nat.pair a b) (Nat.pair p q)) ∈ rd ℕ (ρ 0)}) := by
+    rdef [Term.natPair]
+  have h := STerm.real_of hT (ρ := fun _ => st.{u} (planeGraph e)) (fun _ => he)
+  simp only [rd_st_flat2] at h
+  exact h
+
+/-- The code dimension of a nonempty set of `N` is at most that of its square. -/
+theorem codeDimIn_le_codeDim2In_sq {S : Set ℝ} (hS : S.Nonempty) :
+    codeDimIn N S ≤ codeDim2In N (S ×ˢ S) :=
+  codeDim_le_codeDim2_sq (fun _ he => lineCodeIn_projCode he) hS
 
 end
 

@@ -274,6 +274,20 @@ theorem planeGraph_fullCode2 (n0 : ℕ) : planeGraph (fullCode2 n0) =
   rw [Finset.mem_product]
   exact and_congr (mem_fullCode_iff n0 t.1 t.2.1.1 t.2.1.2) (mem_fullCode_iff n0 t.1 t.2.2.1 t.2.2.2)
 
+/-- The graph of the projection of a plane code, through the graph of the plane code. -/
+theorem lineGraph_projCode (e : PlaneCode) : lineGraph (projCode e) =
+    {t | ∃ p q : ℕ, (t.1, (t.2.1, t.2.2), (p, q)) ∈ planeGraph e} := by
+  ext ⟨n, a, b⟩
+  change ((a : ℤ) - b) ∈ (e n).image Prod.fst ↔ ∃ p q : ℕ, (((a : ℤ) - b), ((p : ℤ) - q)) ∈ e n
+  rw [Finset.mem_image]
+  constructor
+  · rintro ⟨⟨j, k⟩, hjk, rfl⟩
+    refine ⟨k.toNat, (-k).toNat, ?_⟩
+    rw [Int.toNat_sub_toNat_neg]
+    exact hjk
+  · rintro ⟨p, q, h⟩
+    exact ⟨_, h, rfl⟩
+
 /-- The line code `c` belongs to `N`. -/
 def LineCodeIn (N : Set ZFSet.{u}) (c : LineCode) : Prop := Real N (lineGraph c)
 

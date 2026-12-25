@@ -305,6 +305,30 @@ theorem codeDim2_le_two {avail : PlaneCode → Prop} (h : ∀ n0, avail (fullCod
   exact (codeDim2_le_of_code hqpos (h n0) hn0 fun p _ => mem_limsupSet_fullCode2 n0 p).trans
     hq2.le
 
+/-! ## Projections: `codeDim S ≤ codeDim2 (S × S)` -/
+
+/-- The first projection of a plane code. -/
+def projCode (e : PlaneCode) : LineCode := fun n => (e n).image Prod.fst
+
+theorem projCode_exp {e : PlaneCode} {b : ℝ} (he : HasExponent e b) : HasExponent (projCode e) b :=
+  fun n hn => le_trans (by exact_mod_cast Finset.card_image_le) (he n hn)
+
+theorem subset_limsupSet_projCode {e : PlaneCode} {S : Set ℝ} (hS : S.Nonempty)
+    (he : S ×ˢ S ⊆ limsupSet cell2 e) : S ⊆ limsupSet cell1 (projCode e) := by
+  obtain ⟨x0, hx0⟩ := hS
+  intro x hx M
+  obtain ⟨n, hn, j, hj, hxj⟩ := he (Set.mk_mem_prod hx hx0) M
+  exact ⟨n, hn, j.1, Finset.mem_image_of_mem _ hj, hxj.1⟩
+
+/-- If the projections of available plane codes are available line codes, the code dimension
+of a nonempty set is at most the plane code dimension of its square. -/
+theorem codeDim_le_codeDim2_sq {availL : LineCode → Prop} {availP : PlaneCode → Prop}
+    (hproj : ∀ e, availP e → availL (projCode e)) {S : Set ℝ} (hS : S.Nonempty) :
+    codeDim availL S ≤ codeDim2 availP (S ×ˢ S) := by
+  unfold codeDim2
+  refine le_iInf₂ fun b hb => le_iInf fun ⟨e, he, hexp, hcov⟩ => ?_
+  exact codeDim_le_of_code hb (hproj e he) (projCode_exp hexp) (subset_limsupSet_projCode hS hcov)
+
 /-- `codeDim` in the code form of `dim_H Y > s` used by `TableLemma` and `Stages.DimGt`:
 `s < codeDim2 avail Y` iff some `d > s` admits no available covering code of exponent `d`
 (for rational `d`, which is the form the paper uses). -/
