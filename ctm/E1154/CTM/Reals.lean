@@ -243,6 +243,20 @@ def PlaneCodeIn (N : Set ZFSet.{u}) (c : PlaneCode) : Prop := Real N (planeGraph
 @[simp] theorem planeCodeIn_univ (c : PlaneCode) : PlaneCodeIn (Set.univ : Set ZFSet.{u}) c :=
   Set.mem_univ _
 
+/-! ## Slaloms inside a model -/
+
+/-- The graph of a slalom `S : ℕ → Finset ℕ`: the pairs `(k, w)` with `w ∈ S k`. -/
+def slalomGraph (S : ℕ → Finset ℕ) : Set (ℕ × ℕ) := {p | p.2 ∈ S p.1}
+
+theorem slalomGraph_injective : Function.Injective slalomGraph := fun S S' h => by
+  funext k
+  ext w
+  have key : ∀ T : ℕ → Finset ℕ, w ∈ T k ↔ (k, w) ∈ slalomGraph T := fun _ => Iff.rfl
+  rw [key S, key S', h]
+
+/-- The slalom `S` belongs to `N`. -/
+def SlalomIn (N : Set ZFSet.{u}) (S : ℕ → Finset ℕ) : Prop := Real N (slalomGraph S)
+
 /-! ## Dimension inside a model -/
 
 /-- Hausdorff dimension of a set of reals computed in `N`: through the codes of `N`. -/

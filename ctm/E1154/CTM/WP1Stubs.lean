@@ -83,6 +83,24 @@ theorem codeDimIn_le_of_bounded_parts {S : Set ℝ} {d : ℝ≥0∞}
     (h : ∀ n : ℕ, codeDimIn N (S ∩ Icc (-(n : ℝ)) n) ≤ d) : codeDimIn N S ≤ d := by
   sorry -- TODO(WP1)
 
+/-! ## Closure facts used by the assembly (for WP3) -/
+
+theorem set2In_prod {S : Set ℝ} (hS : SetIn N S) : Set2In N (S ×ˢ S) := by
+  sorry -- TODO(WP1)
+
+theorem set2In_inter_sq {Y : Set (ℝ × ℝ)} (hY : Set2In N Y) (C : ℚ) :
+    Set2In N (Y ∩ (Icc (-(C : ℝ)) C ×ˢ Icc (-(C : ℝ)) C)) := by
+  sorry -- TODO(WP1)
+
+theorem codeDimIn_le_codeDim2In_sq {S : Set ℝ} (hS : S.Nonempty) :
+    codeDimIn N S ≤ codeDim2In N (S ×ˢ S) := by
+  sorry -- TODO(WP1)
+
+theorem codeDim2In_le_of_bounded_parts {Y : Set (ℝ × ℝ)} {d : ℝ≥0∞}
+    (h : ∀ n : ℕ, codeDim2In N (Y ∩ (Icc (-(n : ℝ)) n ×ˢ Icc (-(n : ℝ)) n)) ≤ d) :
+    codeDim2In N Y ≤ d := by
+  sorry -- TODO(WP1)
+
 /-! ## Definability of the code relations (for WP5) -/
 
 /-- Being a real code is first-order over `N`. -/
