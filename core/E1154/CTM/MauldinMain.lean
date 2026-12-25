@@ -1,4 +1,5 @@
 import E1154.CTM.MauldinVendor
+import E1154.CTM.MauldinCollapse
 import TopologyByExample.Forcing.Layer015
 import TopologyByExample.Forcing.Layer007
 import ForcingToolkitCTM.Hausdorff.DyadicCode

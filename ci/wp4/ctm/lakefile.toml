@@ -23,4 +23,4 @@ subDir = "ForcingToolkit/CTM"
 
 [[lean_lib]]
 name = "E1154"
-roots = ["E1154.CTM.MauldinMain"]
+roots = ["E1154.CTM.MauldinVendor", "E1154.CTM.MauldinCollapse", "E1154.CTM.MauldinMain"]
