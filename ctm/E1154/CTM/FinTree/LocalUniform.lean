@@ -67,7 +67,10 @@ def params (n σ τ : ZFSet.{u}) : ℕ → ZFSet.{u}
   | 2 => check ∅ ZFSet.omega
   | 3 => check ∅ (finSeqs ZFSet.omega)
   | 4 => check ∅ n
-  | i + 5 => check ∅ (FinTreeIteration.aux i)
+  | 5 => check ∅ (FinTreeIteration.aux 0)
+  | 6 => check ∅ (FinTreeIteration.aux 1)
+  | 7 => check ∅ (FinTreeIteration.aux 2)
+  | _ => check ∅ (FinTreeIteration.aux 3)
 
 private theorem params_mem {σ τ : ZFSet.{u}} (hn : n ∈ M.carrier)
     (hσ : σ ∈ (stage M hξ).B) (hτ : τ ∈ (stage M hξ).B) (i : ℕ) :
@@ -77,13 +80,16 @@ private theorem params_mem {σ τ : ZFSet.{u}} (hn : n ∈ M.carrier)
   have hw : ZFSet.omega.{u} ∈ M.carrier := TransitiveModel.omega_mem
   have h {x} (hx : x ∈ M.carrier) :=
     And.intro (check_mem P.one_mem hx) (isName_check P.one_mem_P x)
-  rcases i with _ | _ | _ | _ | _ | i
+  rcases i with _ | _ | _ | _ | _ | _ | _ | _ | _
   · exact ⟨M.model.trans Q.B_mem hσ, Q.B_names _ hσ⟩
   · exact ⟨M.model.trans Q.B_mem hτ, Q.B_names _ hτ⟩
   · exact h hw
   · exact h (finSeqs_mem_of_mem hw)
   · exact h hn
-  exact h (FinTreeIteration.aux_mem M i)
+  · exact h (FinTreeIteration.aux_mem M.carrier 0)
+  · exact h (FinTreeIteration.aux_mem M.carrier 1)
+  · exact h (FinTreeIteration.aux_mem M.carrier 2)
+  exact h (FinTreeIteration.aux_mem M.carrier 3)
 
 private theorem eval_tree (hβ : β ∈ insert (aleph2In M.carrier) (aleph2In M.carrier))
     {G : Set ZFSet.{u}} (hG : IsGeneric (prev M hξ) G)
@@ -130,7 +136,7 @@ theorem uniform_formula (M : CTM.{u}) {β : ZFSet.{u}}
     have he : val G ∘ ρ =
         treeParams FinTreeIteration.aux n (val G (apply q ξ)) (val G (apply p ξ)) := by
       funext i
-      rcases i with _ | _ | _ | _ | _ | i <;>
+      rcases i with _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
         simp [ρ, params, treeParams, val_check h0]
     rw [he]
     exact FinTreeIteration.test_iff (eval_tree hβ hG hle.mem_left hdq hg)

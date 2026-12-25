@@ -6,7 +6,7 @@ Modified 2026 for Javilop/erdos-1154-lean-full (WP2): the class `TreeIteration` 
 DRMacIver/topology-by-example@bc1c08a `Forcing/TreeIteration/Basic.lean` becomes
 `FinTreeIteration`, in the namespace `TopologyByExample.Forcing.FinTree`: the fields `width` and
 `narrow` are dropped (the fusion files do not use them), and the bounded test may use auxiliary
-parameters `aux i` from every ground model (`treeParams aux n R T`).
+parameters `aux 0`, ..., `aux 3` from every transitive model (`treeParams aux n R T`).
 -/
 module
 
@@ -34,15 +34,18 @@ universe u
 namespace TopologyByExample.Forcing.FinTree
 
 /-- Environment for the bounded formula testing preservation of a fusion level.
-The first two variables stand for the two trees; from the sixth on come auxiliary
-parameters. -/
+The first two variables stand for the two trees; the sixth to ninth are the auxiliary
+parameters `aux 0`, ..., `aux 3`. -/
 def treeParams (aux : ℕ → ZFSet.{u}) (n R T : ZFSet.{u}) : ℕ → ZFSet.{u}
   | 0 => R
   | 1 => T
   | 2 => ZFSet.omega
   | 3 => finSeqs ZFSet.omega
   | 4 => n
-  | i + 5 => aux i
+  | 5 => aux 0
+  | 6 => aux 1
+  | 7 => aux 2
+  | _ => aux 3
 
 /-- Data for an iteration of a fixed definable tree forcing along ω₂, with fusion orders whose
 comparison is a bounded formula in auxiliary parameters from every ground model. This is
@@ -67,10 +70,10 @@ class FinTreeIteration where
   /-- A tree preserves each of its own levels. -/
   refl {N : Set ZFSet.{u}} [TransitiveModel N] {n T : ZFSet.{u}} :
     T ∈ (poset N).P → leAt N n T T
-  /-- Auxiliary parameters of the test. -/
+  /-- Auxiliary parameters of the test (only `aux 0`, ..., `aux 3` are used). -/
   aux : ℕ → ZFSet.{u}
-  /-- The auxiliary parameters belong to every ground model. -/
-  aux_mem (M : CTM.{u}) (i : ℕ) : aux i ∈ M.carrier
+  /-- The auxiliary parameters belong to every transitive model. -/
+  aux_mem (N : Set ZFSet.{u}) [TransitiveModel N] (i : ℕ) : aux i ∈ N
   /-- Absolute test for a fusion comparison on two conditions. -/
   test : (ℕ → ZFSet.{u}) → Prop
   /-- The test uses only bounded quantifiers. -/

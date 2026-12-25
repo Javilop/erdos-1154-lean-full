@@ -32,15 +32,16 @@ variable [FinTreeIteration.{u}]
 
 open TreeIterLocal
 
-omit [FinTreeIteration.{u}] in
 private theorem definable_params {M : Set ZFSet.{u}} [TransitiveModel M]
     (R : ForcingPoset M) (φ : ZFFormula) :
     DefinablePred M (fun ρ ↦ Forces R φ (ρ 0) (params (ρ 1) (ρ 2) (ρ 3))) := by
   have h0 := TransitiveModel.empty_mem M
   have hw := check_mem h0 (TransitiveModel.omega_mem (M := M))
   have hf := check_mem h0 (finSeqs_mem_of_mem (TransitiveModel.omega_mem (M := M)))
-  have hf' := (((definable_forces R φ).reindex
-    (fun | 0 => 3 | 1 => 5 | 2 => 6 | 3 => 0 | 4 => 1 | _ => 2)).spec hw).spec hf
+  have ha (i : ℕ) := check_mem h0 (FinTreeIteration.aux_mem M i)
+  have hf' := (((((((definable_forces R φ).reindex
+    (fun | 0 => 7 | 1 => 9 | 2 => 10 | 3 => 0 | 4 => 1 | 5 => 6 | 6 => 2 | 7 => 3 | 8 => 4
+      | _ => 5)).spec hw).spec hf).spec (ha 0)).spec (ha 1)).spec (ha 2)).spec (ha 3)
   have hc := (definable2_check h0).reindex (fun | 0 => 2 | _ => 0)
   refine (DefinablePred.ex (hc.and hf')).of_iff fun ρ hρ ↦ ?_
   constructor
@@ -49,11 +50,11 @@ private theorem definable_params {M : Set ZFSet.{u}} [TransitiveModel M]
     subst c
     refine (iff_of_eq (congrArg (Forces R φ (ρ 0)) ?_)).mp h
     funext i
-    rcases i with _ | _ | _ | _ | _ <;> rfl
+    rcases i with _ | _ | _ | _ | _ | _ | _ | _ | _ <;> rfl
   intro h
   refine ⟨_, check_mem h0 (hρ 1), rfl, (iff_of_eq (congrArg (Forces R φ (ρ 0)) ?_)).mpr h⟩
   funext i
-  rcases i with _ | _ | _ | _ | _ <;> rfl
+  rcases i with _ | _ | _ | _ | _ | _ | _ | _ | _ <;> rfl
 
 /-- In a fixed iteration, the active-coordinate preservation test below a
 condition is jointly definable in the coordinate, level and both conditions. -/
