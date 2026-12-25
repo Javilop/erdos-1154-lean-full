@@ -113,7 +113,7 @@ theorem arith_olook (i : ℕ) : ArithOn fun O (p : ℕ × ℕ) => olook (O i) p.
     arith
   exact h.of_iff fun O p => (olook_eq_iff _ _ _).symm
 
-theorem arith_olook' {α : Type*} [Primcodable α] (i : ℕ) {k F : α → ℕ} (hk : Primrec k)
+theorem arith_olook' {α : Type*} [Primcodable α] {i : ℕ} {k F : α → ℕ} (hk : Primrec k)
     (hF : Primrec F) : ArithOn fun O a => olook (O i) (k a) = F a :=
   (arith_olook i).comp (Primrec.pair hk hF)
 
