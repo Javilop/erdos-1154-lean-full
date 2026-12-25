@@ -15,7 +15,11 @@ toolkit CTM package to Lean 4.37.0-rc1 / Mathlib `d747d52` / topology-by-example
 | `set2In_prod`, `set2In_inter_sq` | `E1154/CTM/RealsSets.lean` | proved, green on 4.37 |
 | `glue`, `exists_glue_exp`, `subset_limsupSet_glue`, `exists_glued_codes` (internal selector), `codeDim2In_le_of_bounded_parts_of_definable` | `E1154/CTM/DimensionCode.lean`, `E1154/CTM/DimensionIn.lean` | proved, green on 4.37 |
 | `goodCode_iff`, `definable_goodCode`, `codeDim2In_le_of_bounded_parts` (takes `Set2In N Y`) | `E1154/CTM/DimensionDef.lean` | proved, green on 4.37 |
-| `Real.ofDigits` bridge (`realsIn_binVal`, `exists_binVal`), `setIn_secX`, `codeDimIn_union`, line bounded parts (takes `SetIn N S`), definability of the code relations for WP5 (`definable_isRealCode`, `definable_linear_le`, `definable_planeCode_linear_le/lt`, `definable_mem_limsupSet`) | `E1154/CTM/WP1Stubs.lean` | stubs `-- TODO(WP1)`; none used by another package on main |
+| `codeDim_union`, `codeDimIn_union` | `E1154/CTM/DimensionCode.lean`, `E1154/CTM/DimensionIn.lean` | proved, green on 4.37 |
+| `arith_definable_gen`, `arith_definable`, `arith_real` (core `Arith` relations are definable over every transitive model; for WP5) | `E1154/CTM/Definable/ArithBridge.lean` | proved, green on 4.37 |
+| `zcodeIn`, so `lineCodeIn_zcode` (WP3's `AssemblyStubsCTM`) is no longer a stub | `E1154/CTM/ZcodeIn.lean` | proved, green on 4.37 |
+| `set2In_shear`, `planeDimGt_shear`, `shearClosed_of_model` (WP3's `ShearClosed` for the coding of a model), `realsIn_sub_floor` (input `hX` of `trapAt_of`) | `E1154/CTM/ShearIn.lean` | proved, green on 4.37 |
+| `Real.ofDigits` bridge (`realsIn_binVal`, `exists_binVal`), `setIn_secX`, line bounded parts (takes `SetIn N S`) | `E1154/CTM/WP1Stubs.lean` | stubs `-- TODO(WP1)`; not used by `FinalView`, `AssemblyUnion` or WP3's `Final*` (checked) |
 | the core sources under Lean 4.37 (`E1154Core`, a default target of `ctm`) | `ctm/lakefile.toml`, `ctm/ci/AxiomsCore.lean` | green on 4.37; `tableLemma`, `erdos1154_conditional`, `tableLemma_rel`, `Setup.explicit` standard axioms |
 
 ## Log
@@ -33,6 +37,9 @@ toolkit CTM package to Lean 4.37.0-rc1 / Mathlib `d747d52` / topology-by-example
 | 20:00 | 1800 | 150 | plane full codes, projections, squares, boxes; `E1154Core` a default target with `AxiomsCore` (`1f18fb3`); bounded-parts stubs take the set of `N` (`4c6d405`, with WP3) |
 | 20:10 | 1950 | 175 | countable stability via the internal selector and gluing (`19e5c10`) |
 | 20:16 | 2251 | 199 | definability of good codes (`DimensionDef`), last input of WP3's `FinalView` from WP1 |
+| 20:35 | 2400 | 210 | `ArithBridge` for WP5 (`4b890f4`); Lake resolves a module to the last matching lib, so WP5's core modules get their own lib declared last (`ef31034`); `codeDimIn_union` |
+| 20:45 | 2510 | 216 | `zcodeIn`: the last WP1 placeholder proof on the path of `FinalView.dichotomyIn_of` (`b53b97e`) |
+| 21:00 | 2910 | 236 | `ShearIn`: shears keep `Set2In N` (for `z = ±1` by separation in `P(ω)^N × P(ω)^N`, then composition) and `dim > s` (sheared codes, arithmetical in the code) |
 
 ## Blockers and long poles
 
@@ -41,9 +48,9 @@ toolkit CTM package to Lean 4.37.0-rc1 / Mathlib `d747d52` / topology-by-example
   signature shim of the TBE declarations (never pushed; `rdef`/`zfdef` are CI-only).
 - The plane bounded-parts fact needs `Set2In N Y`: the codes of the parts are chosen inside
   `N` (agreed with WP3, `4c6d405`).
-- Rate: about 2250 lines of checked Lean in `ctm/E1154/CTM/{Reals*,Dimension*,Interfaces}`
-  plus the core refactor (+341/−71), in about 2 h of work since the interfaces: about 400
-  lines/hour.
-- Next: the remaining stubs (none on the critical path of another package): definability of
-  code relations for WP5 if WP5 asks, `codeDimIn_union`, line bounded parts, `setIn_secX`, the
+- Rate: about 2900 lines of checked Lean in `ctm/E1154/CTM/{Reals*,Dimension*,Interfaces,ZcodeIn,ShearIn,Definable}`
+  plus the core refactor (+341/−71), in about 2 h 45 min of work since the interfaces: about
+  450 lines/hour.
+- Next: after `ShearIn`, the remaining stubs are off the critical path (checked against the
+  axiom dependencies of `FinalView` and WP3's `Final*`): line bounded parts, `setIn_secX`, the
   `Real.ofDigits` bridge.

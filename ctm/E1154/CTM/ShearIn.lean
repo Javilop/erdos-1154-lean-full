@@ -397,6 +397,16 @@ theorem shearClosed_of_model (K : Coding) (hpairs : ∀ Y, K.pairs Y ↔ Set2In 
   simp only [hplane] at hs ⊢
   exact planeDimGt_shear z hs
 
+
+/-! ## Fractional parts (the input `hX` of `trapAt_of`) -/
+
+/-- The fractional part of a real of `N` is a real of `N`. -/
+theorem realsIn_sub_floor {x : ℝ} (hx : x ∈ RealsIn N) : x - ⌊x⌋ ∈ RealsIn N := by
+  have h := realsIn_ratCast (N := N) (⌊x⌋ : ℚ)
+  rw [Rat.cast_intCast] at h
+  rw [sub_eq_add_neg]
+  exact realsIn_add hx (realsIn_neg h)
+
 end
 
 end E1154.CTM
