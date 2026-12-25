@@ -74,16 +74,22 @@ theorem arith_stepAvoid {α : Type*} [Primcodable α] {j k F : α → ℕ} (hj :
       ArithOn fun O p => ψ O (f p) (s p) := fun hf hs => hψ.comp (Primrec.pair hf hs)
   have hψ'' : ∀ {f : (α × ℕ) × ℕ → α} {s : (α × ℕ) × ℕ → ℕ}, Primrec f → Primrec s →
       ArithOn fun O p => ψ O (f p) (s p) := fun hf hs => hψ.comp (Primrec.pair hf hs)
-  have hc : ArithOn fun O a =>
-      (k a < j a ∧ ∀ s, s ∈ fdec (F a) → ψ O a s) ∨
-      (k a = j a ∧ ∃ g, fdec g ⊆ fdec (F a) ∧
-        (∃ w1, wd (j a) (gdec (F a)) = w1 ∧ ∃ w2, wd (j a) (gdec g) = w2 ∧ w1 ≤ Qk (j a) * w2) ∧
-        ∀ s, s ∈ fdec g → ψ O a s) ∨
-      (j a < k a ∧ ∃ d, (∀ w, w ∈ fdec d → w < 2 ^ Nk (k a)) ∧
-        (∃ w1, wd (k a) (gdec (F a)) = w1 ∧ (fdec d).card * (Qk (k a) * Qk (k a)) ≤ w1) ∧
-        ∀ s, s ∈ fdec (F a) → fdec d ⊆ fdec s → ψ O a s) := by
-    arith [ArithOn.fmem, ArithOn.fsub, primrec_card', primrec_pow2', primrec_Nk', primrec_Qk',
-      arith_wd', hψ', hψ'', hj, hk, hF]
+  have h1 : ArithOn fun O a => k a < j a ∧ ∀ s, s ∈ fdec (F a) → ψ O a s := by
+    arith [ArithOn.fmem, hψ', hj, hk, hF]
+  have h2 : ArithOn fun O a => k a = j a ∧ ∃ g, fdec g ⊆ fdec (F a) ∧
+      (∃ w1, wd (j a) (gdec (F a)) = w1 ∧ ∃ w2, wd (j a) (gdec g) = w2 ∧ w1 ≤ Qk (j a) * w2) ∧
+      ∀ s, s ∈ fdec g → ψ O a s := by
+    refine ArithOn.and (by arith [hj, hk]) (ArithOn.ex (ArithOn.and (by arith [ArithOn.fsub, hF])
+      (ArithOn.and ?_ (by arith [ArithOn.fmem, hψ''])))) 
+    arith [primrec_Qk', arith_wd', hj, hF]
+  have h3 : ArithOn fun O a => j a < k a ∧ ∃ d, (∀ w, w ∈ fdec d → w < 2 ^ Nk (k a)) ∧
+      (∃ w1, wd (k a) (gdec (F a)) = w1 ∧ (fdec d).card * (Qk (k a) * Qk (k a)) ≤ w1) ∧
+      ∀ s, s ∈ fdec (F a) → fdec d ⊆ fdec s → ψ O a s := by
+    refine ArithOn.and (by arith [hj, hk]) (ArithOn.ex (ArithOn.and
+      (by arith [ArithOn.fmem, primrec_pow2', primrec_Nk', hk]) (ArithOn.and ?_
+        (by arith [ArithOn.fmem, ArithOn.fsub, hψ'', hF]))))
+    arith [primrec_card', primrec_Qk', arith_wd', hk, hF]
+  have hc := h1.or (h2.or h3)
   refine hc.of_iff fun O a => ?_
   unfold stepAvoid
   rcases lt_trichotomy (k a) (j a) with hlt | heq | hgt

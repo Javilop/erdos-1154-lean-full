@@ -235,8 +235,6 @@ macro_rules
     | with_reducible refine $t ?_ ?_ ?_
     | with_reducible refine $t ?_ ?_ ?_ ?_
     | with_reducible refine $t ?_ ?_ ?_ ?_ ?_
-    | with_reducible refine $t ?_ ?_ ?_ ?_ ?_ ?_
-    | with_reducible refine $t ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
     | with_reducible refine Primrec.comp $t ?_
     | with_reducible refine Primrec₂.comp $t ?_ ?_
     | with_reducible refine ArithOn.comp $t ?_)
@@ -259,6 +257,9 @@ macro_rules
     | with_reducible refine Primrec.list_append.comp ?_ ?_
     | with_reducible refine Primrec.list_cons.comp ?_ ?_
     | with_reducible refine Primrec.list_length.comp ?_
+    | with_reducible refine Primrec.list_drop.comp ?_ ?_
+    | with_reducible refine Primrec.list_take.comp ?_ ?_
+    | with_reducible refine Primrec.unpair.comp ?_
     | with_reducible refine Primrec.succ.comp ?_
     | with_reducible refine Primrec.nat_add.comp ?_ ?_
     | with_reducible refine Primrec.nat_sub.comp ?_ ?_
