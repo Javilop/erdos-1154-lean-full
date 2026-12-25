@@ -293,6 +293,11 @@ theorem planeGraph_glue (e : ℕ → PlaneCode) (m0 : ℕ) : planeGraph (glue e 
   ext t
   exact mem_glue
 
+theorem lineGraph_unionCode (c c' : LineCode) (m0 : ℕ) : lineGraph (unionCode c c' m0) =
+    {t | m0 ≤ t.1 ∧ (t ∈ lineGraph c ∨ t ∈ lineGraph c')} := by
+  ext t
+  exact mem_unionCode
+
 /-- The line code `c` belongs to `N`. -/
 def LineCodeIn (N : Set ZFSet.{u}) (c : LineCode) : Prop := Real N (lineGraph c)
 

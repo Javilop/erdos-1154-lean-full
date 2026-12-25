@@ -27,3 +27,5 @@ import E1154.CTM.DimensionDef
 #print axioms E1154.CTM.goodCode_iff
 #print axioms E1154.CTM.definable_goodCode
 #print axioms E1154.CTM.codeDim2In_le_of_bounded_parts
+#print axioms E1154.CTM.codeDim_union
+#print axioms E1154.CTM.codeDimIn_union

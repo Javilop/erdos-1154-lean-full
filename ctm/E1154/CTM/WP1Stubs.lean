@@ -50,49 +50,10 @@ theorem setIn_secX {F : Set (ℝ × ℝ)} (hF : Set2In N F) {p : ℝ × ℝ} (hp
 
 /-! ## Internal dimension -/
 
-theorem codeDimIn_union (S T : Set ℝ) :
-    codeDimIn N (S ∪ T) = max (codeDimIn N S) (codeDimIn N T) := by
-  sorry -- TODO(WP1)
-
 /-- Countable stability for a set of `N`: if the sets `S ∩ [-n, n]` all have internal dimension
 `≤ d`, so does `S`. (`SetIn N S` is needed: the codes of the parts are chosen inside `N`.) -/
 theorem codeDimIn_le_of_bounded_parts {S : Set ℝ} {d : ℝ≥0∞} (hS : SetIn N S)
     (h : ∀ n : ℕ, codeDimIn N (S ∩ Icc (-(n : ℝ)) n) ≤ d) : codeDimIn N S ≤ d := by
-  sorry -- TODO(WP1)
-
-/-! ## Closure facts used by the assembly (for WP3) -/
-
-
-/-! ## Definability of the code relations (for WP5) -/
-
-/-- Being a real code is first-order over `N`. -/
-theorem definable_isRealCode : DefinablePred N (fun ρ => IsRealCode.{u} (ρ 0)) := by
-  sorry -- TODO(WP1)
-
-/-- Rational linear inequalities between coded reals are first-order over `N`. -/
-theorem definable_linear_le (a b c : ℚ) :
-    DefinablePred N (fun ρ => IsRealCode.{u} (ρ 0) ∧ IsRealCode.{u} (ρ 1) ∧
-      (a : ℝ) * decode (ρ 0) + b * decode (ρ 1) ≤ c) := by
-  sorry -- TODO(WP1)
-
-/-- Rational linear inequalities on a coded point of the plane are first-order over `N`. -/
-theorem definable_planeCode_linear_le (a b c : ℚ) :
-    DefinablePred N (fun ρ => ∃ p : ℝ × ℝ, ρ 0 = planeCode.{u} p ∧
-      (a : ℝ) * p.1 + b * p.2 ≤ c) := by
-  sorry -- TODO(WP1)
-
-/-- Strict rational linear inequalities on a coded point of the plane are first-order over
-`N`. -/
-theorem definable_planeCode_linear_lt (a b c : ℚ) :
-    DefinablePred N (fun ρ => ∃ p : ℝ × ℝ, ρ 0 = planeCode.{u} p ∧
-      (a : ℝ) * p.1 + b * p.2 < c) := by
-  sorry -- TODO(WP1)
-
-/-- Membership of a coded real in the limsup set of a line code of `N` is first-order over `N`
-(through the graph of the code). -/
-theorem definable_mem_limsupSet :
-    DefinablePred N (fun ρ => IsRealCode.{u} (ρ 0) ∧
-      ∃ c : LineCode, ρ 1 = st (lineGraph c) ∧ decode (ρ 0) ∈ limsupSet cell1 c) := by
   sorry -- TODO(WP1)
 
 end

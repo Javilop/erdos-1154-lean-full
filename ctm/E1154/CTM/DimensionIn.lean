@@ -123,6 +123,31 @@ theorem codeDim2In_le_of_bounded_parts_of_definable {Y : Set (ℝ × ℝ)} {d : 
   exact (codeDim2_le_of_code hq2pos (hglue m0) hm0
     (subset_limsupSet_glue m0 fun n => (he n).2)).trans hq2c.le
 
+
+/-! ## Unions of two sets -/
+
+theorem lineCodeIn_unionCode {c c' : LineCode} (hc : LineCodeIn N c) (hc' : LineCodeIn N c')
+    (m0 : ℕ) : LineCodeIn N (unionCode c c' m0) := by
+  have hT : STerm N (fun ρ : ℕ → ZFSet.{u} => {x : ℕ | ∃ m a b : ℕ,
+      x = Nat.pair m (Nat.pair a b) ∧ m0 ≤ m ∧
+      (Nat.pair m (Nat.pair a b) ∈ rd ℕ (ρ 0) ∨ Nat.pair m (Nat.pair a b) ∈ rd ℕ (ρ 1))}) := by
+    rdef [Term.natPair]
+  have h := STerm.real_of hT (env2_mem hc hc')
+  simp only [env2_zero, env2_one, rd_st_flat] at h
+  show Real N (lineGraph (unionCode c c' m0))
+  refine real_flat_iff.mp ?_
+  rw [flat_eq (Q := fun m a b => m0 ≤ m ∧ (Nat.pair m (Nat.pair a b) ∈ flat (lineGraph c) ∨
+      Nat.pair m (Nat.pair a b) ∈ flat (lineGraph c')))
+    (fun m a b => by
+      rw [lineGraph_unionCode]
+      simp only [Set.mem_setOf_eq, pair_mem_flat])]
+  exact h
+
+/-- The internal dimension of a union of two sets is the larger one. -/
+theorem codeDimIn_union (S T : Set ℝ) :
+    codeDimIn N (S ∪ T) = max (codeDimIn N S) (codeDimIn N T) :=
+  codeDim_union (fun _ _ m0 hc hc' => lineCodeIn_unionCode hc hc' m0) S T
+
 end
 
 end E1154.CTM

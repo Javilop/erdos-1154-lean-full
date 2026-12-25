@@ -44,6 +44,9 @@ theorem real_flat_iff {N : Set ZFSet.{u}} {T : Set (ℕ × ℕ × ℕ)} :
   unfold FilterMiller.Real
   rw [st_flat]
 
+theorem rd_st_flat (T : Set (ℕ × ℕ × ℕ)) : rd ℕ (st.{u} T) = flat T := by
+  rw [← st_flat, rd_st]
+
 theorem rd_realCode (x : ℝ) : rd ℕ (realCode.{u} x) = flat (cut x) := by
   rw [realCode, ← st_flat, rd_st]
 

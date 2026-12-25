@@ -423,6 +423,82 @@ theorem subset_limsupSet_glue {e : ℕ → PlaneCode} {Y : Set (ℝ × ℝ)} (m0
   · exact le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hm
   · exact le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hm
 
+
+/-! ## Unions of two line codes -/
+
+/-- The codes `c` and `c'` together at each level `m ≥ m0`, nothing below `m0`. -/
+def unionCode (c c' : LineCode) (m0 : ℕ) : LineCode := fun m =>
+  if m0 ≤ m then c m ∪ c' m else ∅
+
+theorem mem_unionCode {c c' : LineCode} {m0 m : ℕ} {j : ℤ} :
+    j ∈ unionCode c c' m0 m ↔ m0 ≤ m ∧ (j ∈ c m ∨ j ∈ c' m) := by
+  unfold unionCode
+  split_ifs with h
+  · simp only [Finset.mem_union, h, true_and]
+  · simp only [Finset.notMem_empty, h, false_and]
+
+theorem exists_unionCode_exp {c c' : LineCode} {b b' : ℝ} (hb : b < b') (hc : HasExponent c b)
+    (hc' : HasExponent c' b) : ∃ m0, HasExponent (unionCode c c' m0) b' := by
+  obtain ⟨m0, hm0⟩ := exists_linear_le_rpow (sub_pos.mpr hb)
+  refine ⟨max m0 1, fun m hm => ?_⟩
+  unfold unionCode
+  split_ifs with h
+  · have hm1 : 1 ≤ m := le_trans (le_max_right _ _) h
+    have hlin : (2 : ℝ) ≤ (2 : ℝ) ^ ((b' - b) * m) := by
+      have := hm0 m (le_trans (le_max_left _ _) h)
+      have hm1' : (1 : ℝ) ≤ m := by exact_mod_cast hm1
+      linarith
+    calc ((c m ∪ c' m).card : ℝ) ≤ (c m).card + (c' m).card := by
+          exact_mod_cast Finset.card_union_le _ _
+      _ ≤ (2 : ℝ) ^ (b * m) + (2 : ℝ) ^ (b * m) := add_le_add (hc m hm1) (hc' m hm1)
+      _ = 2 * (2 : ℝ) ^ (b * m) := by ring
+      _ ≤ (2 : ℝ) ^ ((b' - b) * m) * (2 : ℝ) ^ (b * m) := by gcongr
+      _ = (2 : ℝ) ^ (b' * m) := by
+          rw [← Real.rpow_add (by norm_num)]
+          congr 1
+          ring
+  · simp only [Finset.card_empty, Nat.cast_zero]
+    positivity
+
+theorem limsupSet_subset_unionCode_left {c c' : LineCode} (m0 : ℕ) :
+    limsupSet cell1 c ⊆ limsupSet cell1 (unionCode c c' m0) := fun x hx M => by
+  obtain ⟨m, hm, j, hj, hxj⟩ := hx (max M m0)
+  exact ⟨m, le_trans (le_max_left _ _) hm, j,
+    mem_unionCode.mpr ⟨le_trans (le_max_right _ _) hm, Or.inl hj⟩, hxj⟩
+
+theorem limsupSet_subset_unionCode_right {c c' : LineCode} (m0 : ℕ) :
+    limsupSet cell1 c' ⊆ limsupSet cell1 (unionCode c c' m0) := fun x hx M => by
+  obtain ⟨m, hm, j, hj, hxj⟩ := hx (max M m0)
+  exact ⟨m, le_trans (le_max_left _ _) hm, j,
+    mem_unionCode.mpr ⟨le_trans (le_max_right _ _) hm, Or.inr hj⟩, hxj⟩
+
+/-- The code dimension of a union of two sets is the larger one, when the available codes are
+closed under `unionCode`. -/
+theorem codeDim_union {avail : LineCode → Prop}
+    (hav : ∀ c c' m0, avail c → avail c' → avail (unionCode c c' m0)) (S T : Set ℝ) :
+    codeDim avail (S ∪ T) = max (codeDim avail S) (codeDim avail T) := by
+  refine le_antisymm ?_ (max_le (codeDim_mono subset_union_left)
+    (codeDim_mono subset_union_right))
+  refine le_of_forall_gt_imp_ge_of_dense fun e he => ?_
+  obtain ⟨b1, hb1, hb1e, c, hc, hcb, hSc⟩ := codeDim_lt_iff.mp ((le_max_left _ _).trans_lt he)
+  obtain ⟨b2, hb2, hb2e, c', hc', hc'b, hTc⟩ := codeDim_lt_iff.mp ((le_max_right _ _).trans_lt he)
+  have hbe : ENNReal.ofReal (max b1 b2 : ℚ) < e := by
+    rcases le_total b1 b2 with h | h
+    · rwa [max_eq_right h]
+    · rwa [max_eq_left h]
+  obtain ⟨q, -, hq1, hq2⟩ := ENNReal.lt_iff_exists_rat_btwn.mp hbe
+  change ENNReal.ofReal (max b1 b2 : ℚ) < ENNReal.ofReal q at hq1
+  change ENNReal.ofReal q < e at hq2
+  have hbq : ((max b1 b2 : ℚ) : ℝ) < q := (ENNReal.ofReal_lt_ofReal_iff'.mp hq1).1
+  have hb0 : (0 : ℝ) < (max b1 b2 : ℚ) := by exact_mod_cast lt_max_of_lt_left hb1
+  have hq0 : (0 : ℚ) < q := by exact_mod_cast hb0.trans hbq
+  obtain ⟨m0, hm0⟩ := exists_unionCode_exp hbq
+    (hasExponent_of_le hcb (by exact_mod_cast le_max_left b1 b2))
+    (hasExponent_of_le hc'b (by exact_mod_cast le_max_right b1 b2))
+  exact (codeDim_le_of_code hq0 (hav c c' m0 hc hc') hm0 (union_subset
+    (hSc.trans (limsupSet_subset_unionCode_left m0))
+    (hTc.trans (limsupSet_subset_unionCode_right m0)))).trans hq2.le
+
 end
 
 end E1154.CTM

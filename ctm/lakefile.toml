@@ -15,17 +15,6 @@ rev = "d747d5237e0ed5c590edf2e8a9bf17702373c0a4"
 name = "TopologyByExample"
 path = "../.tbe/lean"
 
-# WP5's core modules under core/E1154/CTM (Mathlib and main-line core only), importable from
-# the CTM files. Declared before E1154CTM: Lake resolves a module to the first library whose
-# globs match, and E1154CTM's glob `E1154.CTM.+` would otherwise claim these names. Not a
-# default target: each module is built when a CTM file imports it.
-[[lean_lib]]
-name = "E1154CoreCTM"
-srcDir = "../core"
-globs = ["E1154.CTM.Arith", "E1154.CTM.ArithGame", "E1154.CTM.FinGame", "E1154.CTM.FinCode",
-  "E1154.CTM.RowCode", "E1154.CTM.CodedGame", "E1154.CTM.CutArith", "E1154.CTM.CodedTest",
-  "E1154.CTM.CodedClosure", "E1154.CTM.CodedThin", "E1154.CTM.CodedStep", "E1154.CTM.CodedFinal"]
-
 # The internal-model route: one subdirectory of E1154/CTM per work package.
 [[lean_lib]]
 name = "E1154CTM"
@@ -42,3 +31,15 @@ globs = ["E1154.FiniteCore", "E1154.Arena", "E1154.Dimension", "E1154.Codes", "E
   "E1154.Epoch", "E1154.Epoch2", "E1154.Restart", "E1154.Process", "E1154.Marking",
   "E1154.EpochBound", "E1154.Final", "E1154.Assembly", "E1154.Geometry", "E1154.Model",
   "E1154.Numbers", "E1154.Explicit", "E1154.Main"]
+
+# WP5's core modules under core/E1154/CTM (Mathlib and main-line core only), importable from
+# the CTM files. Declared last: Lake resolves a module to the last declared library whose globs
+# match (`Package.findModule?` uses `findSomeRev?`), and E1154CTM's glob `E1154.CTM.+` would
+# otherwise claim these names. Not a default target: each module is built when a CTM file
+# imports it.
+[[lean_lib]]
+name = "E1154CoreCTM"
+srcDir = "../core"
+globs = ["E1154.CTM.Arith", "E1154.CTM.ArithGame", "E1154.CTM.FinGame", "E1154.CTM.FinCode",
+  "E1154.CTM.RowCode", "E1154.CTM.CodedGame", "E1154.CTM.CutArith", "E1154.CTM.CodedTest",
+  "E1154.CTM.CodedClosure", "E1154.CTM.CodedThin", "E1154.CTM.CodedStep", "E1154.CTM.CodedFinal"]
