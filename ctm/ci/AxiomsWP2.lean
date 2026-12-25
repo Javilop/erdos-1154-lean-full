@@ -10,6 +10,7 @@ import E1154.CTM.IterandTreeIter
 import E1154.CTM.IterandCoord
 import E1154.CTM.FinTree.Schedule
 import E1154.CTM.IterandFinTree
+import E1154.CTM.FinTree.LocalNarrowFin
 
 -- WP2: the main results so far use only the standard axioms.
 #print axioms E1154.CTM.Iterand.CappedNorm.LeN.trans
@@ -53,3 +54,4 @@ import E1154.CTM.IterandFinTree
 #print axioms TopologyByExample.Forcing.FinTree.TreeIterLocal.uniform_formula
 #print axioms E1154.CTM.Iterand.iTest_iff
 #print axioms E1154.CTM.Iterand.iterFinTree
+#print axioms TopologyByExample.Forcing.FinTree.TreeIterLocal.narrowFin_fibre

@@ -4,9 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David R. MacIver
 Modified 2026 for Javilop/erdos-1154-lean-full (WP2): the class `TreeIteration` of
 DRMacIver/topology-by-example@bc1c08a `Forcing/TreeIteration/Basic.lean` becomes
-`FinTreeIteration`, in the namespace `TopologyByExample.Forcing.FinTree`: the fields `width` and
-`narrow` are dropped (the fusion files do not use them), and the bounded test may use auxiliary
-parameters `aux 0`, ..., `aux 3` from every transitive model (`treeParams aux n R T`).
+`FinTreeIteration`, in the namespace `TopologyByExample.Forcing.FinTree`. The fields `width` and
+`narrow` are replaced by the finite form `narrowFin` (the fusion files use neither), and the
+bounded test may use the auxiliary parameters `aux 0`, ..., `aux 3` from every transitive model
+(`treeParams aux n R T`).
 -/
 module
 
@@ -49,7 +50,7 @@ def treeParams (aux : ℕ → ZFSet.{u}) (n R T : ZFSet.{u}) : ℕ → ZFSet.{u}
 
 /-- Data for an iteration of a fixed definable tree forcing along ω₂, with fusion orders whose
 comparison is a bounded formula in auxiliary parameters from every ground model. This is
-topology-by-example's `TreeIteration` without `width`/`narrow`. -/
+topology-by-example's `TreeIteration` with `narrowFin` in place of `width`/`narrow`. -/
 class FinTreeIteration where
   /-- The countable support iteration. -/
   spec (M : CTM.{u}) : CSIterSpec M (aleph2In M.carrier)
@@ -87,6 +88,12 @@ class FinTreeIteration where
     (hf : ZFSet.IsFunc ZFSet.omega (poset N).P s)
     (hd : ∀ n ∈ ZFSet.omega, leAt N n (apply s (insert n n)) (apply s n)) :
     ∃ T ∈ (poset N).P, ∀ n ∈ ZFSet.omega, leAt N n T (apply s n)
+  /-- A refinement preserving level `n` is compatible with only finitely many members of a
+  given antichain (topology-by-example's `narrow` bounds their colours by `width n`). -/
+  narrowFin {N : Set ZFSet.{u}} [TransitiveModel N] {T A : ZFSet.{u}} (hT : T ∈ (poset N).P)
+    (n : ℕ) (hA : A ∈ N) (ha : (poset N).IsAntichain A) :
+    ∃ S, leAt N (zfNat n) S T ∧
+      ∃ C ∈ N, IsFiniteIn N C ∧ ∀ a ∈ A, (poset N).Compat S a → a ∈ C
 
 namespace FinTreeIteration
 

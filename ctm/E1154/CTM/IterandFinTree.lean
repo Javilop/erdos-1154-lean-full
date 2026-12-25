@@ -222,5 +222,6 @@ applies to the iteration of the paper. -/
   pure := iTest_pure
   test_iff hr ht := iTest_iff hr ht
   fusion hs hf hd := iterLeAt_fusion hs hf hd
+  narrowFin hT n hA ha := iterLeAt_narrowFin hT n hA ha
 
 end E1154.CTM.Iterand
