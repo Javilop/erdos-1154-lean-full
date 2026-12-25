@@ -35,7 +35,7 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | `IterandFront` | Lemma `one` inside a model (first step of `TailGeneric`): `exists_front_in` (for a dense open `E ∈ N`, `q ≤ₙ p` and finitely many `V w ∈ E` below `q`, one in every generic through `q`), `exists_reading` (if `p` forces `τ` into a ground set `a`, then `q ≤ₙ p` and a finite table `w ↦ b w ∈ a` with `V w ⊩ τ = b w`) | done, CI green |
 | `IterandTreeIter` | the fields of topology-by-example's `TreeIteration` that the iterand satisfies: `IterLeAt` (`≤ₙ` on codes), `IterLeAt.le`, `iterLeAt_refl`, `IterLeAt.trans`, `IterLeAt.mono`, `iterLeAt_fusion` (internal fusion sequences), `iterSpec_eval`, `iterSpec_allProper`; `iterLeAt_narrowFin` (an `n`-refinement compatible with finitely many members of an antichain: the finite form of `narrow`) | done, CI green |
 | `IterandCoord` | the generic filter at a coordinate: `exists_step_coord` (keeps the last conjunct of `CSIterSucc.Stage.split`: `H` contains `val G_α (p α)` for every `p ∈ G` with `α ∈ dom p`), `iterSpec_exists_coord` (generic slalom, `IsSlalom`, `SlalomIn`, and the generic branch at `α` lies in the tree of every condition of `G` at `α`) | done, CI green |
-| `FinTree/*` (20 files) | topology-by-example's tree-iteration files (`TreeIteration/{Basic, FusionStage, FusionInternal, FusionGood, FusionAssembly, Fusion, FusionMixFunction, FusionMixCondition, FusionMixOrder, FusionMix, LocalBasic, LocalUniform, LocalKeep, LocalFormula, LocalProjection, LocalFibre, LocalSuccessor, LocalBranches, ScheduleHistory, ScheduleFusion, Schedule}`, Apache-2.0, notices kept) ported to the class `FinTreeIteration` (namespace `TopologyByExample.Forcing.FinTree`). The class has `narrowFin` (finite narrowing) in place of `width`/`narrow`, and its bounded test may use four auxiliary parameters from every transitive model. Adapted: `Basic`, `LocalUniform`, `LocalKeep`, `LocalFormula` (auxiliary parameters), `LocalSuccessor` (`narrowFin_successor`); new `LocalNarrowFin` (`narrowFin_fibre`, in place of `LocalNarrow`). Results: `treeIterFusion`, `treeIter_fusion_meet`, `treeIter_schedule(_generic)`, `treeIter_mix`, `TreeIterLocal.{uniform_formula, keep_formula, pullback, narrowFin_successor, mix_branches}`, `definable_treeIterKeep` | done, CI green (51856006872); generic, a candidate for `lean-forcing-toolkit` (extraction after the assembly, coordinator decision) |
+| `FinTree/*` (21 files) | topology-by-example's tree-iteration files (`TreeIteration/{Basic, FusionStage, FusionInternal, FusionGood, FusionAssembly, Fusion, FusionMixFunction, FusionMixCondition, FusionMixOrder, FusionMix, LocalBasic, LocalUniform, LocalKeep, LocalFormula, LocalProjection, LocalFibre, LocalSuccessor, LocalBranches, ScheduleHistory, ScheduleFusion, Schedule}`, Apache-2.0, notices kept) ported to the class `FinTreeIteration` (namespace `TopologyByExample.Forcing.FinTree`). The class has `narrowFin` (finite narrowing) in place of `width`/`narrow`, and its bounded test may use four auxiliary parameters from every transitive model. Adapted: `Basic`, `LocalUniform`, `LocalKeep`, `LocalFormula` (auxiliary parameters), `LocalSuccessor` (`narrowFin_successor`); new `LocalNarrowFin` (`narrowFin_fibre`, in place of `LocalNarrow`) and `LocalFinite` (from `Sacks/Localize.lean` without the colour bound: `narrowFin_successor_fin`, and `treeIter_keep_predense_finite`, Lemma `iteration` as finite localization). Results: `treeIterFusion`, `treeIter_fusion_meet`, `treeIter_schedule(_generic)`, `treeIter_mix`, `TreeIterLocal.{uniform_formula, keep_formula, pullback, narrowFin_successor, mix_branches}`, `definable_treeIterKeep` | done, CI green (51856006872; `LocalFinite` 51858114216); generic, a candidate for `lean-forcing-toolkit` (extraction after the assembly, coordinator decision) |
 | `IterandFinTree` | the iterand as a `FinTreeIteration` (`iterFinTree`). The bounded test `iTest` for `LeN` uses the graphs of `LongGe`, `IsFst`, `NorGe`, `IsKid` (`iPar`): `NormGeOn`, `AgreeOn`, `LeAtOn`, `iTest_pure`, `normGeOn_st`, `agreeOn_st`, `leAtOn_st`, `iTest_st`, `iTest_iff`; `narrowFin` from `iterLeAt_narrowFin` | done, CI green (51854304638) |
 | `TailGeneric` (core `AssemblyStubs`), localization (S6) | the forcing input of Proposition `tail`; see "Long poles" below | hand-off |
 
@@ -55,6 +55,7 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | 22:25 | 4,192 | 313 | `IterandTreeIter` (the `TreeIteration` fields the iterand satisfies), `IterandCoord` (generic filter and branch at each coordinate, against the conditions of `G`); CI green on 4.37 (this commit) |
 | 23:05 | 5,970 | 360 | `iterLeAt_narrowFin`; `FinTree/*` (the fusion chain for `FinTreeIteration`, CI green); `IterandFinTree` (the iterand as an instance) |
 | 23:25 | 7,143 | 428 | `FinTree`: narrowing and mixing files (`LocalFormula`, `LocalProjection`, `LocalFibre`, `LocalNarrowFin`, `LocalSuccessor`, `FusionMix*`, `LocalBranches`); CI green (51856006872) |
+| 23:40 | 7,447 | 436 | `FinTree/LocalFinite`: `narrowFin_successor_fin`, `treeIter_keep_predense_finite` (Lemma `iteration`); CI green (51858114216) |
 
 ## Measured
 
@@ -85,20 +86,24 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
      - `IterandFinTree.iterFinTree` is the instance, so `FinTree.treeIter_fusion_meet` and
        `FinTree.treeIter_schedule(_generic)` apply to the paper's iteration.
      - The narrowing and mixing files are ported too (`FinTree/Local*`, `FusionMix*`).
-     - **Next: Lemma `iteration`** (paper l. 680), by induction on `|F|` as in the paper. Its
-       finiteness comes from the induction, not from a colour bound: at `i = max F`, Lemma
-       `one` in `V[G_i]` gives a finite table, which is a name for an element of the ground set
-       of finite lists over `a`, and that name is read with `F \ {i}`. Lean pieces:
-       - `IterandFront.exists_reading` in `M[G_i]`, through `iterSpec_eval`;
-       - `FinTree.TreeIterLocal.pullback`: a pure strengthening `S ≤ₙ` in `M[G_i]` gives
-         `r ≤ p` with `TreeIterKeep` at `i`;
-       - `FinTree.treeIter_mix` / `TreeIterLocal.mix_branches`, for the tail mixing.
+     - **Lemma `iteration` is done** as `FinTree.TreeIterLocal.treeIter_keep_predense_finite`.
+       A predense `D ∈ M` below `p` narrows to `ran g` (with `g ∈ finSeqs D`), predense below
+       some `q ≤ p` that keeps level `n` on a finite `F ⊆ dom p`. Take `D` to be the conditions
+       deciding the name: the finite table is then `ran g` with the decisions attached.
+     - **Next: §5.3 table form** (paper l. 737) via `FinTree.treeIter_fusion_meet`. Its step
+       hypothesis `hs` is exactly `treeIter_keep_predense_finite`, applied to the conditions
+       deciding the `n`-th digit of the name. This fixes `TF`, `sys` and `Forces` of WP1's
+       `TailForm`:
+       - `TF` must be `Definable1` over `M` for `Projection.quotient_dense_of_dense` (WP1, main
+         `bd797d8`), which gives `tf_dense`;
+       - `sys` comes from WP1's `TailFreeze`;
+       - `thin` lifts WP3's `thin_isCond` (`IterandThin.lean`) coordinatewise, as in the proof of
+         Lemma `thin`.
 
-       Then §5.3 is `FinTree.treeIter_fusion_meet`, with the dovetailed protection, and it fixes
-       `TF`, `sys` and `Forces` of WP1's `TailForm`. `TF` must be `Definable1` over `M` for
-       `Projection.quotient_dense_of_dense` (WP1, main `bd797d8`), which gives `tf_dense`.
-     - Lemma `thin` at one coordinate (`thin_isCond`: a thinning with loss `o(B_k)` of a tree
-       with the rate keeps a condition) is taken by WP3 (`IterandThin.lean`).
+       topology-by-example's `sacksIter_slalom` (`Sacks/Localize.lean`) is the model for reading a
+       name for a function `ω → A` from a fusion condition.
+     - Lemma `thin` at one coordinate is done by WP3: `IterandThin.thin_isCond`, a thinning with
+       loss `o(B_k)` of a condition is a condition, with no rate hypothesis (wp3-s19, `20e1a34`).
   3. Table form and freezing: canonical evaluation of the readings at each coordinate, as in
      §5.3 "The limit", and legal histories. Freezing below `θ` is WP1's core `TailFreeze`
      (`frozenSystem_freeze`), and the density argument is WP1's `TailDensity` (`TailForm`).
