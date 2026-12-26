@@ -265,6 +265,7 @@ theorem cone_successor {p A : ZFSet.{u}} (hp : p ∈ (SucP M hξ).P) (hdp : ξ �
   have hTN : T ∈ N := (M.extend _ hG).model.trans (iterPoset N).P_mem hT
   have hle : (iterPoset N).le ∈ N := (iterPoset N).le_mem
   have hPN : (iterPoset N).P ∈ N := (iterPoset N).P_mem
+  have hBN' : B ∈ N := hBN
   -- the dense open set of cones below a member of the fibre, or incompatible with `T`
   set E : ZFSet.{u} := ZFSet.sep (fun x ↦ (∃ b ∈ B, ZFSet.pair x b ∈ (iterPoset N).le) ∨
     ¬ ∃ r' ∈ (iterPoset N).P, ZFSet.pair r' x ∈ (iterPoset N).le ∧
@@ -349,7 +350,9 @@ theorem cone_successor {p A : ZFSet.{u}} (hp : p ∈ (SucP M hξ).P) (hdp : ξ �
   -- lift the strengthened tree
   have hS : FinTreeIteration.leAt N (zfNat n) (st S : ZFSet.{u}) T :=
     show IterLeAt N (zfNat n) (st S : ZFSet.{u}) T from
-      ⟨hSP, hT, by rw [rd_st, nt_zfNat]; exact hSle⟩
+      ⟨hSP, hT, by
+        have en' : de ℕ (zfNat.{u} n) = n := nt_zfNat n
+        rw [rd_st, en']; exact hSle⟩
   have hs : ((FinTree.TreeIterLocal.stage M hξ).eval hG).Le (st S : ZFSet.{u}) T := by
     rw [FinTreeIteration.eval M hξ hG]
     exact FinTreeIteration.le hS
@@ -452,7 +455,7 @@ theorem cone_successor {p A : ZFSet.{u}} (hp : p ∈ (SucP M hξ).P) (hdp : ξ �
   -- strengthen the prefix inside the generic
   obtain ⟨s₂, hs₂G, hs₂q, hs₂t⟩ := hG.directed hgq ht₀
   obtain ⟨s, hsG, hss₂, hss₁⟩ := hG.directed hs₂G hs₁
-  obtain ⟨v, hvG, hvs, hvPr⟩ := FinTree.TreeIterLocal.avoid (hξ := hξ) hG hsG hPrM hPrG
+  obtain ⟨v, hvG, hvs, hvPr⟩ := FinTree.TreeIterLocal.avoid hG hsG hPrM hPrG
   have hvq : (PreP M hξ).Le v (restrict q ξ) := hvs.trans (hss₂.trans hs₂q)
   obtain ⟨hr, hres, hrq, -⟩ := csIterConcat_props (iterSpec M) hξ' hδ hξs (hG.subset hvG)
     hq.mem_left hvq
@@ -580,7 +583,7 @@ theorem finZ_mem {V : Set ZFSet.{u}} [TransitiveModel V] {F : Finset ZFSet.{u}}
         (ih fun x hx ↦ hl x (List.mem_cons.mpr (.inr hx)))
   exact h _ fun x hx ↦ hF x (Finset.mem_toList.mp hx)
 
-theorem finZ_erase {F : Finset ZFSet.{u}} {ξ : ZFSet.{u}} (hξ : ξ ∈ F) :
+theorem finZ_erase [DecidableEq ZFSet.{u}] {F : Finset ZFSet.{u}} {ξ : ZFSet.{u}} (hξ : ξ ∈ F) :
     finZ F = insert ξ (finZ (F.erase ξ)) := by
   refine ZFSet.ext fun x ↦ ?_
   rw [ZFSet.mem_insert_iff, mem_finZ, mem_finZ, Finset.mem_erase]
@@ -965,7 +968,7 @@ theorem iter_keep_ctab (M : CTM.{u}) {β p D : ZFSet.{u}}
       have hdq := ((csIterPoset_le_iff S hβ).mp hq).2.2.1 hdξ
       have hrk' := hrk
       rw [← hres] at hrk'
-      unfold TreeIterKeep at hrk'
+      unfold FinTree.TreeIterKeep at hrk'
       rw [restrict_restrict_of_subset hξs,
         apply_restrict ((mem_csIterP S hβ).mp hq.mem_left).2.1 hdq hξδ,
         apply_restrict ((mem_csIterP S hβ).mp hp).2.1 hdξ hξδ] at hrk'
