@@ -1,4 +1,4 @@
-import E1154.CTM.TailEvalW
+import E1154.CTM.TailValid
 
 /-!
 # Code maps for the coordinates of a condition (WP3b, for `TailGeneric`)
@@ -18,8 +18,9 @@ coordinates getting odd numbers (`exists_codeMapW_ext`).
 * `codeMapW_of`: an injective function from the support to `ω` in `M` is a code map, with the
   converse relation as inverse;
 * `exists_codeMapW_even`, `exists_codeMapW_ext` (and the forms `_of` with the support in `M`
-  and countable in `M` as hypotheses);
-* `rawW_ok_of_codeMapW`: `rawW_ok` for the numbering of a code map.
+  and countable in `M` as hypotheses).
+
+`TailEvalW.rawW_ok_of_codeMapW` gives `rawW_ok` for the numbering of a code map.
 
 The numbers `2 · f(ξ) + k` for an injection `f` of the support into `ω` in `M` are taken by
 separation over `dom q × ω`; the defining formula uses ordinal addition, definable in `M`
@@ -28,8 +29,7 @@ separation over `dom q × ω`; the defining formula uses ordinal addition, defin
 Search record (26 Dec 2026): topology-by-example (`IsCountableIn`, `HasInjectionIn`,
 `IsInjection.apply_inj`, `invFunc`, `pair_mem_invFunc`, `invFunc_mem`, `ordAdd_zfNat`,
 `definable3_ordAdd`, `mem_omega_iff`, `TransitiveModel.sep_mem_of_definable`, `mem_csIterP`);
-this repository: `TailEvalW` (`rawW_ok`), `ArithPure` (the pattern of separation by a
-definable formula). Neither has numberings of the support of a condition. New: everything
+this repository: `TailValid`, `ArithPure` (the pattern of separation by a definable formula). Neither has numberings of the support of a condition. New: everything
 below.
 -/
 
@@ -319,13 +319,6 @@ theorem exists_codeMapW_ext {q₀ e₀ p₀ q : ZFSet.{u}}
       ∀ ξ ∈ dom q, ξ ∉ dom q₀ → Odd (eOf ecode ξ) := by
   obtain ⟨hqM, -, -, hc, -⟩ := (mem_csIterP (iterSpec M) hβ).mp hq
   exact exists_codeMapW_ext_of M (dom_mem hqM) hc hsub h₀ hev
-
-/-- `rawW_ok` for the numbering of a code map. -/
-theorem rawW_ok_of_codeMapW {τ θ q TT BT LT ecode pset : ZFSet.{u}}
-    (hv : ValidW M hβ τ θ q TT BT LT) (hc : CodeMapW M q ecode pset) {Bfz Bent Bbit : Set ℕ}
-    (hB : ∀ j, {n | Nat.pair j n ∈ Bent}.Finite) :
-    (rawW θ q TT LT (eOf ecode) (preOf pset) Bfz Bent Bbit).Ok :=
-  rawW_ok M hβ hv hc.inj hc.inv hB
 
 end CodeMap
 

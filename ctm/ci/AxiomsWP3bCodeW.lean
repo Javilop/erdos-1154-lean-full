@@ -1,9 +1,9 @@
-import E1154.CTM.TailCodeMapW
+import E1154.CTM.TailEvalWBits
 
 #print axioms E1154.CTM.Iterand.rawW_ok
+#print axioms E1154.CTM.Iterand.rawW_ok_of_codeMapW
 #print axioms E1154.CTM.Iterand.wBent_finite
 #print axioms E1154.CTM.Iterand.wAent_finite
-#print axioms E1154.CTM.Iterand.coordTree_rawW
 #print axioms E1154.CTM.Iterand.digit_rawW
 #print axioms E1154.CTM.Iterand.unionVal_rawCanon_of_table
 #print axioms E1154.CTM.Iterand.coordTree_T_of
@@ -17,4 +17,3 @@ import E1154.CTM.TailCodeMapW
 #print axioms E1154.CTM.Iterand.exists_codeMapW_ext_of
 #print axioms E1154.CTM.Iterand.exists_codeMapW_even
 #print axioms E1154.CTM.Iterand.exists_codeMapW_ext
-#print axioms E1154.CTM.Iterand.rawW_ok_of_codeMapW
