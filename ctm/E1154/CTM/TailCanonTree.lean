@@ -52,7 +52,7 @@ theorem readFam_rowPath {ξ : J} {y : Path J} {Tξ : Set (List ℕ)} {k : ℕ}
   ext S
   rw [mem_famAt, mem_famAt]
   refine and_congr_right fun _ => hval _ ?_
-  simp <;> omega
+  simp
 
 variable {enc}
 

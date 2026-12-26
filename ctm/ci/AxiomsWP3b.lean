@@ -1,10 +1,7 @@
 import E1154.CTM.FinalCertificateQ
 import E1154.CTM.TailDensityQ
 import E1154.CTM.TailCanonTree
-import E1154.CTM.RowCodeGen
-import E1154.CTM.CodedGood
-import E1154.CTM.CodedCanon
-import E1154.CTM.CanonReading
+import E1154.CTM.TailCoded
 
 #print axioms E1154.CTM.trapAt_ofQ
 #print axioms E1154.CTM.TableLemmaInQ.tableLemmaIn
