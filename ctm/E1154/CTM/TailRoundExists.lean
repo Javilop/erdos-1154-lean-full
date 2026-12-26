@@ -17,8 +17,9 @@ old coordinates.
 * `exists_bits_step`, `exists_tree_step`: one reading, by `iter_keep_ctab` into the ground set of
   deciding conditions (definable by `definable_bitsRead`, `definable_treeRead` with an empty set of
   coordinates). The tree at `ξ` is read in `P_ξ` and the result is concatenated with the tail.
-* `exists_round`: activation (`exists_activate`), then the bits, then the trees in decreasing
-  order of the coordinates, all keeping level `n + 4`.
+* `exists_round_inj`: activation (`exists_activate`, at heights above those already chosen, so
+  that they are pairwise distinct), then the bits, then the trees in decreasing order of the
+  coordinates, all keeping level `n + 4`; `exists_round` forgets the distinctness.
 
 Reuse search (26 Dec 2026): topology-by-example has no reading tables; the keep and fusion
 lemmas `IterLeAt.trans`, `iterLeAt_refl`, `CappedNorm.LeN.mono'`, `CappedNorm.norAt_congr`,
@@ -513,11 +514,12 @@ end Steps
 /-! ### The round -/
 
 open Classical in
-/-- **One round of the table-form fusion** (paper §5.3, steps 1–2): below `u`, keeping level `n`
-at the old coordinates, the new coordinates are activated, the first `n + 1` bits of `τ` are read
-by a ground table on the branches at `Fnew`, and the nodes of height `≤ n + 1` of the tree at each
-`ξ ∈ Fnew` are read by a ground table on the branches at the coordinates of `Fnew` below `ξ`. -/
-theorem exists_round (M : CTM.{u}) {β : ZFSet.{u}}
+/-- **One round of the table-form fusion** (paper §5.3, steps 1–2), with distinct activation
+heights: below `u`, keeping level `n` at the old coordinates, the new coordinates are activated at
+pairwise distinct heights `Lf ξ ≥ lam`, the first `n + 1` bits of `τ` are read by a ground table on
+the branches at `Fnew`, and the nodes of height `≤ n + 1` of the tree at each `ξ ∈ Fnew` are read by
+a ground table on the branches at the coordinates of `Fnew` below `ξ`. -/
+theorem exists_round_inj (M : CTM.{u}) {β : ZFSet.{u}}
     (hβ : β ∈ insert (aleph2In M.carrier) (aleph2In M.carrier)) {τ : ZFSet.{u}}
     (hτM : τ ∈ M.carrier) (hτ : IsName (csIterPoset M (iterSpec M) hβ).P τ) {u₀ : ZFSet.{u}}
     (hu : u₀ ∈ (csIterPoset M (iterSpec M) hβ).P)
@@ -530,8 +532,9 @@ theorem exists_round (M : CTM.{u}) {β : ZFSet.{u}}
       BitsRead M hβ τ (zfNat.{u} (n + 1)) (finZ Fnew) q ∧
       (∀ ξ (hξ : ξ ∈ aleph2In M.carrier), ξ ∈ Fnew →
         TreeRead M hξ (zfNat.{u} (n + 1)) (finZ (Fnew.filter (· ∈ ξ))) q) ∧
-      ∀ ξ (hξ : ξ ∈ aleph2In M.carrier), ξ ∈ Fnew → ξ ∉ Fold →
-        ∃ L : ℕ, lam ≤ L ∧ Activated M hξ (zfNat.{u} L) q := by
+      ∃ Lf : ZFSet.{u} → ℕ, (∀ ξ (hξ : ξ ∈ aleph2In M.carrier), ξ ∈ Fnew → ξ ∉ Fold →
+          lam ≤ Lf ξ ∧ Activated M hξ (zfNat.{u} (Lf ξ)) q) ∧
+        Set.InjOn Lf {ξ | ξ ∈ Fnew ∧ ξ ∉ Fold} := by
   have : TransitiveModel M.carrier := M.model
   set m := n + 4 with hm
   let S := iterSpec M
@@ -541,16 +544,17 @@ theorem exists_round (M : CTM.{u}) {β : ZFSet.{u}}
   -- activation of the new coordinates
   have hact : ∀ A : Finset ZFSet.{u}, A ⊆ Fnew → (∀ ξ ∈ A, ξ ∉ Fold) → ∃ q₁, P.Le q₁ u₀ ∧
       (∀ ξ (hξ : ξ ∈ aleph2In M.carrier), ξ ∈ Fold → TreeIterKeep M hξ (zfNat.{u} m) q₁ u₀) ∧
-      ∀ ξ (hξ : ξ ∈ aleph2In M.carrier), ξ ∈ A →
-        ∃ L : ℕ, lam ≤ L ∧ Activated M hξ (zfNat.{u} L) q₁ := by
+      ∃ Lf : ZFSet.{u} → ℕ, (∀ ξ (hξ : ξ ∈ aleph2In M.carrier), ξ ∈ A →
+        lam ≤ Lf ξ ∧ Activated M hξ (zfNat.{u} (Lf ξ)) q₁) ∧ Set.InjOn Lf (A : Set ZFSet.{u}) := by
     intro A
     induction A using Finset.induction_on with
     | empty =>
       exact fun _ _ ↦ ⟨u₀, .refl hu, fun ξ hξ hξF ↦
-        keep_of_apply_eq hβ hξ (.refl hu) (hdom ξ (hsub hξF)) rfl _, by simp⟩
+        keep_of_apply_eq hβ hξ (.refl hu) (hdom ξ (hsub hξF)) rfl _, fun _ ↦ lam, by simp,
+        fun x hx ↦ absurd hx (Finset.notMem_empty x)⟩
     | @insert ξ A hξA ih =>
       intro hA hAo
-      obtain ⟨q₁, hq₁, hk₁, ha₁⟩ := ih (fun x hx ↦ hA (Finset.mem_insert_of_mem hx))
+      obtain ⟨q₁, hq₁, hk₁, Lf₁, ha₁, hinj₁⟩ := ih (fun x hx ↦ hA (Finset.mem_insert_of_mem hx))
         fun x hx ↦ hAo x (Finset.mem_insert_of_mem hx)
       have hdom₁ : ∀ η ∈ Fnew, η ∈ dom q₁ := fun η hη ↦ hdomLe hq₁ (hdom η hη)
       have hξN : ξ ∈ Fnew := hA (Finset.mem_insert_self _ _)
@@ -566,18 +570,42 @@ theorem exists_round (M : CTM.{u}) {β : ZFSet.{u}}
         rcases Finset.mem_union.mp h with h | h
         · exact hAo ξ (Finset.mem_insert_self _ _) h
         · exact hξA h
+      -- the new height lies above all heights chosen so far
       obtain ⟨q₂, hq₂, hk₂, L, hL, hact₂⟩ :=
-        exists_activate M hβ hq₁.mem_left hξ (hdom₁ ξ hξN) m (Fold ∪ A) hFA hξFA lam
+        exists_activate M hβ hq₁.mem_left hξ (hdom₁ ξ hξN) m (Fold ∪ A) hFA hξFA
+          (lam + A.sup Lf₁ + 1)
+      have hbig : ∀ η ∈ A, Lf₁ η < L := fun η hη ↦ by
+        have := Finset.le_sup (f := Lf₁) hη
+        omega
+      let Lf : ZFSet.{u} → ℕ := fun η ↦ if η = ξ then L else Lf₁ η
+      have hLfξ : Lf ξ = L := if_pos rfl
+      have hLfη (η : ZFSet.{u}) (h : η ≠ ξ) : Lf η = Lf₁ η := if_neg h
       refine ⟨q₂, hq₂.trans hq₁, fun η hη hηF ↦
         keep_trans hβ hη hq₂ (hk₂ η hη (Finset.mem_union_left _ hηF)) (hk₁ η hη hηF),
-        fun η hη hηA ↦ ?_⟩
-      by_cases he : η = ξ
-      · subst η
-        exact ⟨L, hL, hact₂⟩
-      · obtain ⟨L', hL', ha'⟩ := ha₁ η hη ((Finset.mem_insert.mp hηA).resolve_left he)
-        exact ⟨L', hL', activated_of_keep hβ hη hq₂ (by omega)
-          (hk₂ η hη (Finset.mem_union_right _ ((Finset.mem_insert.mp hηA).resolve_left he))) ha'⟩
-  obtain ⟨q₁, hq₁, hk₁, ha₁⟩ := hact (Fnew.filter (· ∉ Fold)) (Finset.filter_subset _ _)
+        Lf, fun η hη hηA ↦ ?_, fun a ha b hb hab ↦ ?_⟩
+      · by_cases he : η = ξ
+        · subst η
+          rw [hLfξ]
+          exact ⟨by omega, hact₂⟩
+        · have hηA' := (Finset.mem_insert.mp hηA).resolve_left he
+          obtain ⟨hL', ha'⟩ := ha₁ η hη hηA'
+          rw [hLfη η he]
+          exact ⟨hL', activated_of_keep hβ hη hq₂ (by omega)
+            (hk₂ η hη (Finset.mem_union_right _ hηA')) ha'⟩
+      · have ha' := Finset.mem_insert.mp (Finset.mem_coe.mp ha)
+        have hb' := Finset.mem_insert.mp (Finset.mem_coe.mp hb)
+        by_cases hae : a = ξ <;> by_cases hbe : b = ξ
+        · rw [hae, hbe]
+        · rw [hae, hLfξ, hLfη b hbe] at hab
+          have := hbig b (hb'.resolve_left hbe)
+          exact absurd hab (by omega)
+        · rw [hbe, hLfξ, hLfη a hae] at hab
+          have := hbig a (ha'.resolve_left hae)
+          exact absurd hab (by omega)
+        · rw [hLfη a hae, hLfη b hbe] at hab
+          exact hinj₁ (Finset.mem_coe.mpr (ha'.resolve_left hae))
+            (Finset.mem_coe.mpr (hb'.resolve_left hbe)) hab
+  obtain ⟨q₁, hq₁, hk₁, Lf, ha₁, hinj⟩ := hact (Fnew.filter (· ∉ Fold)) (Finset.filter_subset _ _)
     fun ξ hξ ↦ (Finset.mem_filter.mp hξ).2
   have hdom₁ : ∀ η ∈ Fnew, η ∈ dom q₁ := fun η hη ↦ hdomLe hq₁ (hdom η hη)
   -- the bits
@@ -628,11 +656,35 @@ theorem exists_round (M : CTM.{u}) {β : ZFSet.{u}}
         · exact htr' ζ hζ (Finset.mem_erase.mpr ⟨hζξ, hζA⟩)
   obtain ⟨q₃, hq₃, hk₃, -, htr₃⟩ := htrees Fnew subset_rfl q₂ hq₂.mem_left hdom₂
   refine ⟨q₃, hq₃.trans (hq₂.trans hq₁), fun ξ hξ hξF ↦ ?_, bitsRead_mono hq₃ hb₂, htr₃,
-    fun ξ hξ hξN hξF ↦ ?_⟩
+    Lf, fun ξ hξ hξN hξF ↦ ?_, fun a ha b hb hab ↦ ?_⟩
   · exact keep_mono hξ (by omega) (keep_trans hβ hξ hq₃ (hk₃ ξ hξ (hsub hξF))
       (keep_trans hβ hξ hq₂ (hk₂ ξ hξ (hsub hξF)) (hk₁ ξ hξ hξF)))
-  · obtain ⟨L, hL, ha⟩ := ha₁ ξ hξ (Finset.mem_filter.mpr ⟨hξN, hξF⟩)
-    exact ⟨L, hL, activated_of_keep hβ hξ hq₃ (by omega) (hk₃ ξ hξ hξN)
+  · obtain ⟨hL, ha⟩ := ha₁ ξ hξ (Finset.mem_filter.mpr ⟨hξN, hξF⟩)
+    exact ⟨hL, activated_of_keep hβ hξ hq₃ (by omega) (hk₃ ξ hξ hξN)
       (activated_of_keep hβ hξ hq₂ (by omega) (hk₂ ξ hξ hξN) ha)⟩
+  · exact hinj (Finset.mem_coe.mpr (Finset.mem_filter.mpr ha))
+      (Finset.mem_coe.mpr (Finset.mem_filter.mpr hb)) hab
+
+open Classical in
+/-- **One round of the table-form fusion** (paper §5.3, steps 1–2), with one activation height for
+each new coordinate (`exists_round_inj` also makes them pairwise distinct). -/
+theorem exists_round (M : CTM.{u}) {β : ZFSet.{u}}
+    (hβ : β ∈ insert (aleph2In M.carrier) (aleph2In M.carrier)) {τ : ZFSet.{u}}
+    (hτM : τ ∈ M.carrier) (hτ : IsName (csIterPoset M (iterSpec M) hβ).P τ) {u₀ : ZFSet.{u}}
+    (hu : u₀ ∈ (csIterPoset M (iterSpec M) hβ).P)
+    (hbits : ∀ G, IsGeneric (csIterPoset M (iterSpec M) hβ) G → u₀ ∈ G →
+      ∀ k ∈ ZFSet.omega.{u}, ∃ b ∈ zfNat.{u} 2, ZFSet.pair k b ∈ val G τ)
+    (n : ℕ) (Fold Fnew : Finset ZFSet.{u}) (hsub : Fold ⊆ Fnew)
+    (hdom : ∀ ξ ∈ Fnew, ξ ∈ dom u₀) (lam : ℕ) :
+    ∃ q, (csIterPoset M (iterSpec M) hβ).Le q u₀ ∧
+      (∀ ξ (hξ : ξ ∈ aleph2In M.carrier), ξ ∈ Fold → TreeIterKeep M hξ (zfNat.{u} n) q u₀) ∧
+      BitsRead M hβ τ (zfNat.{u} (n + 1)) (finZ Fnew) q ∧
+      (∀ ξ (hξ : ξ ∈ aleph2In M.carrier), ξ ∈ Fnew →
+        TreeRead M hξ (zfNat.{u} (n + 1)) (finZ (Fnew.filter (· ∈ ξ))) q) ∧
+      ∀ ξ (hξ : ξ ∈ aleph2In M.carrier), ξ ∈ Fnew → ξ ∉ Fold →
+        ∃ L : ℕ, lam ≤ L ∧ Activated M hξ (zfNat.{u} L) q := by
+  obtain ⟨q, h₁, h₂, h₃, h₄, Lf, hLf, -⟩ :=
+    exists_round_inj M hβ hτM hτ hu hbits n Fold Fnew hsub hdom lam
+  exact ⟨q, h₁, h₂, h₃, h₄, fun ξ hξ hN hO ↦ ⟨Lf ξ, (hLf ξ hξ hN hO).1, (hLf ξ hξ hN hO).2⟩⟩
 
 end E1154.CTM.Iterand
