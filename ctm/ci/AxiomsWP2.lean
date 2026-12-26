@@ -20,6 +20,7 @@ import E1154.CTM.TailRound
 import E1154.CTM.TailDefinable
 import E1154.CTM.SepName
 import E1154.CTM.TailActivate
+import E1154.CTM.TailLocalize
 
 -- WP2: the main results so far use only the standard axioms.
 #print axioms E1154.CTM.Iterand.CappedNorm.LeN.trans
@@ -84,3 +85,7 @@ import E1154.CTM.TailActivate
 #print axioms E1154.CTM.Iterand.coneOn_st
 #print axioms E1154.CTM.Iterand.stemNormOn_cone
 #print axioms E1154.CTM.Iterand.exists_activate
+#print axioms E1154.CTM.Iterand.exists_forces_pure
+#print axioms E1154.CTM.Iterand.exists_cone_front
+#print axioms E1154.CTM.Iterand.throughC_restrict
+#print axioms E1154.CTM.Iterand.throughC_mono
