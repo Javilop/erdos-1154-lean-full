@@ -89,3 +89,6 @@ import E1154.CTM.TailLocalize
 #print axioms E1154.CTM.Iterand.exists_cone_front
 #print axioms E1154.CTM.Iterand.throughC_restrict
 #print axioms E1154.CTM.Iterand.throughC_mono
+#print axioms E1154.CTM.Iterand.covD_st
+#print axioms E1154.CTM.Iterand.cmpAllD_st
+#print axioms E1154.CTM.Iterand.cone_successor

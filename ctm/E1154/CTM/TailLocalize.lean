@@ -172,4 +172,382 @@ theorem throughC_mono {γ ξ w r t : ZFSet.{u}}
 
 end Through
 
+/-! ### Codes of heights -/
+
+section Heights
+
+/-- On codes: height at most `L`. -/
+theorem heightLe_en (r : List ℕ) (L : ℕ) :
+    (∀ j ∈ (ZFSet.omega : ZFSet.{u}), (en L : ZFSet.{u}) ∈ j →
+      ZFSet.pair j (en r : ZFSet.{u}) ∉ (graph LongGe : ZFSet.{u})) ↔ r.length ≤ L := by
+  rw [forall_omega (α := ℕ)]
+  simp only [mem_graph, LongGe]
+  refine ⟨fun h ↦ ?_, fun h j hj hl ↦ ?_⟩
+  · by_contra hlt
+    exact h (L + 1) ((zfNat_mem_zfNat_iff L (L + 1)).mpr (Nat.lt_succ_self L))
+      (show L + 1 ≤ r.length by omega)
+  · have hLj : L < j := (zfNat_mem_zfNat_iff L j).mp hj
+    have hjr : j ≤ r.length := hl
+    omega
+
+/-- Every node of height `ℓ` of the code `x` belongs to `K` (`LG = graph LongGe`, `w = ω`). -/
+def CovD (x ℓ LG w K : ZFSet.{u}) : Prop :=
+  ∀ y ∈ x, ZFSet.pair ℓ y ∈ LG → (∀ j ∈ w, ℓ ∈ j → ZFSet.pair j y ∉ LG) → y ∈ K
+
+theorem covD_pure : PureDelta0 (fun ρ : ℕ → ZFSet.{u} ↦ CovD (ρ 0) (ρ 1) (ρ 2) (ρ 3) (ρ 4)) :=
+  (PureDelta0.ball 0 ((PureDelta0.pair_mem 2 0 3).imp
+    ((PureDelta0.ball 4 ((PureDelta0.mem 3 0).imp (PureDelta0.pair_mem 0 1 4).not)).imp
+      (PureDelta0.mem 0 5)))).of_iff fun _ ↦ Iff.rfl
+
+theorem covD_st (T : Set (List ℕ)) (ℓ : ℕ) (K : ZFSet.{u}) :
+    CovD (st T : ZFSet.{u}) (en ℓ) (graph LongGe) ZFSet.omega K ↔
+      ∀ s ∈ T, s.length = ℓ → (en s : ZFSet.{u}) ∈ K := by
+  unfold CovD
+  rw [ball_st_iff]
+  refine forall₂_congr fun s _ ↦ ?_
+  rw [heightLe_en, mem_graph]
+  exact ⟨fun h hl ↦ h (show LongGe ℓ s from hl.ge) hl.le,
+    fun h h1 h2 ↦ h (le_antisymm h2 h1)⟩
+
+/-- On codes: every node of `T` is comparable with `t`. -/
+theorem cmpAllD_st (T : Set (List ℕ)) (t : List ℕ) :
+    CmpAllD (st T : ZFSet.{u}) (en t) (graph IsPre) ↔ T ⊆ CappedNorm.cone T t := by
+  unfold CmpAllD
+  rw [ball_st_iff]
+  simp only [mem_graph, IsPre]
+  exact ⟨fun h s hs ↦ ⟨hs, h s hs⟩, fun h s hs ↦ (h hs).2⟩
+
+end Heights
+
+/-! ### The cone reading at a successor stage -/
+
+section Successor
+
+variable {M : CTM.{u}} {ξ : ZFSet.{u}} {hξ : ξ ∈ aleph2In M.carrier}
+
+variable (M) in
+/-- The successor segment `P_{ξ+1}`. -/
+noncomputable abbrev SucP {ξ : ZFSet.{u}} (hξ : ξ ∈ aleph2In M.carrier) : ForcingPoset M.carrier :=
+  csIterPoset M (iterSpec M) (FinTree.TreeIterLocal.succ_mem M hξ)
+
+/-- **Cone reading at `ξ`.** Below `p ∈ P_{ξ+1}`, for an antichain `A` predense below `p`, there
+are `r ≤ p` keeping level `n` at `ξ` and a finite ground table `k` from node codes to `A` such
+that the branch at `ξ` passes through an entry of `k`, and below `r` a passage through `t ∈ dom k`
+is compatible only with `k t` in `A`. -/
+theorem cone_successor {p A : ZFSet.{u}} (hp : p ∈ (SucP M hξ).P) (hdp : ξ ∈ dom p)
+    (hA : A ∈ M.carrier) (ha : (SucP M hξ).IsAntichain A)
+    (hd : ∀ a ∈ A, ξ ∈ dom a) (hpred : IsPredenseBelow (SucP M hξ) A p) (n : ℕ) :
+    ∃ r, (SucP M hξ).Le r p ∧ TreeIterKeep M hξ (zfNat n) r p ∧
+      ∃ k ∈ M.carrier, IsFunction k ∧ (dom k).toSet.Finite ∧
+        (∀ t ∈ dom k, t ∈ ZFSet.omega.{u} ∧ apply k t ∈ A) ∧
+        (∀ w, (SucP M hξ).Le w r →
+          ∃ w', (SucP M hξ).Le w' w ∧ ∃ t ∈ dom k, ThroughC M hξ w' t) ∧
+        (∀ t ∈ dom k, ∀ w, (SucP M hξ).Le w r → ThroughC M hξ w t →
+          ∀ a ∈ A, (SucP M hξ).Compat w a → a = apply k t) := by
+  classical
+  have : TransitiveModel M.carrier := M.model
+  have ht := M.model.trans
+  have hδ := FinTree.TreeIterLocal.succ_mem M hξ
+  have hξ' : ξ ∈ insert (aleph2In M.carrier) (aleph2In M.carrier) := ZFSet.mem_insert_of_mem _ hξ
+  have hξδ : ξ ∈ insert ξ ξ := ZFSet.mem_insert _ _
+  have hξs : ξ ⊆ insert ξ ξ := fun _ h ↦ ZFSet.mem_insert_of_mem _ h
+  have hpξ := (csIter_le_restrict (iterSpec M) hξ' hδ (.refl hp)).mem_left
+  obtain ⟨G, hG, hgp⟩ := exists_generic M (PreP M hξ) hpξ
+  have : TransitiveModel (M.extend _ hG).carrier := (M.extend _ hG).model
+  have hT := FinTree.TreeIterLocal.eval_last hG hp hdp hgp
+  have hanti := FinTree.TreeIterLocal.fibre_antichain hG ha hd
+  have hfp := FinTree.TreeIterLocal.fibre_predense hG hp hdp hgp hA ha.1 hd hpred
+  have hBN := FinTree.TreeIterLocal.fibre_mem hG hA ha.1 hd
+  rw [FinTreeIteration.eval M hξ hG] at hT hanti hfp
+  set N := (M.extend _ hG).carrier with hNdef
+  set T := val G (apply p ξ) with hTdef
+  set B := FinTree.TreeIterLocal.fibre hG A with hBdef
+  have hTN : T ∈ N := (M.extend _ hG).model.trans (iterPoset N).P_mem hT
+  have hle : (iterPoset N).le ∈ N := (iterPoset N).le_mem
+  have hPN : (iterPoset N).P ∈ N := (iterPoset N).P_mem
+  -- the dense open set of cones below a member of the fibre, or incompatible with `T`
+  set E : ZFSet.{u} := ZFSet.sep (fun x ↦ (∃ b ∈ B, ZFSet.pair x b ∈ (iterPoset N).le) ∨
+    ¬ ∃ r' ∈ (iterPoset N).P, ZFSet.pair r' x ∈ (iterPoset N).le ∧
+      ZFSet.pair r' T ∈ (iterPoset N).le) (iterPoset N).P with hEdef
+  have hEN : E ∈ N := sep_mem_of_definable (by zfdef) hPN
+  have hEd : (iterPoset N).IsDense E := by
+    intro x hx
+    by_cases hc : (iterPoset N).Compat x T
+    · obtain ⟨y, hy, hyx, hyT⟩ := hc
+      obtain ⟨b, hb, z, hz, hzy, hzb⟩ := hfp y hyT
+      exact ⟨z, ZFSet.mem_sep.mpr ⟨hz, .inl ⟨b, hb, hzb⟩⟩, hzy.trans hyx⟩
+    · exact ⟨x, ZFSet.mem_sep.mpr ⟨hx, .inr fun ⟨r', hr', h1, h2⟩ ↦ hc ⟨r', hr', h1, h2⟩⟩,
+        .refl hx⟩
+  have hEo : ∀ y ∈ E, ∀ x, (iterPoset N).Le x y → x ∈ E := by
+    intro y hy x hxy
+    rcases (ZFSet.mem_sep.mp hy).2 with ⟨b, hb, hyb⟩ | hinc
+    · exact ZFSet.mem_sep.mpr ⟨hxy.mem_left,
+        .inl ⟨b, hb, hxy.trans (show (iterPoset N).Le y b from hyb)⟩⟩
+    · refine ZFSet.mem_sep.mpr ⟨hxy.mem_left, .inr fun ⟨r', hr', h1, h2⟩ ↦ hinc ?_⟩
+      have h1' : (iterPoset N).Le r' x := h1
+      exact ⟨r', hr', h1'.trans hxy, h2⟩
+  obtain ⟨S, hSR, hSc, hSle, ℓ, hcone⟩ :=
+    exists_cone_front hEN hEd hEo ZFSet.sep_subset hT n
+  obtain ⟨hTR, hTc, hTe⟩ := rd_of_mem_iterP hT
+  have hSP : (st S : ZFSet.{u}) ∈ iterP N := mem_iterP.mpr ⟨S, hSR, hSc, rfl⟩
+  -- the table at height `ℓ`
+  have hpick : ∀ t ∈ S, t.length = ℓ → ∃ a ∈ A, restrict a ξ ∈ G ∧
+      (iterPoset N).Le (st (CappedNorm.cone S t)) (val G (apply a ξ)) := by
+    intro t htS htl
+    have hcE := hcone t htS htl
+    have hcc : pNorm.IsCond (CappedNorm.cone S t) := hSc.cone htS
+    have hcR : Real N (CappedNorm.cone S t) := real_cone hSR t
+    have hcT : (iterPoset N).Le (st (CappedNorm.cone S t)) T := by
+      rw [hTe]
+      exact iterPoset_le_st.mpr ⟨hcR, hTR, hcc, hTc, CappedNorm.cone_subset.trans hSle.subset⟩
+    rcases (ZFSet.mem_sep.mp hcE).2 with ⟨b, hb, hcb⟩ | hinc
+    · obtain ⟨a, haA, hag, rfl⟩ := (FinTree.TreeIterLocal.mem_fibre hG ha.1 hd).mp hb
+      exact ⟨a, haA, hag, hcb⟩
+    · exact (hinc ⟨_, hcT.mem_left, ForcingPoset.Le.refl hcT.mem_left, hcT⟩).elim
+  choose! aOf haOf using hpick
+  set Lv : Finset (List ℕ) := (pNorm.level ℓ).filter (· ∈ S) with hLv
+  have hmemLv {t : List ℕ} : t ∈ Lv ↔ t ∈ S ∧ t.length = ℓ := by
+    rw [hLv, Finset.mem_filter, CappedNorm.mem_level]
+    exact ⟨fun h ↦ ⟨h.2, h.1.2⟩, fun h ↦ ⟨⟨hSc.1.full h.1, h.2⟩, h.1⟩⟩
+  set K : Set ZFSet.{u} := (fun t ↦ ZFSet.pair (en t) (aOf t)) '' (Lv : Set (List ℕ)) with hKdef
+  have hKfin : K.Finite := (Lv.finite_toSet).image _
+  have hKM : K ⊆ M.carrier := by
+    rintro _ ⟨t, htL, rfl⟩
+    obtain ⟨htS, htl⟩ := hmemLv.mp htL
+    exact TransitiveModel.pair_mem (ht TransitiveModel.omega_mem (en_mem_omega t))
+      (ht hA (haOf t htS htl).1)
+  obtain ⟨k, hkM, hk⟩ := PartitionForcing.finite_mem hKfin hKM
+  have hkmem {x y : ZFSet.{u}} : ZFSet.pair x y ∈ k ↔ ∃ t ∈ Lv, x = en t ∧ y = aOf t := by
+    rw [hk]
+    constructor
+    · rintro ⟨t, htL, he⟩
+      obtain ⟨rfl, rfl⟩ := ZFSet.pair_inj.mp he.symm
+      exact ⟨t, htL, rfl, rfl⟩
+    · rintro ⟨t, htL, rfl, rfl⟩
+      exact ⟨t, htL, rfl⟩
+  have hkfun : IsFunction k := by
+    refine ⟨fun x hx ↦ ?_, fun x y₁ y₂ h₁ h₂ ↦ ?_⟩
+    · obtain ⟨t, -, rfl⟩ := (hk x).mp hx
+      exact ⟨_, _, rfl⟩
+    · obtain ⟨t₁, -, he₁, rfl⟩ := hkmem.mp h₁
+      obtain ⟨t₂, -, he₂, rfl⟩ := hkmem.mp h₂
+      rw [en_injective (he₁.symm.trans he₂)]
+  have hdomk {x : ZFSet.{u}} : x ∈ dom k ↔ ∃ t ∈ Lv, x = en t := by
+    rw [mem_dom]
+    constructor
+    · rintro ⟨y, hy⟩
+      obtain ⟨t, htL, rfl, -⟩ := hkmem.mp hy
+      exact ⟨t, htL, rfl⟩
+    · rintro ⟨t, htL, rfl⟩
+      exact ⟨aOf t, hkmem.mpr ⟨t, htL, rfl, rfl⟩⟩
+  have happk {t : List ℕ} (htL : t ∈ Lv) : apply k (en t) = aOf t :=
+    apply_eq_of_mem hkfun (hkmem.mpr ⟨t, htL, rfl, rfl⟩)
+  have hdomfin : (dom k).toSet.Finite := by
+    refine ((Lv.finite_toSet).image (fun t ↦ (en t : ZFSet.{u}))).subset fun x hx ↦ ?_
+    obtain ⟨t, htL, rfl⟩ := hdomk.mp hx
+    exact ⟨t, htL, rfl⟩
+  -- lift the strengthened tree
+  have hS : FinTreeIteration.leAt N (zfNat n) (st S : ZFSet.{u}) T :=
+    show IterLeAt N (zfNat n) (st S : ZFSet.{u}) T from
+      ⟨hSP, hT, by rw [rd_st, nt_zfNat]; exact hSle⟩
+  have hs : ((FinTree.TreeIterLocal.stage M hξ).eval hG).Le (st S : ZFSet.{u}) T := by
+    rw [FinTreeIteration.eval M hξ hG]
+    exact FinTreeIteration.le hS
+  obtain ⟨q, hq, hgq, hqS⟩ := FinTree.TreeIterLocal.lift_tree hG hp hdp hgp hs
+  have hdq := ((csIterPoset_le_iff (iterSpec M) hδ).mp hq).2.2.1 hdp
+  have hqP := (mem_csIterP (iterSpec M) hδ).mp hq.mem_left
+  have hn : zfNat n ∈ M.carrier := ht TransitiveModel.omega_mem (zfNat_mem_omega n)
+  have hS' : FinTreeIteration.leAt N (zfNat n) (val G (apply q ξ)) (val G (apply p ξ)) := by
+    rw [hqS]; exact hS
+  obtain ⟨t₀, ht₀, hkeep⟩ := (FinTree.TreeIterLocal.keep_formula _ hn
+    (FinTree.TreeIterLocal.last_mem hp hdp)).2 _
+    (FinTree.TreeIterLocal.last_mem hq.mem_left hdq) G hG hS'
+  -- force the coverage of the level `ℓ` by the table
+  have hqB := FinTree.TreeIterLocal.last_mem hq.mem_left hdq
+  have hσM : apply q ξ ∈ M.carrier := ht (FinTree.TreeIterLocal.stage M hξ).B_mem hqB
+  have hσN : IsName (PreP M hξ).P (apply q ξ) := (FinTree.TreeIterLocal.stage M hξ).B_names _ hqB
+  have hone : (PreP M hξ).one ∈ M.carrier := (PreP M hξ).one_mem
+  have hchk {x : ZFSet.{u}} (hx : x ∈ M.carrier) :
+      check (PreP M hξ).one x ∈ M.carrier ∧ IsName (PreP M hξ).P (check (PreP M hξ).one x) :=
+    ⟨check_mem hone hx, isName_check (PreP M hξ).one_mem_P x⟩
+  have hLG : (graph LongGe : ZFSet.{u}) ∈ M.carrier := iPar_mem 7
+  have hω : ZFSet.omega.{u} ∈ M.carrier := TransitiveModel.omega_mem
+  have hℓM : (en ℓ : ZFSet.{u}) ∈ M.carrier := ht hω (en_mem_omega ℓ)
+  have hdkM : dom k ∈ M.carrier := dom_mem hkM
+  let ρc : ℕ → ZFSet.{u}
+    | 0 => apply q ξ
+    | 1 => check (PreP M hξ).one (en ℓ)
+    | 2 => check (PreP M hξ).one (graph LongGe)
+    | 3 => check (PreP M hξ).one ZFSet.omega
+    | _ => check (PreP M hξ).one (dom k)
+  have hρc : ∀ i, ρc i ∈ M.carrier ∧ IsName (PreP M hξ).P (ρc i) := by
+    intro i
+    rcases i with _ | _ | _ | _ | i
+    exacts [⟨hσM, hσN⟩, hchk hℓM, hchk hLG, hchk hω, hchk hdkM]
+  have hvalc (H : Set ZFSet.{u}) (hH : IsGeneric (PreP M hξ) H) :
+      CovD (val H (ρc 0)) (val H (ρc 1)) (val H (ρc 2)) (val H (ρc 3)) (val H (ρc 4)) ↔
+        CovD (val H (apply q ξ)) (en ℓ) (graph LongGe) ZFSet.omega (dom k) := by
+    have h0 : (PreP M hξ).one ∈ H := hH.one_mem
+    show CovD (val H (apply q ξ)) (val H (check (PreP M hξ).one (en ℓ)))
+      (val H (check (PreP M hξ).one (graph LongGe))) (val H (check (PreP M hξ).one ZFSet.omega))
+      (val H (check (PreP M hξ).one (dom k))) ↔ _
+    rw [val_check h0, val_check h0, val_check h0, val_check h0]
+  have hcovG : CovD (val G (apply q ξ)) (en ℓ) (graph LongGe) ZFSet.omega (dom k) := by
+    rw [hqS, covD_st]
+    intro s hsS hsl
+    exact hdomk.mpr ⟨s, hmemLv.mpr ⟨hsS, hsl⟩, rfl⟩
+  obtain ⟨s₁, hs₁, hcov⟩ := exists_forces_pure (PreP M hξ) covD_pure
+    (fun i ↦ (hρc i).1) (fun i ↦ (hρc i).2) hG ((hvalc G hG).mpr hcovG)
+  -- the set of prefixes to avoid
+  set TS := ThroughSet M hδ with hTSdef
+  have hTSM : TS ∈ M.carrier := throughSet_mem M hδ
+  have hRP : (SucP M hξ).P ∈ M.carrier := (SucP M hξ).P_mem
+  have hqM : q ∈ M.carrier := ht hRP hq.mem_left
+  have hξM : ξ ∈ M.carrier := ht (iterSpec M).κ_mem hξ
+  set Pr : ZFSet.{u} := ZFSet.sep (fun x ↦ ∃ w ∈ (SucP M hξ).P, x = restrict w ξ ∧
+      (SucP M hξ).Le w q ∧ ∃ t ∈ dom k, ZFSet.pair w (ZFSet.pair ξ t) ∈ TS ∧
+        ∃ a ∈ A, ZFSet.pair t a ∉ k ∧ (SucP M hξ).Le w a) (PreP M hξ).P with hPrdef
+  have hPrM : Pr ∈ M.carrier :=
+    sep_mem_of_definable (by zfdef [definable_le (SucP M hξ)]) (PreP M hξ).P_mem
+  have hthTS {w t : ZFSet.{u}} (hw : w ∈ (SucP M hξ).P) (htk : t ∈ dom k) :
+      ZFSet.pair w (ZFSet.pair ξ t) ∈ TS ↔ ThroughC M hξ w t := by
+    rw [hTSdef, pair_mem_throughSet]
+    obtain ⟨t', -, rfl⟩ := hdomk.mp htk
+    exact ⟨fun ⟨_, _, h⟩ ↦ h, fun h ↦ ⟨⟨hw, hξδ, en_mem_omega t'⟩, hξ, h⟩⟩
+  have hPrG : ∀ x ∈ Pr, x ∉ G := by
+    intro x hx hxG
+    obtain ⟨-, w, hw, rfl, hwq, t, htk, hwt, a, haA, hta, hwa⟩ := ZFSet.mem_sep.mp hx
+    have hth := (hthTS hw htk).mp hwt
+    obtain ⟨t', htL, rfl⟩ := hdomk.mp htk
+    obtain ⟨htS, htl⟩ := hmemLv.mp htL
+    obtain ⟨hbA, hbg, hcb⟩ := haOf t' htS htl
+    have hdw := ((csIterPoset_le_iff (iterSpec M) hδ).mp hwq).2.2.1 hdq
+    have hwq' := FinTree.TreeIterLocal.eval_order (hξ := hξ) hG hwq hdq hxG
+    have hwa' := FinTree.TreeIterLocal.eval_order (hξ := hξ) hG hwa (hd a haA) hxG
+    rw [FinTreeIteration.eval M hξ hG, hqS] at hwq'
+    rw [FinTreeIteration.eval M hξ hG] at hwa'
+    obtain ⟨W, hWR, hWc, hWe⟩ := mem_iterPoset_P.mp hwq'.mem_left
+    have hwq'' := hwq'
+    rw [hWe] at hwq''
+    obtain ⟨-, -, -, -, hWS⟩ := iterPoset_le_st.mp hwq''
+    have hWcone : W ⊆ CappedNorm.cone S t' := by
+      have hall := hth.2 G hG hxG
+      rw [hWe] at hall
+      have hcmp : CmpAllD (st W : ZFSet.{u}) (en t') (graph IsPre) := hall
+      exact fun s hs ↦ ⟨hWS hs, ((cmpAllD_st W t').mp hcmp hs).2⟩
+    have hWb : (iterPoset N).Le (val G (apply w ξ)) (val G (apply (aOf t') ξ)) := by
+      rw [hWe]
+      exact (iterPoset_le_st.mpr ⟨hWR, real_cone hSR t', hWc, hSc.cone htS, hWcone⟩).trans hcb
+    have hag : restrict a ξ ∈ G := by
+      have hr := csIter_le_restrict (iterSpec M) hξ' hδ hwa
+      exact hG.upward hxG hr.mem_right hr
+    have hcomp : (SucP M hξ).Compat a (aOf t') := by
+      refine FinTree.TreeIterLocal.lift_compat hG (ha.1 haA) (hd a haA) hag (ha.1 hbA)
+        (hd _ hbA) hbg ?_
+      rw [FinTreeIteration.eval M hξ hG]
+      exact ⟨_, hwa'.mem_left, hwa', hWb⟩
+    by_cases he : a = aOf t'
+    · exact hta (he ▸ hkmem.mpr ⟨t', htL, rfl, rfl⟩)
+    · exact ha.2 a haA _ hbA he hcomp
+  -- strengthen the prefix inside the generic
+  obtain ⟨s₂, hs₂G, hs₂q, hs₂t⟩ := hG.directed hgq ht₀
+  obtain ⟨s, hsG, hss₂, hss₁⟩ := hG.directed hs₂G hs₁
+  obtain ⟨v, hvG, hvs, hvPr⟩ := FinTree.TreeIterLocal.avoid hG hsG hPrM hPrG
+  have hvq : (PreP M hξ).Le v (restrict q ξ) := hvs.trans (hss₂.trans hs₂q)
+  obtain ⟨hr, hres, hrq, -⟩ := csIterConcat_props (iterSpec M) hξ' hδ hξs (hG.subset hvG)
+    hq.mem_left hvq
+  set r := csIterConcat v ξ q with hrdef
+  have he : apply r ξ = apply q ξ := CSIter.concat_apply hqP.2.1
+    ((mem_csIterP (iterSpec M) hδ).mp hr).2.1 hdq (ZFSet.mem_irrefl ξ)
+  have hdr : ξ ∈ dom r := ((csIterPoset_le_iff (iterSpec M) hδ).mp hrq).2.2.1 hdq
+  refine ⟨r, hrq.trans hq, fun H hH hh ↦ ?_, k, hkM, hkfun, hdomfin, fun t htk ↦ ?_,
+    fun w hw ↦ ?_, fun t htk w hw hwt a haA hwa ↦ ?_⟩
+  · -- keep
+    rw [he]
+    rw [hres] at hh
+    exact hkeep H hH (hH.upward hh (hG.subset ht₀) (hvs.trans (hss₂.trans hs₂t)))
+  · obtain ⟨t', htL, rfl⟩ := hdomk.mp htk
+    obtain ⟨htS, htl⟩ := hmemLv.mp htL
+    refine ⟨en_mem_omega t', ?_⟩
+    rw [happk htL]
+    exact (haOf t' htS htl).1
+  · -- completeness: cut the tree of `w` to a cone at height `ℓ`
+    have hwP := (mem_csIterP (iterSpec M) hδ).mp hw.mem_left
+    have hdw : ξ ∈ dom w := ((csIterPoset_le_iff (iterSpec M) hδ).mp hw).2.2.1 hdr
+    have hwξ := (csIter_le_restrict (iterSpec M) hξ' hδ (.refl hw.mem_left)).mem_left
+    obtain ⟨H, hH, hwH⟩ := exists_generic M (PreP M hξ) hwξ
+    have : TransitiveModel (M.extend _ hH).carrier := (M.extend _ hH).model
+    have hwr := csIter_le_restrict (iterSpec M) hξ' hδ hw
+    rw [hres] at hwr
+    have hs₁H : s₁ ∈ H := hH.upward hwH (hG.subset hs₁) (hwr.trans (hvs.trans hss₁))
+    have hcovH := (hvalc H hH).mp (hcov H hH hs₁H)
+    have hWo := FinTree.TreeIterLocal.eval_order (hξ := hξ) hH hw hdr hwH
+    rw [FinTreeIteration.eval M hξ hH, he] at hWo
+    obtain ⟨W, hWR, hWc, hWe⟩ := mem_iterPoset_P.mp hWo.mem_left
+    obtain ⟨Q, hQR, hQc, hQe⟩ := mem_iterPoset_P.mp hWo.mem_right
+    have hWo' := hWo
+    rw [hWe, hQe] at hWo'
+    obtain ⟨-, -, -, -, hWQ⟩ := iterPoset_le_st.mp hWo'
+    rw [hQe, covD_st] at hcovH
+    obtain ⟨t', ht'W, ht'l⟩ := hWc.1.exists_level ℓ
+    have ht'k : (en t' : ZFSet.{u}) ∈ dom k := hcovH t' (hWQ ht'W) ht'l
+    have hcc : pNorm.IsCond (CappedNorm.cone W t') := hWc.cone ht'W
+    have hcle : ((FinTree.TreeIterLocal.stage M hξ).eval hH).Le
+        (st (CappedNorm.cone W t') : ZFSet.{u}) (val H (apply w ξ)) := by
+      rw [FinTreeIteration.eval M hξ hH, hWe]
+      exact iterPoset_le_st.mpr ⟨real_cone hWR t', hWR, hcc, hWc, CappedNorm.cone_subset⟩
+    obtain ⟨w₁, hw₁, hw₁H, hw₁e⟩ := FinTree.TreeIterLocal.lift_tree hH hw.mem_left hdw hwH hcle
+    have hdw₁ := ((csIterPoset_le_iff (iterSpec M) hδ).mp hw₁).2.2.1 hdw
+    have hw₁B := FinTree.TreeIterLocal.last_mem hw₁.mem_left hdw₁
+    have hIP : (graph IsPre : ZFSet.{u}) ∈ M.carrier := iPar_mem 5
+    have htM : (en t' : ZFSet.{u}) ∈ M.carrier := ht hω (en_mem_omega t')
+    let ρt : ℕ → ZFSet.{u}
+      | 0 => apply w₁ ξ
+      | 1 => check (PreP M hξ).one (en t')
+      | _ => check (PreP M hξ).one (graph IsPre)
+    have hρt : ∀ i, ρt i ∈ M.carrier ∧ IsName (PreP M hξ).P (ρt i) := by
+      intro i
+      rcases i with _ | _ | i
+      exacts [⟨ht (FinTree.TreeIterLocal.stage M hξ).B_mem hw₁B,
+        (FinTree.TreeIterLocal.stage M hξ).B_names _ hw₁B⟩, hchk htM, hchk hIP]
+    have hvalt (H' : Set ZFSet.{u}) (hH' : IsGeneric (PreP M hξ) H') :
+        CmpAllD (val H' (ρt 0)) (val H' (ρt 1)) (val H' (ρt 2)) ↔
+          CmpAllD (val H' (apply w₁ ξ)) (en t') (graph IsPre) := by
+      have h0 : (PreP M hξ).one ∈ H' := hH'.one_mem
+      show CmpAllD (val H' (apply w₁ ξ)) (val H' (check (PreP M hξ).one (en t')))
+        (val H' (check (PreP M hξ).one (graph IsPre))) ↔ _
+      rw [val_check h0, val_check h0]
+    have hcH : CmpAllD (val H (apply w₁ ξ)) (en t') (graph IsPre) := by
+      rw [hw₁e, cmpAllD_st]
+      intro x hx
+      exact ⟨hx, hx.2⟩
+    obtain ⟨s₃, hs₃H, hs₃⟩ := exists_forces_pure (PreP M hξ) cmpAllD_pure
+      (fun i ↦ (hρt i).1) (fun i ↦ (hρt i).2) hH ((hvalt H hH).mpr hcH)
+    obtain ⟨s₄, hs₄H, hs₄₃, hs₄w⟩ := hH.directed hs₃H hw₁H
+    obtain ⟨hw₂, hres₂, hw₂₁, -⟩ := csIterConcat_props (iterSpec M) hξ' hδ hξs (hH.subset hs₄H)
+      hw₁.mem_left hs₄w
+    have he₂ : apply (csIterConcat s₄ ξ w₁) ξ = apply w₁ ξ := CSIter.concat_apply
+      ((mem_csIterP (iterSpec M) hδ).mp hw₁.mem_left).2.1
+      ((mem_csIterP (iterSpec M) hδ).mp hw₂).2.1 hdw₁ (ZFSet.mem_irrefl ξ)
+    refine ⟨_, hw₂₁.trans hw₁, _, ht'k, ?_, fun H' hH' hh ↦ ?_⟩
+    · exact ((csIterPoset_le_iff (iterSpec M) hδ).mp hw₂₁).2.2.1 hdw₁
+    · rw [hres₂] at hh
+      rw [he₂]
+      have h := (hvalt H' hH').mp (hs₃ H' hH' (hH'.upward hh (hH.subset hs₃H) hs₄₃))
+      exact h
+  · -- soundness
+    by_contra hne
+    obtain ⟨w₁, hw₁, hw₁w, hw₁a⟩ := hwa
+    have hw₁r := hw₁w.trans hw
+    have hth₁ := throughC_mono hδ hξ hw₁w hwt
+    have hmem : restrict w₁ ξ ∈ Pr := by
+      refine ZFSet.mem_sep.mpr ⟨(csIter_le_restrict (iterSpec M) hξ' hδ (.refl hw₁)).mem_left,
+        w₁, hw₁, rfl, hw₁r.trans hrq, t, htk, (hthTS hw₁ htk).mpr hth₁, a, haA,
+        fun hta ↦ hne (apply_eq_of_mem hkfun hta).symm, hw₁a⟩
+    have hle := csIter_le_restrict (iterSpec M) hξ' hδ hw₁r
+    rw [hres] at hle
+    exact hvPr _ hmem ⟨_, hle.mem_left, hle, .refl hle.mem_left⟩
+
+end Successor
+
 end E1154.CTM.Iterand
