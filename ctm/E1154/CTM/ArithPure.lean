@@ -227,7 +227,7 @@ theorem arith_pure {R : E1154.CTM.Oracle → ℕ → Prop} (h : E1154.CTM.Arith 
       have e : (fun i => rd ℕ ((envCons (zfNat k) ρ ∘ slotMap) (i + 3))) =
           fun i => rd ℕ (ρ (i + 3)) := by
         funext i
-        first | rfl | simp [slotMap]
+        rfl
       have hk := hsem (envCons (zfNat k) ρ ∘ slotMap) h0 h1 k rfl
       rwa [e] at hk
     show (∃ y ∈ ρ 0, ValD (ρ 0) (ρ 1) (Encodable.encode c) y (ρ 2) ∧
@@ -258,7 +258,7 @@ theorem arith_pure {R : E1154.CTM.Oracle → ℕ → Prop} (h : E1154.CTM.Arith 
       have e : (fun i => rd ℕ ((envCons (zfNat k) ρ ∘ slotMap) (i + 3))) =
           fun i => rd ℕ (ρ (i + 3)) := by
         funext i
-        first | rfl | simp [slotMap]
+        rfl
       have hk := hsem (envCons (zfNat k) ρ ∘ slotMap) h0 h1 k rfl
       rwa [e] at hk
     show (∃ y ∈ ρ 0, ValD (ρ 0) (ρ 1) (Encodable.encode c) (ρ 2) y ∧
