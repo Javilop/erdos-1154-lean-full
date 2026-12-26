@@ -496,7 +496,7 @@ theorem exists_tree_step (M : CTM.{u}) {β q ξ : ZFSet.{u}}
       have e1 : restrict (csIterConcat q'' ξ q) η = restrict q'' η := by
         rw [← restrict_restrict_of_subset hηs, hq'res]
       have e2 : apply (csIterConcat q'' ξ q) η = apply q'' η := by
-        rw [← hq'res, apply_restrict hq'fun (hdom' hdη) hηξ]
+        rw [← apply_restrict hq'fun (hdom' hdη) hηξ, hq'res]
       have e3 : apply (restrict q ξ) η = apply q η := apply_restrict hqP.2.1 hdη hηξ
       have hk := hkeep'' η hη (Finset.mem_filter.mpr ⟨hηF, hηξ⟩)
       intro G hG hg
