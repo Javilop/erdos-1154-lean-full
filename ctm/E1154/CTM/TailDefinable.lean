@@ -83,7 +83,7 @@ theorem uniform_pure {Φ : (ℕ → ZFSet.{u}) → Prop} (hΦ : PureDelta0 Φ) :
   let P := csIterPoset M spec hξ
   let R := csIterPoset M spec hβ
   have hPR : P.P ⊆ R.P := csIterP_mono spec (csIter_mem_M spec hξ) (csIter_mem_M spec hβ) hsub
-  have hρR i := TreeIterLocal.name_lift hPR (hρN i)
+  have hρR i := TopologyByExample.Forcing.TreeIterLocal.name_lift hPR (hρN i)
   have hPΦ (H) (hH : IsGeneric P H) :
       Realize (genericExtension M.carrier P.P H) φ (val H ∘ ρ) ↔ Φ (val H ∘ ρ) :=
     hφ _ (M.extend P hH).model.trans _ fun i ↦ ⟨ρ i, hρM i, hρN i, rfl⟩
@@ -752,7 +752,7 @@ theorem treeRead_forces : ∃ φ : ZFFormula, ∀ {ξ h F q : ZFSet.{u}}
   have hPβ : (PreP M hξ).P ⊆ (csIterPoset M (iterSpec M) hβ).P :=
     csIterP_mono (iterSpec M) (csIter_mem_M (iterSpec M) hξ') (csIter_mem_M (iterSpec M) hβ) hsub
   have hcβ := hPβ hc
-  have hσR := TreeIterLocal.name_lift hPβ hσN
+  have hσR := TopologyByExample.Forcing.TreeIterLocal.name_lift hPβ hσN
   unfold TreeRead ReadsBy
   refine and_congr_right fun hFξ ↦ exists_congr fun tab ↦ ?_
   constructor
@@ -810,15 +810,15 @@ theorem definable_treeRead : DefinablePred M.carrier (fun ρ ↦
   have hc4 := check_mem h0 (iPar_mem 7 : (graph LongGe : ZFSet.{u}) ∈ M.carrier)
   -- after `c, σ, tab, ct, cF, s, cs`: `cs, s, cF, ct, tab, σ, c, ξ, h, F, q` at `0, …, 10`
   have hF := ((((definable_forces_map P φ tMap).spec hc1).spec hc2).spec hc3).spec hc4
+  have e7 := DefinablePred.ex ((hck.reindex fun | 0 => 1 | _ => 0).and hF)
+  have e6 := DefinablePred.ex ((Delta0Pred.isSucc ht hn 7 0).toDefinable.and e7)
+  have e5 := DefinablePred.ex ((hck.reindex fun | 0 => 7 | _ => 0).and e6)
+  have e4 := DefinablePred.ex ((hck.reindex fun | 0 => 1 | _ => 0).and e5)
+  have e3 := DefinablePred.ex (((definable_isTable M).reindex fun | 0 => 5 | _ => 0).and e4)
+  have e2 := DefinablePred.ex ((Delta0Pred.pair_mem ht hn 2 0 5).toDefinable.and e3)
+  have e1 := DefinablePred.ex ((Delta0Pred.isRestrict ht hn 4 1 0).toDefinable.and e2)
   have h := (DefinablePred.mem_const P.P_mem 3).and ((Delta0Pred.mem_dom ht hn 0 3).toDefinable.and
-    ((Delta0Pred.subset ht hn 2 0).toDefinable.and
-    (DefinablePred.ex ((Delta0Pred.isRestrict ht hn 4 1 0).toDefinable.and
-      (DefinablePred.ex ((Delta0Pred.pair_mem ht hn 2 0 5).toDefinable.and
-        (DefinablePred.ex (((definable_isTable M).reindex fun | 0 => 5 | _ => 0).and
-          (DefinablePred.ex ((hck.reindex fun | 0 => 1 | _ => 0).and
-            (DefinablePred.ex ((hck.reindex fun | 0 => 7 | _ => 0).and
-              (DefinablePred.ex ((Delta0Pred.isSucc ht hn 7 0).toDefinable.and
-                (DefinablePred.ex ((hck.reindex fun | 0 => 1 | _ => 0).and hF)))))))))))))))
+    ((Delta0Pred.subset ht hn 2 0).toDefinable.and e1))
   refine h.of_iff fun ρ hρ ↦ and_congr_right fun hq ↦ ?_
   have hfun := ((mem_csIterP (iterSpec M) hβ).mp hq).2.1
   constructor
