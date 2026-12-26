@@ -16,6 +16,9 @@ Files: `core/E1154/CTM/Assembly{Rows,Stubs,Tail}.lean` (Lean 4.36, core project,
 | For WP5: final tables on codes | `core/.../CodedFinalT` | done, no sorry, compiled locally (4.36), standard axioms | `subRC_iff`, `reqRC_iff` (Avoid's least choices on codes), `finalValC_iff`, `finalRowC_iff` (row code of `finalT Ts ℓ₁ y` from the oracles of `Ts`, uniformly in `ℓ₁`), `arith_finalRowC` |
 | For WP2: Lemma `thin` at one coordinate | `ctm/.../IterandThin` | done, no sorry, compiled locally (4.36), standard axioms; no rate hypothesis needed (`IsCond T` is the full rate for the capped norm) | `capP_of_loss`, `thin_isCond` (loss `2^{ε_k}`, `ε = o(B_k)`), `prune_isTree`, `succF_prune`, `thin_prune` |
 | Certificate with WP5's table lemma | `ctm/.../FinalCertificate` | done, CI 51860989434 green, standard axioms | `consistentWithZFC_of_renWang_tail`: `ConsistentWithZFC DimDichotomy` from Ren–Wang and `TailGeneric` only (TableLemmaIn discharged by WP5's `tableLemmaIn_ctm`) |
+| TailGeneric: Lemma `thin` for tables | `ctm/.../TailThin` | done, no sorry, compiled locally (4.36), standard axioms | `coordTree enc T i y` (tree at coordinate `i` read from ground tables along a history), `coordTree_isTree`, `succF_coordTree`, `wdOf_image`, `coordTree_thin` (thinning with `LossBound`, `LittleO` keeps `IsCond`) |
+| TailGeneric: limit | `ctm/.../TailLimit` | done, CI 51865483083 green, standard axioms: `treeIter_fusion_rounds`, fusion whose round requirement `R n u h q h'` sees the schedule histories (no monotonicity), returns the internal sequence, `StepR` facts and a lower bound | `StepR`, `stepR_def`, `treeIter_fusion_rounds` |
+| TailGeneric: table form | `ctm/.../TailTable` (next) | design agreed with WP2 (see below) | waiting for WP2's `TailRound` definability and `exists_round` |
 | Final model as a `View` | `ctm/.../FinalView` | done (CI-checked only): `view N`, `view_facts` from WP1, `dichotomyIn_of` : `DichotomyIn N` | `dichotomyIn_of`, `renWangIn_iff_view` |
 | Uniform formulas (S19) | `ctm/.../FinalSyntax`, `FinalReals`, `FinalDim` | done, no sorry, locally compiled against a stand-in, CI for the real 4.37 build | `UF.pure`, `recT_iff`, `addT/mulT/powT/pairT_iff`, `valF_iff`, `countF_iff`; `realT_iff`, `ringT_iff`; `lineT_iff`, `expT_iff`, `coverT_iff`, `witT_iff`, `dim0T_iff`, `dim1T_iff` |
 | Faithful sentence, `ConsistentWithZFC` (S19) | `ctm/.../FinalSentence`, `FinalTheorem` | done, no sorry: `Satisfies N e1154Sentence ↔ DichotomyIn N` for every transitive `N`; certificate from one CTM | `dichoT_iff`, `e1154Sentence_iff`, `consistentWithZFC_of`, `consistentWithZFC_of_stages` |
@@ -29,6 +32,7 @@ Files: `core/E1154/CTM/Assembly{Rows,Stubs,Tail}.lean` (Lean 4.36, core project,
 - 26 Dec, for WP5: `ExcDataPrim` 313 + `CodingIn` 66 lines, plus `consistentWithZFC_of_parts`; about 1 h.
 - 26 Dec, for WP5: `CodedFinalT` 710 lines (least codes, semantics, arithmeticity); about 1.5 h, about 470 lines/h.
 - 26 Dec, for WP2: `IterandThin` 164 lines; about 25 min. Next for TailGeneric: ask WP2 (its run ends 01:10; §5.3 `treeIter_fusion_meet` fixes TF/sys/Forces).
+- 26 Dec, TailGeneric: `TailThin` 224 lines; about 40 min.
 
 ## Open hypotheses of the reductions (who discharges them)
 
@@ -49,3 +53,14 @@ Files: `core/E1154/CTM/Assembly{Rows,Stubs,Tail}.lean` (Lean 4.36, core project,
   - `∀ N : CTM, RenWangIn N.carrier` (a named ZFC theorem);
   - `∀ N : CTM, TableLemmaIn (codingIn N.carrier)` (WP5);
   - `TailGeneric (codingIn N_θ) …` at the stages of the iteration (WP2).
+
+## TailTable design (agreed with WP2, 26 Dec)
+
+- Over M: P = `csIterPoset M (iterSpec M) hβ`. TF is proved dense in P over M with `TF` Definable1 over M, then moved to the quotient over `N_θ` with WP1's `quotient_dense_of_dense`.
+- Rounds: `treeIter_fusion_rounds` with `R n u h q h' :=` WP2's `exists_round` properties, with Fold = `Marked h n u` and Fnew = `Marked h' (n+1) u`: `BitsRead M hβ τ (n+1) Fnew q`, `TreeRead M hβ ξ (n+1) (Fnew ∩ ξ) q` for ξ ∈ Fnew, `Activated M hβ ξ L q` (L ≥ n²) for new ξ.
+- Transfer to the limit: `BitsRead` is semantic over generics, so it passes from `s n` to the limit q since G ∋ q ⇒ G ∋ s n. `TreeRead` passes through keep from round h on.
+- Canonical evaluation (step 4): the tables of q are the `TreeRead` tables; `sys q` is WP1's `TailFreeze` freeze at G_θ.
+- `Forces q' q T' := Q.Le q' (pruneCond q T')`, where `pruneCond` prunes each tail tree along `T'.offer` (canonical names). Then:
+  - thin: `TailThin.coordTree_thin` coordinatewise;
+  - generic_path: filters are upward closed;
+  - definable: `pruneCond` is definable from (q, row code of T'), and `GoodThin` is arithmetical (WP5).
