@@ -29,3 +29,12 @@ import E1154.CTM.TailCoded
 #print axioms E1154.CTM.avoidReading_eq
 #print axioms E1154.CTM.digitCode_avoid_iff
 #print axioms E1154.CTM.arith_digitCode_avoid
+#print axioms E1154.CTM.mem_unionVal_rawCanon
+#print axioms E1154.CTM.rawBits_digit_of
+#print axioms E1154.CTM.rawRowC_iff
+#print axioms E1154.CTM.arith_rawRowC
+#print axioms E1154.CTM.rawDigitC_iff
+#print axioms E1154.CTM.arith_rawDigitC
+#print axioms E1154.CTM.decodeTables_rowCode
+#print axioms E1154.CTM.rowCode_decode_iff
+#print axioms E1154.CTM.arith_rowCode_decode
