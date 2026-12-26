@@ -17,6 +17,7 @@ import E1154.CTM.FinTree.LocalFinite
 import E1154.CTM.FinTree.Slalom
 import E1154.CTM.IterandLocalize
 import E1154.CTM.TailRound
+import E1154.CTM.TailDefinable
 
 -- WP2: the main results so far use only the standard axioms.
 #print axioms E1154.CTM.Iterand.CappedNorm.LeN.trans
@@ -71,3 +72,8 @@ import E1154.CTM.TailRound
 #print axioms E1154.CTM.Iterand.iter_keep_predense_finite
 #print axioms E1154.CTM.Iterand.iter_slalom
 #print axioms E1154.CTM.Iterand.stemNormOn_st
+#print axioms E1154.CTM.Iterand.uniform_pure
+#print axioms E1154.CTM.Iterand.throughSet_mem
+#print axioms E1154.CTM.Iterand.definable_bitsRead
+#print axioms E1154.CTM.Iterand.definable_treeRead
+#print axioms E1154.CTM.Iterand.definable_activated

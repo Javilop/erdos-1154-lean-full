@@ -41,7 +41,7 @@ section Defs
 variable (M : CTM.{u})
 
 /-- The initial segment `P_ξ` of the iteration below a coordinate `ξ < ℵ₂`. -/
-abbrev PreP {ξ : ZFSet.{u}} (hξ : ξ ∈ aleph2In M.carrier) : ForcingPoset M.carrier :=
+noncomputable abbrev PreP {ξ : ZFSet.{u}} (hξ : ξ ∈ aleph2In M.carrier) : ForcingPoset M.carrier :=
   csIterPoset M (iterSpec M) (ZFSet.mem_insert_of_mem _ hξ)
 
 /-- Two node codes are comparable under `⊑` (`graph IsPre` is `iPar 5`). -/
