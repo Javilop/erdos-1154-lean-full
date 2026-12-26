@@ -64,7 +64,7 @@ theorem keep_of_apply_eq {β q' q η : ZFSet.{u}}
     (hβ : β ∈ insert (aleph2In M.carrier) (aleph2In M.carrier)) (hη : η ∈ aleph2In M.carrier)
     (h : (csIterPoset M (iterSpec M) hβ).Le q' q) (hd : η ∈ dom q)
     (he : apply q' η = apply q η) (m : ZFSet.{u}) : TreeIterKeep M hη m q' q := by
-  refine fun G hG hg ↦ ?_
+  intro G hG hg
   have hr := csIter_le_restrict (iterSpec M) (ZFSet.mem_insert_of_mem _ hη) hβ h
   rw [he]
   exact iterLeAt_refl (val_mem_iterP hβ hη h.mem_right hd hG (hG.upward hg hr.mem_right hr)) m
@@ -73,19 +73,22 @@ theorem keep_trans {β q₂ q₁ q₀ η m : ZFSet.{u}}
     (hβ : β ∈ insert (aleph2In M.carrier) (aleph2In M.carrier)) (hη : η ∈ aleph2In M.carrier)
     (h : (csIterPoset M (iterSpec M) hβ).Le q₂ q₁) (h₂ : TreeIterKeep M hη m q₂ q₁)
     (h₁ : TreeIterKeep M hη m q₁ q₀) : TreeIterKeep M hη m q₂ q₀ := by
-  refine fun G hG hg ↦ ?_
+  intro G hG hg
   have hr := csIter_le_restrict (iterSpec M) (ZFSet.mem_insert_of_mem _ hη) hβ h
   exact IterLeAt.trans (h₂ G hG hg) (h₁ G hG (hG.upward hg hr.mem_right hr))
 
 theorem keep_mono {q' q η : ZFSet.{u}} (hη : η ∈ aleph2In M.carrier) {m n : ℕ} (hnm : n ≤ m)
     (h : TreeIterKeep M hη (zfNat.{u} m) q' q) : TreeIterKeep M hη (zfNat.{u} n) q' q := by
-  refine fun G hG hg ↦ ?_
+  intro G hG hg
   have h' : IterLeAt (M.extend _ hG).carrier (zfNat.{u} m) (val G (apply q' η))
       (val G (apply q η)) := h G hG hg
   obtain ⟨hR, hT, hLe⟩ := h'
   show IterLeAt (M.extend _ hG).carrier (zfNat.{u} n) (val G (apply q' η)) (val G (apply q η))
   refine ⟨hR, hT, ?_⟩
-  rw [nt_zfNat] at hLe ⊢
+  have em : de ℕ (zfNat.{u} m) = m := nt_zfNat m
+  have en' : de ℕ (zfNat.{u} n) = n := nt_zfNat n
+  rw [em] at hLe
+  rw [en']
   exact hLe.mono' (rd_of_mem_iterP hT).2.1 hnm
 
 theorem activated_of_apply_eq {β q' q ξ L : ZFSet.{u}}
@@ -114,7 +117,8 @@ theorem activated_of_keep {β q' q ξ L : ZFSet.{u}}
   obtain ⟨L', rfl⟩ := mem_omega_iff.mp hL
   obtain ⟨U, -, -, hU⟩ := mem_iterP.mp hR
   obtain ⟨T, -, -, hTe⟩ := mem_iterP.mp hT
-  rw [hU, hTe, rd_st, rd_st, nt_zfNat] at hLe
+  have em : de ℕ (zfNat.{u} m) = m := nt_zfNat m
+  rw [hU, hTe, rd_st, rd_st, em] at hLe
   rw [hTe] at hsT
   rw [hU]
   have hs := (stemNormOn_st T L').mp hsT
@@ -334,7 +338,8 @@ theorem exists_bits_step (M : CTM.{u}) {β u₀ τ q₀ : ZFSet.{u}}
     have hsH : s ∈ H := hH.upward hdH (hG.subset hsG) hds
     have hsub := (hval H hH).mp (hs H hH hsH)
     intro k' hk'
-    obtain ⟨j, hj, rfl⟩ := mem_zfNat_nat_iff.mp hk'
+    obtain ⟨j, rfl⟩ := mem_omega_iff.mp (isOrdinal_omega.isTransitive _ (zfNat_mem_omega k) hk')
+    have hj : j < k := zfNat_mem_iff.mp hk'
     have hjw : ZFSet.pair (zfNat.{u} j) (bOf j) ∈ w := (hw _).mpr ⟨⟨j, hj⟩, rfl⟩
     rw [apply_eq_of_mem hwfun hjw]
     exact hsub _ hjw
@@ -406,10 +411,8 @@ theorem exists_tree_step (M : CTM.{u}) {β q ξ : ZFSet.{u}}
       rintro y ⟨-, hyh⟩
       obtain ⟨s, -, rfl⟩ := mem_st.mp hyh.1
       obtain ⟨hsF, hsk⟩ := (heightLe_zfNat k s).mp hyh
-      refine ⟨s, ?_, rfl⟩
-      rw [Finset.coe_biUnion]
-      exact Set.mem_biUnion (Finset.mem_coe.mpr (Finset.mem_range.mpr (by omega)))
-        (Finset.mem_coe.mpr (CappedNorm.mem_level.mpr ⟨hsF, rfl⟩))
+      exact ⟨s, Finset.mem_coe.mpr (Finset.mem_biUnion.mpr ⟨s.length,
+        Finset.mem_range.mpr (by omega), CappedNorm.mem_level.mpr ⟨hsF, rfl⟩⟩), rfl⟩
     have hYM : Y ⊆ M.carrier := fun y hy ↦ ht hω (st_subset _ hy.2.1)
     obtain ⟨x, hxM, hx⟩ := PartitionForcing.finite_mem hYfin hYM
     let ρ : ℕ → ZFSet.{u}
@@ -496,7 +499,7 @@ theorem exists_tree_step (M : CTM.{u}) {β q ξ : ZFSet.{u}}
         rw [← hq'res, apply_restrict hq'fun (hdom' hdη) hηξ]
       have e3 : apply (restrict q ξ) η = apply q η := apply_restrict hqP.2.1 hdη hηξ
       have hk := hkeep'' η hη (Finset.mem_filter.mpr ⟨hηF, hηξ⟩)
-      refine fun G hG hg ↦ ?_
+      intro G hG hg
       rw [e2, ← e3]
       exact hk G hG (by rw [← e1]; exact hg)
     · exact keep_of_apply_eq hβ hη hq'q (hF η hηF) (happ' η (hF η hηF) hηξ) _
