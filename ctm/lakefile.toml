@@ -47,4 +47,4 @@ globs = ["E1154.CTM.Arith", "E1154.CTM.ArithGame", "E1154.CTM.FinGame", "E1154.C
   "E1154.CTM.AssemblyRows", "E1154.CTM.AssemblyStubs", "E1154.CTM.AssemblyTail",
   "E1154.CTM.TailFreeze", "E1154.CTM.ExcDataPrim", "E1154.CTM.CodedFinalT",
   "E1154.CTM.AssemblyQ", "E1154.CTM.TailCanon", "E1154.CTM.RowCodeGen",
-  "E1154.CTM.CodedGood"]
+  "E1154.CTM.CodedGood", "E1154.CTM.CodedCanon", "E1154.CTM.CanonReading"]

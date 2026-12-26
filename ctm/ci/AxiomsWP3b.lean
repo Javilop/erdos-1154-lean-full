@@ -3,6 +3,8 @@ import E1154.CTM.TailDensityQ
 import E1154.CTM.TailCanonTree
 import E1154.CTM.RowCodeGen
 import E1154.CTM.CodedGood
+import E1154.CTM.CodedCanon
+import E1154.CTM.CanonReading
 
 #print axioms E1154.CTM.trapAt_ofQ
 #print axioms E1154.CTM.TableLemmaInQ.tableLemmaIn
@@ -22,3 +24,11 @@ import E1154.CTM.CodedGood
 #print axioms E1154.CTM.noHitC_iff
 #print axioms E1154.CTM.exists_noHitC_iff
 #print axioms E1154.CTM.arith_exists_noHitC
+#print axioms E1154.CTM.canonEvC_iff
+#print axioms E1154.CTM.rowCode_canon_iff
+#print axioms E1154.CTM.arith_rowCode_canon
+#print axioms E1154.CTM.bitsReading_digit_of
+#print axioms E1154.CTM.avoidWords_avoidReading
+#print axioms E1154.CTM.avoidReading_eq
+#print axioms E1154.CTM.digitCode_avoid_iff
+#print axioms E1154.CTM.arith_digitCode_avoid
