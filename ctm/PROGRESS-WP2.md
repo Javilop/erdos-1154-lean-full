@@ -57,6 +57,10 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | 23:25 | 7,143 | 428 | `FinTree`: narrowing and mixing files (`LocalFormula`, `LocalProjection`, `LocalFibre`, `LocalNarrowFin`, `LocalSuccessor`, `FusionMix*`, `LocalBranches`); CI green (51856006872) |
 | 23:40 | 7,447 | 436 | `FinTree/LocalFinite`: `narrowFin_successor_fin`, `treeIter_keep_predense_finite` (Lemma `iteration`); CI green (51858114216) |
 | 23:58 | 7,835 | 448 | `FinTree/Slalom`: `treeIter_slalom` (finite slaloms, S6 without a bound); CI green (51859699306) |
+| 00:50 | 8,950 | 480 | `TailRound` (statements of the round: `ThroughC`, `OnBranch`, `IsTable`, `ReadsBy`, `BitsRead`, `TreeRead`, `Activated`), `TailDefinable` (`definable_bitsRead`, `definable_treeRead`, `definable_isTable`); CI green (51874900226) |
+| 01:30 | 9,380 | 495 | `TailActivate`: `exists_activate` (§5.3 step 1, activation at a ground height `L ≥ λ`); `TailLocalize` part 1 (`exists_forces_pure`, cones); CI green (51875704435) |
+| 02:45 | 10,620 | 540 | `TailLocalize` parts 2-3: `cone_successor`, finite tuples `finZ`, combinatorial tables `CTab`, `ctab_generic`, `iter_keep_ctab` (Lemma `iteration` with a ground table on the branches at `F`) |
+| 02:55 | 11,250 | 560 | `TailRoundExists`: `exists_round` (§5.3 steps 1-2: activation, bits read by a table, trees read in decreasing order); keep/activation monotonicity; CI green (51884889887), standard axioms |
 
 ## TailGeneric: where it stands (checkpoint 26 Dec, 00:05)
 
@@ -103,10 +107,30 @@ tables) and prove density:
 
 Split agreed with WP3: WP3 took Lemma `thin`; the table form (steps 1-4) is open.
 
+## Table form, steps 1-2 (26 Dec, WP2 part of `TailGeneric`)
+
+Split with WP3/WP3b (agreed 00:20): WP2 proves the round `exists_round`, WP3 the limit and the
+canonical evaluation (steps 3-4) plus `Forces` / `generic_path`; WP3b writes `TailCone`
+(`exists_through`, uniqueness) against the same statements.
+
+| File | Content |
+|---|---|
+| `TailRound` | the statements: `PreP`, `ThroughC`, `OnBranch`, `IsTable`, `ReadsBy`, `HeightLe`, `BitsRead`, `TreeRead`, `StemNormOn`, `Activated` |
+| `TailDefinable` | `definable_bitsRead`, `definable_treeRead`, `definable_isTable`, `coord_data`, `name_data` |
+| `TailActivate` | `exists_activate` (step 1 at one coordinate) |
+| `TailLocalize` | `exists_forces_pure`, `cone_successor`, `finZ` (finite sets of `M` as sets), `CTab`, `ctab_generic`, `iter_keep_ctab` (localization with a ground table) |
+| `TailRoundExists` | `keep_trans`, `keep_mono`, `keep_of_apply_eq`, `activated_of_keep` (keeping level `≥ 4` keeps the activation), `bitsRead_mono`, `treeRead_mono`, `readsBy_of_ctab`, `exists_bits_step`, `exists_tree_step`, **`exists_round`** |
+
+`exists_round` keeps level `n + 4` in every step (so that the activation survives) and lowers it
+to `n` at the end; the trees are read from the largest coordinate down, because the
+concatenation at `ξ` leaves the coordinates `≥ ξ` unchanged.
+
 ## Measured
 
 - `IterandTree`: about 1,000 lines in about 30 minutes of writing plus local compiles,
   i.e. roughly 1,500-2,000 lines/hour for combinatorics with a clear paper proof.
+- Table form (26 Dec, 00:05-02:55): about 3,400 lines in 2 h 50 min, i.e. about 1,200 lines/hour,
+  limited by CI round trips (about 20 min each, no local builds of third-party code).
 - Definability (the `IterandCode` layer) will be slower: every predicate needs a
   `DefinablePred` proof through `FilterMiller` `Term`s (`rdef`).
 
