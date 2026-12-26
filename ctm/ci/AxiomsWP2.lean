@@ -18,6 +18,8 @@ import E1154.CTM.FinTree.Slalom
 import E1154.CTM.IterandLocalize
 import E1154.CTM.TailRound
 import E1154.CTM.TailDefinable
+import E1154.CTM.SepName
+import E1154.CTM.TailActivate
 
 -- WP2: the main results so far use only the standard axioms.
 #print axioms E1154.CTM.Iterand.CappedNorm.LeN.trans
@@ -77,3 +79,8 @@ import E1154.CTM.TailDefinable
 #print axioms E1154.CTM.Iterand.definable_bitsRead
 #print axioms E1154.CTM.Iterand.definable_treeRead
 #print axioms E1154.CTM.Iterand.definable_activated
+#print axioms E1154.CTM.exists_sepName
+#print axioms E1154.CTM.exists_sepName_omega
+#print axioms E1154.CTM.Iterand.coneOn_st
+#print axioms E1154.CTM.Iterand.stemNormOn_cone
+#print axioms E1154.CTM.Iterand.exists_activate

@@ -211,14 +211,18 @@ theorem cmpAllD_pure : PureDelta0 (fun ρ : ℕ → ZFSet.{u} ↦ CmpAllD (ρ 0)
 /-- `StemNormOn` with the graphs and constants as variables: `x, L, LongGe, IsFst, NorGe, IsKid,
 ω, en 4` at `0, …, 7`. -/
 def StemNormD (x L LG Fs Nr Kd w four : ZFSet.{u}) : Prop :=
-  (∀ y ∈ x, ∀ y' ∈ x, ZFSet.pair L y ∉ LG → ZFSet.pair L y' ∉ LG →
+  (∀ y ∈ x, ∀ y' ∈ x, (∀ j ∈ w, L ∈ j → ZFSet.pair j y ∉ LG) →
+      (∀ j ∈ w, L ∈ j → ZFSet.pair j y' ∉ LG) →
       (∀ j ∈ w, ZFSet.pair j y ∈ LG ↔ ZFSet.pair j y' ∈ LG) → y = y') ∧
     NormGeOn w LG Fs Nr Kd x four L
 
 theorem stemNormD_pure : PureDelta0 (fun ρ : ℕ → ZFSet.{u} ↦
     StemNormD (ρ 0) (ρ 1) (ρ 2) (ρ 3) (ρ 4) (ρ 5) (ρ 6) (ρ 7)) :=
-  ((PureDelta0.ball 0 (PureDelta0.ball 1 ((PureDelta0.pair_mem 3 1 4).not.imp ((PureDelta0.pair_mem 3 0 4).not.imp
-    ((PureDelta0.ball 8 ((PureDelta0.pair_mem 0 2 5).iff (PureDelta0.pair_mem 0 1 5))).imp (PureDelta0.eq 1 0)))))).and
+  ((PureDelta0.ball 0 (PureDelta0.ball 1
+    ((PureDelta0.ball 8 ((PureDelta0.mem 4 0).imp (PureDelta0.pair_mem 0 2 5).not)).imp
+    ((PureDelta0.ball 8 ((PureDelta0.mem 4 0).imp (PureDelta0.pair_mem 0 1 5).not)).imp
+    ((PureDelta0.ball 8 ((PureDelta0.pair_mem 0 2 5).iff (PureDelta0.pair_mem 0 1 5))).imp
+      (PureDelta0.eq 1 0)))))).and
     (normGeOn_pure 6 2 3 4 5 0 7 1)).of_iff fun _ ↦ Iff.rfl
 
 /-- Every key of the relation `tab` is a function from `F` to `Full`. -/

@@ -19,7 +19,7 @@ This file fixes the interface with WP3's `TailTable.lean` (limit, canonical eval
 * `BitsRead τ n F q`: a table on the branches at `F` gives the first `n` bits of `τ` below `q`.
 * `TreeRead hξ h F q`: a table on the branches at `F ⊆ ξ` gives the nodes of height `≤ h` of the
   tree at `ξ`, below `restrict q ξ`.
-* `Activated hξ L q`: below `restrict q ξ` the tree at `ξ` has one node at each level `< L`, and
+* `Activated hξ L q`: below `restrict q ξ` the tree at `ξ` has one node at each level `≤ L`, and
   norms at least `4` (log width at least `3 B_k / 4`) at all nodes of height `≥ L`.
 
 `BitsRead` is stated over generics of `csIterPoset M (iterSpec M) hβ`; the coordinate notions
@@ -87,10 +87,11 @@ def TreeRead {ξ : ZFSet.{u}} (hξ : ξ ∈ aleph2In M.carrier) (h F q : ZFSet.{
   F ⊆ ξ ∧ ∃ tab, ReadsBy M (PreP M hξ) (restrict q ξ) F tab
     (fun G x ↦ ∀ y, HeightLe h y → (y ∈ val G (apply q ξ) ↔ y ∈ x))
 
-/-- One node at each level `< L`, and norms at least `4` from height `L` on, for a code `x`. -/
+/-- One node at each level `≤ L`, and norms at least `4` from height `L` on, for a code `x`.
+(`∀ j ∈ ω, L ∈ j → (j, y) ∉ graph LongGe` says that `y` has height at most `L`.) -/
 def StemNormOn (x L : ZFSet.{u}) : Prop :=
-  (∀ y ∈ x, ∀ y' ∈ x, ZFSet.pair L y ∉ (graph LongGe : ZFSet.{u}) →
-      ZFSet.pair L y' ∉ (graph LongGe : ZFSet.{u}) →
+  (∀ y ∈ x, ∀ y' ∈ x, (∀ j ∈ ZFSet.omega.{u}, L ∈ j → ZFSet.pair j y ∉ (graph LongGe : ZFSet.{u})) →
+      (∀ j ∈ ZFSet.omega.{u}, L ∈ j → ZFSet.pair j y' ∉ (graph LongGe : ZFSet.{u})) →
       (∀ j ∈ ZFSet.omega.{u}, ZFSet.pair j y ∈ (graph LongGe : ZFSet.{u}) ↔
         ZFSet.pair j y' ∈ (graph LongGe : ZFSet.{u})) → y = y') ∧
     NormGeOn ZFSet.omega (graph LongGe) (graph IsFst) (graph NorGe) (graph IsKid) x (en (4 : ℕ)) L
@@ -106,7 +107,7 @@ end Defs
 
 theorem stemNormOn_st (T : Set (List ℕ)) (L : ℕ) :
     StemNormOn (st T : ZFSet.{u}) (en L) ↔
-      (∀ s ∈ T, ∀ t ∈ T, s.length < L → t.length < L → s.length = t.length → s = t) ∧
+      (∀ s ∈ T, ∀ t ∈ T, s.length ≤ L → t.length ≤ L → s.length = t.length → s = t) ∧
         pNorm.NormGe T 4 L := by
   unfold StemNormOn
   rw [normGeOn_st]
@@ -115,7 +116,19 @@ theorem stemNormOn_st (T : Set (List ℕ)) (L : ℕ) :
   refine forall₂_congr fun s _ ↦ ?_
   rw [ball_st_iff]
   refine forall₂_congr fun t _ ↦ ?_
-  simp only [mem_graph, LongGe, not_le, forall_omega (α := ℕ)]
+  have hle (r : List ℕ) : (∀ j ∈ (ZFSet.omega : ZFSet.{u}), (en L : ZFSet.{u}) ∈ j →
+      ZFSet.pair j (en r : ZFSet.{u}) ∉ (graph LongGe : ZFSet.{u})) ↔ r.length ≤ L := by
+    rw [forall_omega (α := ℕ)]
+    simp only [mem_graph, LongGe]
+    refine ⟨fun h ↦ ?_, fun h j hj hl ↦ ?_⟩
+    · by_contra hlt
+      exact h (L + 1) ((zfNat_mem_zfNat_iff L (L + 1)).mpr (Nat.lt_succ_self L))
+        (show L + 1 ≤ r.length by omega)
+    · have hLj : L < j := (zfNat_mem_zfNat_iff L j).mp hj
+      have hjr : j ≤ r.length := hl
+      omega
+  rw [hle s, hle t]
+  simp only [mem_graph, LongGe, forall_omega (α := ℕ)]
   constructor
   · intro h hs ht hst
     exact en_injective (h hs ht fun j ↦ by rw [hst])
