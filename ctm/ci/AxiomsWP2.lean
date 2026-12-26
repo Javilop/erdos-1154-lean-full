@@ -92,3 +92,8 @@ import E1154.CTM.TailLocalize
 #print axioms E1154.CTM.Iterand.covD_st
 #print axioms E1154.CTM.Iterand.cmpAllD_st
 #print axioms E1154.CTM.Iterand.cone_successor
+#print axioms E1154.CTM.Iterand.mem_finZ
+#print axioms E1154.CTM.Iterand.definable_ctab
+#print axioms E1154.CTM.Iterand.thAll_iff
+#print axioms E1154.CTM.Iterand.ctab_generic
+#print axioms E1154.CTM.Iterand.iter_keep_ctab

@@ -239,7 +239,7 @@ theorem cone_successor {p A : ZFSet.{u}} (hp : p ∈ (SucP M hξ).P) (hdp : ξ �
     (hd : ∀ a ∈ A, ξ ∈ dom a) (hpred : IsPredenseBelow (SucP M hξ) A p) (n : ℕ) :
     ∃ r, (SucP M hξ).Le r p ∧ TreeIterKeep M hξ (zfNat n) r p ∧
       ∃ k ∈ M.carrier, IsFunction k ∧ (dom k).toSet.Finite ∧
-        (∀ t ∈ dom k, t ∈ ZFSet.omega.{u} ∧ apply k t ∈ A) ∧
+        (∀ t ∈ dom k, t ∈ (st pNorm.Full : ZFSet.{u}) ∧ apply k t ∈ A) ∧
         (∀ w, (SucP M hξ).Le w r →
           ∃ w', (SucP M hξ).Le w' w ∧ ∃ t ∈ dom k, ThroughC M hξ w' t) ∧
         (∀ t ∈ dom k, ∀ w, (SucP M hξ).Le w r → ThroughC M hξ w t →
@@ -468,7 +468,7 @@ theorem cone_successor {p A : ZFSet.{u}} (hp : p ∈ (SucP M hξ).P) (hdp : ξ �
     exact hkeep H hH (hH.upward hh (hG.subset ht₀) (hvs.trans (hss₂.trans hs₂t)))
   · obtain ⟨t', htL, rfl⟩ := hdomk.mp htk
     obtain ⟨htS, htl⟩ := hmemLv.mp htL
-    refine ⟨en_mem_omega t', ?_⟩
+    refine ⟨en_mem_st.mpr (hSc.1.full htS), ?_⟩
     rw [happk htL]
     exact (haOf t' htS htl).1
   · -- completeness: cut the tree of `w` to a cone at height `ℓ`
@@ -549,5 +549,552 @@ theorem cone_successor {p A : ZFSet.{u}} (hp : p ∈ (SucP M hξ).P) (hdp : ξ �
     exact hvPr _ hmem ⟨_, hle.mem_left, hle, .refl hle.mem_left⟩
 
 end Successor
+
+/-! ### Finite index sets and tuples -/
+
+section Tuples
+
+/-- The ZF set of a finite set of sets. -/
+noncomputable def finZ (F : Finset ZFSet.{u}) : ZFSet.{u} := F.toList.foldr insert ∅
+
+theorem mem_foldr_insert (l : List ZFSet.{u}) (x : ZFSet.{u}) :
+    x ∈ l.foldr insert (∅ : ZFSet.{u}) ↔ x ∈ l := by
+  induction l with
+  | nil => simp
+  | cons a l ih => simp [ZFSet.mem_insert_iff, ih]
+
+theorem mem_finZ {F : Finset ZFSet.{u}} {x : ZFSet.{u}} : x ∈ finZ F ↔ x ∈ F := by
+  unfold finZ
+  rw [mem_foldr_insert, Finset.mem_toList]
+
+theorem finZ_mem {V : Set ZFSet.{u}} [TransitiveModel V] {F : Finset ZFSet.{u}}
+    (hF : ∀ x ∈ F, x ∈ V) : finZ F ∈ V := by
+  unfold finZ
+  have h : ∀ l : List ZFSet.{u}, (∀ x ∈ l, x ∈ V) → l.foldr insert (∅ : ZFSet.{u}) ∈ V := by
+    intro l
+    induction l with
+    | nil => exact fun _ ↦ TransitiveModel.empty_mem V
+    | cons a l ih =>
+      intro hl
+      exact TransitiveModel.insert_mem (hl a (List.mem_cons.mpr (.inl rfl)))
+        (ih fun x hx ↦ hl x (List.mem_cons.mpr (.inr hx)))
+  exact h _ fun x hx ↦ hF x (Finset.mem_toList.mp hx)
+
+theorem finZ_erase {F : Finset ZFSet.{u}} {ξ : ZFSet.{u}} (hξ : ξ ∈ F) :
+    finZ F = insert ξ (finZ (F.erase ξ)) := by
+  refine ZFSet.ext fun x ↦ ?_
+  rw [ZFSet.mem_insert_iff, mem_finZ, mem_finZ, Finset.mem_erase]
+  by_cases h : x = ξ
+  · subst x; simp [hξ]
+  · simp [h]
+
+/-- Extending a function by one new point. -/
+theorem isFunc_insert_pair {A B g x y : ZFSet.{u}} (hg : ZFSet.IsFunc A B g) (hx : x ∉ A)
+    (hy : y ∈ B) : ZFSet.IsFunc (insert x A) B (insert (ZFSet.pair x y) g) := by
+  refine ⟨fun z hz ↦ ?_, fun z hz ↦ ?_⟩
+  · rcases ZFSet.mem_insert_iff.mp hz with rfl | hz
+    · exact ZFSet.pair_mem_prod.mpr ⟨ZFSet.mem_insert _ _, hy⟩
+    · obtain ⟨a, ha, b, hb, rfl⟩ := ZFSet.mem_prod.mp (hg.1 hz)
+      exact ZFSet.pair_mem_prod.mpr ⟨ZFSet.mem_insert_of_mem _ ha, hb⟩
+  · rcases ZFSet.mem_insert_iff.mp hz with rfl | hz
+    · refine ⟨y, ZFSet.mem_insert _ _, fun w hw ↦ ?_⟩
+      rcases ZFSet.mem_insert_iff.mp hw with he | hw
+      · exact (ZFSet.pair_inj.mp he).2
+      · exact absurd (ZFSet.pair_mem_prod.mp (hg.1 hw)).1 hx
+    · obtain ⟨w, hw, hu⟩ := hg.2 z hz
+      refine ⟨w, ZFSet.mem_insert_of_mem _ hw, fun w' hw' ↦ ?_⟩
+      rcases ZFSet.mem_insert_iff.mp hw' with he | hw'
+      · exact absurd ((ZFSet.pair_inj.mp he).1 ▸ hz) hx
+      · exact hu w' hw'
+
+/-- In `insert (x, y) g` with `x ∉ dom`, the value at `x` is `y`. -/
+theorem eq_of_pair_mem_insert {A B g x y y' : ZFSet.{u}} (hg : g ⊆ A.prod B) (hx : x ∉ A)
+    (h : ZFSet.pair x y' ∈ insert (ZFSet.pair x y) g) : y' = y := by
+  rcases ZFSet.mem_insert_iff.mp h with he | h
+  · exact (ZFSet.pair_inj.mp he).2
+  · exact absurd (ZFSet.pair_mem_prod.mp (hg h)).1 hx
+
+/-- In `insert (x, y) g`, a pair at another point lies in `g`. -/
+theorem mem_of_pair_mem_insert {g x y a b : ZFSet.{u}} (hne : a ≠ x)
+    (h : ZFSet.pair a b ∈ insert (ZFSet.pair x y) g) : ZFSet.pair a b ∈ g := by
+  rcases ZFSet.mem_insert_iff.mp h with he | h
+  · exact absurd (ZFSet.pair_inj.mp he).1 hne
+  · exact h
+
+/-- The tail `g` is recovered from `insert (x, y) g` when `x ∉ dom g`. -/
+theorem insert_pair_inj {A B g g' x y y' : ZFSet.{u}} (hg : g ⊆ A.prod B) (hg' : g' ⊆ A.prod B)
+    (hx : x ∉ A) (h : insert (ZFSet.pair x y) g = insert (ZFSet.pair x y') g') :
+    y = y' ∧ g = g' := by
+  have hm : ZFSet.pair x y ∈ insert (ZFSet.pair x y') g' := by
+    rw [← h]; exact ZFSet.mem_insert _ _
+  have hy : y = y' := (eq_of_pair_mem_insert hg' hx hm)
+  subst hy
+  refine ⟨rfl, ?_⟩
+  ext z
+  constructor
+  · intro hz
+    have hz' : z ∈ insert (ZFSet.pair x y) g' := by
+      rw [← h]; exact ZFSet.mem_insert_of_mem _ hz
+    rcases ZFSet.mem_insert_iff.mp hz' with rfl | hz'
+    · exact absurd (ZFSet.pair_mem_prod.mp (hg hz)).1 hx
+    · exact hz'
+  · intro hz
+    have hz' : z ∈ insert (ZFSet.pair x y) g := by
+      rw [h]; exact ZFSet.mem_insert_of_mem _ hz
+    rcases ZFSet.mem_insert_iff.mp hz' with rfl | hz'
+    · exact absurd (ZFSet.pair_mem_prod.mp (hg' hz)).1 hx
+    · exact hz'
+
+/-- A function with finite domain is finite. -/
+theorem finite_of_isFunction {f : ZFSet.{u}} (hf : IsFunction f) (hd : (dom f).toSet.Finite) :
+    f.toSet.Finite := by
+  refine (hd.image fun a ↦ ZFSet.pair a (apply f a)).subset fun z hz ↦ ?_
+  obtain ⟨a, b, rfl⟩ := hf.1 z hz
+  exact ⟨a, mem_dom.mpr ⟨b, hz⟩, by simp only [apply_eq_of_mem hf hz]⟩
+
+/-- The pairs `(g, e)` of a finite relation form a finite set. -/
+theorem finite_pairs {f : ZFSet.{u}} (hf : f.toSet.Finite) :
+    {ge : ZFSet.{u} × ZFSet.{u} | ZFSet.pair ge.1 ge.2 ∈ f}.Finite :=
+  Set.Finite.preimage (f := fun ge : ZFSet.{u} × ZFSet.{u} ↦ ZFSet.pair ge.1 ge.2)
+    (fun x _ y _ h ↦ Prod.ext (ZFSet.pair_inj.mp h).1 (ZFSet.pair_inj.mp h).2) hf
+
+end Tuples
+
+/-! ### Combinatorial tables -/
+
+section CTab
+
+variable (M : CTM.{u}) {β : ZFSet.{u}}
+  (hβ : β ∈ insert (aleph2In M.carrier) (aleph2In M.carrier))
+
+/-- `w` passes through the tuple `f` at every coordinate of `F` (through the ground set of
+`ThroughC` triples). -/
+def ThAll (w F f : ZFSet.{u}) : Prop :=
+  ∀ η ∈ F, ∃ t ∈ ZFSet.omega.{u}, ZFSet.pair η t ∈ f ∧
+    ZFSet.pair w (ZFSet.pair η t) ∈ ThroughSet M hβ
+
+/-- A combinatorial table at `c` for the coordinates `F` with entries in `D`: below `c` every
+condition can be strengthened onto an entry, and an entry is compatible with every condition
+passing through it. -/
+def CTab (c F tab D : ZFSet.{u}) : Prop :=
+  IsTable M F tab ∧ (∀ f ∈ dom tab, ∃ e ∈ D, ZFSet.pair f e ∈ tab) ∧
+    (∀ w ∈ (csIterPoset M (iterSpec M) hβ).P, (csIterPoset M (iterSpec M) hβ).Le w c →
+      ∃ w' ∈ (csIterPoset M (iterSpec M) hβ).P, (csIterPoset M (iterSpec M) hβ).Le w' w ∧
+        ∃ f ∈ dom tab, ThAll M hβ w' F f) ∧
+    (∀ f ∈ dom tab, ∀ e ∈ D, ZFSet.pair f e ∈ tab →
+      ∀ w ∈ (csIterPoset M (iterSpec M) hβ).P, (csIterPoset M (iterSpec M) hβ).Le w c →
+        ThAll M hβ w F f → ∃ z ∈ (csIterPoset M (iterSpec M) hβ).P,
+          (csIterPoset M (iterSpec M) hβ).Le z w ∧ (csIterPoset M (iterSpec M) hβ).Le z e)
+
+theorem definable_ctab {F D : ZFSet.{u}} (hF : F ∈ M.carrier) (hD : D ∈ M.carrier) :
+    Definable2 M.carrier (fun c tab ↦ CTab M hβ c F tab D) := by
+  have : TransitiveModel M.carrier := M.model
+  have hTS : ThroughSet M hβ ∈ M.carrier := throughSet_mem M hβ
+  have hPP : (csIterPoset M (iterSpec M) hβ).P ∈ M.carrier := (csIterPoset M (iterSpec M) hβ).P_mem
+  have hIT : Definable2 M.carrier (IsTable M) := definable_isTable M
+  unfold CTab ThAll
+  zfdef [definable_le (csIterPoset M (iterSpec M) hβ), hIT]
+
+variable {M hβ}
+
+theorem thAll_iff {w F f : ZFSet.{u}} (hw : w ∈ (csIterPoset M (iterSpec M) hβ).P)
+    (hf : ZFSet.IsFunc F (st pNorm.Full : ZFSet.{u}) f) :
+    ThAll M hβ w F f ↔ ∀ η ∈ F, ∃ hη : η ∈ aleph2In M.carrier, ThroughC M hη w (apply f η) := by
+  have hfun := isFunction_of_isFunc hf
+  unfold ThAll
+  refine forall₂_congr fun η hη ↦ ⟨?_, ?_⟩
+  · rintro ⟨t, -, hηt, hmem⟩
+    obtain ⟨-, hη', hth⟩ := (pair_mem_throughSet M hβ).mp hmem
+    rw [apply_eq_of_mem hfun hηt]
+    exact ⟨hη', hth⟩
+  · rintro ⟨hη', hth⟩
+    obtain ⟨y, hy, -⟩ := hf.2 η hη
+    have hyω : y ∈ ZFSet.omega.{u} := st_subset _ (ZFSet.pair_mem_prod.mp (hf.1 hy)).2
+    rw [apply_eq_of_mem hfun hy] at hth
+    refine ⟨y, hyω, hy, (pair_mem_throughSet M hβ).mpr ⟨⟨hw, ?_, hyω⟩, hη', hth⟩⟩
+    exact ((mem_csIterP (iterSpec M) hβ).mp hw).2.2.1 hth.1
+
+theorem thAll_mono {w w' F f : ZFSet.{u}} (h : (csIterPoset M (iterSpec M) hβ).Le w' w)
+    (hth : ThAll M hβ w F f) : ThAll M hβ w' F f := by
+  intro η hη
+  obtain ⟨t, ht, hηt, hmem⟩ := hth η hη
+  obtain ⟨⟨-, hηβ, -⟩, hη', hc⟩ := (pair_mem_throughSet M hβ).mp hmem
+  exact ⟨t, ht, hηt, (pair_mem_throughSet M hβ).mpr
+    ⟨⟨h.mem_left, hηβ, ht⟩, hη', throughC_mono hβ hη' h hc⟩⟩
+
+/-- A combinatorial table gives a reading along the generic branches. -/
+theorem ctab_generic {c F tab D : ZFSet.{u}} (hctab : CTab M hβ c F tab D)
+    (hFM : F ∈ M.carrier) {F₀ : Finset ZFSet.{u}} (hF₀ : F = finZ F₀)
+    {G : Set ZFSet.{u}} (hG : IsGeneric (csIterPoset M (iterSpec M) hβ) G) (hc : c ∈ G) :
+    (∃ f ∈ dom tab, OnBranch M G F f) ∧
+      ∀ f ∈ dom tab, OnBranch M G F f → apply tab f ∈ G := by
+  classical
+  have : TransitiveModel M.carrier := M.model
+  set P := csIterPoset M (iterSpec M) hβ with hPdef
+  obtain ⟨hIT, hent, hcomp, hsound⟩ := hctab
+  obtain ⟨htabM, htabf, -, hkeys⟩ := hIT
+  have hTS : ThroughSet M hβ ∈ M.carrier := throughSet_mem M hβ
+  have hdomM : dom tab ∈ M.carrier := dom_mem htabM
+  have hPP : P.P ∈ M.carrier := P.P_mem
+  have honb {w f : ZFSet.{u}} (hw : w ∈ G) (hf : f ∈ dom tab) (hth : ThAll M hβ w F f) :
+      OnBranch M G F f := by
+    intro η hη
+    obtain ⟨hη', hc'⟩ := (thAll_iff (hG.subset hw) (hkeys f hf)).mp hth η hη
+    exact ⟨hη', w, hw, hc'⟩
+  refine ⟨?_, fun f hf hob ↦ ?_⟩
+  · have hQ : Definable1 M.carrier (fun w ↦ ∃ f ∈ dom tab, ThAll M hβ w F f) := by
+      unfold ThAll; zfdef
+    obtain ⟨w, hwG, ⟨f, hf, hth⟩, -⟩ := hG.meets_definable_denseBelow hc hQ fun q hq hqc ↦ by
+      obtain ⟨w', hw', hw'q, f, hf, hth⟩ := hcomp q hq hqc
+      exact ⟨w', hw', hw'q, f, hf, hth⟩
+    exact ⟨f, hf, honb hwG hf hth⟩
+  · -- a common strengthening through all the coordinates
+    have hcommon : ∀ X : Finset ZFSet.{u}, (∀ η ∈ X, η ∈ F) → ∃ w ∈ G, P.Le w c ∧
+        ∀ η ∈ X, ∃ hη : η ∈ aleph2In M.carrier, ThroughC M hη w (apply f η) := by
+      intro X
+      induction X using Finset.induction_on with
+      | empty => exact fun _ ↦ ⟨c, hc, .refl (hG.subset hc), by simp⟩
+      | @insert η X _ ih =>
+        intro hX
+        obtain ⟨w, hwG, hwc, hw⟩ := ih fun x hx ↦ hX x (Finset.mem_insert_of_mem hx)
+        obtain ⟨hη', r, hrG, hr⟩ := hob η (hX η (Finset.mem_insert_self _ _))
+        obtain ⟨z, hzG, hzw, hzr⟩ := hG.directed hwG hrG
+        refine ⟨z, hzG, hzw.trans hwc, fun x hx ↦ ?_⟩
+        rcases Finset.mem_insert.mp hx with rfl | hx
+        · exact ⟨hη', throughC_mono hβ hη' hzr hr⟩
+        · obtain ⟨hx', hc'⟩ := hw x hx
+          exact ⟨hx', throughC_mono hβ hx' hzw hc'⟩
+    obtain ⟨w, hwG, hwc, hw⟩ := hcommon F₀ fun η hη ↦ by rw [hF₀]; exact mem_finZ.mpr hη
+    have hth : ThAll M hβ w F f := (thAll_iff (hG.subset hwG) (hkeys f hf)).mpr
+      fun η hη ↦ hw η (mem_finZ.mp (by rw [← hF₀]; exact hη))
+    obtain ⟨e, heD, hfe⟩ := hent f hf
+    have he : apply tab f = e := apply_eq_of_mem htabf hfe
+    rw [he]
+    have heP : e ∈ P.P := by
+      obtain ⟨z, -, -, hze⟩ := hsound f hf e heD hfe w (hG.subset hwG) hwc hth
+      exact hze.mem_right
+    have heM : e ∈ M.carrier := TransitiveModel.trans hPP heP
+    have hQ : Definable1 M.carrier (fun z ↦ P.Le z e ∨ ¬ ∃ y ∈ P.P, P.Le y z ∧ P.Le y e) := by
+      zfdef [definable_le P]
+    obtain ⟨z, hzG, hz, hzw⟩ := hG.meets_definable_denseBelow hwG hQ fun q hq hqw ↦ by
+      by_cases hcq : ∃ y ∈ P.P, P.Le y q ∧ P.Le y e
+      · obtain ⟨y, hy, hyq, hye⟩ := hcq
+        exact ⟨y, hy, hyq, .inl hye⟩
+      · exact ⟨q, hq, .refl hq, .inr hcq⟩
+    rcases hz with hze | hinc
+    · exact hG.upward hzG heP hze
+    · obtain ⟨y, hy, hyz, hye⟩ := hsound f hf e heD hfe z (hG.subset hzG) (hzw.trans hwc)
+        (thAll_mono hzw hth)
+      exact (hinc ⟨y, hy, hyz, hye⟩).elim
+
+end CTab
+
+/-! ### Lemma `iteration` with tables -/
+
+section Localize
+
+/-- **Lemma `iteration` with tables.** Below `p`, for a set `D ∈ M` predense below `p` and a finite
+`F ⊆ dom p`, there are `q ≤ p` keeping level `n` at every coordinate of `F` and a combinatorial
+table at `q` for the coordinates `F` with entries in `D`. -/
+theorem iter_keep_ctab (M : CTM.{u}) {β p D : ZFSet.{u}}
+    (hβ : β ∈ insert (aleph2In M.carrier) (aleph2In M.carrier))
+    (hp : p ∈ (csIterPoset M (iterSpec M) hβ).P) (n : ℕ) (F : Finset ZFSet.{u})
+    (hF : ∀ ξ ∈ F, ξ ∈ dom p) (hD : D ∈ M.carrier)
+    (hd : IsPredenseBelow (csIterPoset M (iterSpec M) hβ) D p) :
+    ∃ q, (csIterPoset M (iterSpec M) hβ).Le q p ∧
+      (∀ ξ (hξ : ξ ∈ aleph2In M.carrier), ξ ∈ F → TreeIterKeep M hξ (zfNat.{u} n) q p) ∧
+      ∃ tab, CTab M hβ q (finZ F) tab D := by
+  classical
+  have : TransitiveModel M.carrier := M.model
+  have ht := M.model.trans
+  let S := iterSpec M
+  let P := csIterPoset M S hβ
+  have hTS : ThroughSet M hβ ∈ M.carrier := throughSet_mem M hβ
+  have hPP : P.P ∈ M.carrier := P.P_mem
+  induction F using Finset.strongInductionOn generalizing p with
+  | _ F ih =>
+    rcases F.eq_empty_or_nonempty with rfl | hne
+    · -- no protected coordinate: decide
+      obtain ⟨a, ha, q, -, hqp, hqa⟩ := hd p (.refl hp)
+      have haM : a ∈ M.carrier := ht hD ha
+      have hfz : finZ (∅ : Finset ZFSet.{u}) = ∅ :=
+        ZFSet.ext fun x ↦ by simp [mem_finZ]
+      have hdom0 {f : ZFSet.{u}} (hf : f ∈ dom (insert (ZFSet.pair ∅ a) ∅)) : f = ∅ := by
+        obtain ⟨b, hb⟩ := mem_dom.mp hf
+        rcases ZFSet.mem_insert_iff.mp hb with he | hb
+        · exact (ZFSet.pair_inj.mp he).1
+        · exact absurd hb (ZFSet.notMem_empty _)
+      have hmem0 : ZFSet.pair ∅ a ∈ (insert (ZFSet.pair ∅ a) ∅ : ZFSet.{u}) := ZFSet.mem_insert _ _
+      refine ⟨q, hqp, by simp, insert (ZFSet.pair ∅ a) ∅, ⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
+      · exact TransitiveModel.insert_mem
+          (TransitiveModel.pair_mem (TransitiveModel.empty_mem _) haM) (TransitiveModel.empty_mem _)
+      · refine ⟨fun z hz ↦ ?_, fun x y₁ y₂ h₁ h₂ ↦ ?_⟩
+        · rcases ZFSet.mem_insert_iff.mp hz with rfl | hz
+          · exact ⟨_, _, rfl⟩
+          · exact absurd hz (ZFSet.notMem_empty _)
+        · rcases ZFSet.mem_insert_iff.mp h₁ with he₁ | h₁
+          · rcases ZFSet.mem_insert_iff.mp h₂ with he₂ | h₂
+            · exact (ZFSet.pair_inj.mp he₁).2.trans (ZFSet.pair_inj.mp he₂).2.symm
+            · exact absurd h₂ (ZFSet.notMem_empty _)
+          · exact absurd h₁ (ZFSet.notMem_empty _)
+      · exact (Set.finite_singleton (∅ : ZFSet.{u})).subset fun f hf ↦ hdom0 hf
+      · intro f hf
+        rw [hdom0 hf, hfz]
+        exact ⟨fun z hz ↦ absurd hz (ZFSet.notMem_empty _), fun z hz ↦ absurd hz (ZFSet.notMem_empty _)⟩
+      · intro f hf
+        rw [hdom0 hf]
+        exact ⟨a, ha, hmem0⟩
+      · intro w hw hwq
+        refine ⟨w, hw, .refl hw, ∅, mem_dom.mpr ⟨a, hmem0⟩, ?_⟩
+        rw [hfz]
+        intro η hη
+        exact absurd hη (ZFSet.notMem_empty _)
+      · intro f _ e _ hfe w hw hwq _
+        have hea : e = a := by
+          rcases ZFSet.mem_insert_iff.mp hfe with he | h
+          · exact (ZFSet.pair_inj.mp he).2
+          · exact absurd h (ZFSet.notMem_empty _)
+        subst hea
+        exact ⟨w, hw, .refl hw, hwq.trans hqa⟩
+    -- the least protected coordinate
+    let X : Set Ordinal.{u} := {r | ∃ ξ ∈ F, ξ.rank = r}
+    have hx : X.Nonempty := by
+      obtain ⟨ξ, hξ⟩ := hne
+      exact ⟨ξ.rank, ξ, hξ, rfl⟩
+    obtain ⟨ξ, hξF, hmin⟩ := WellFounded.min_mem (wellFounded_lt (α := Ordinal.{u})) X hx
+    have hpM : p ∈ M.carrier := ht hPP hp
+    have hdξ := hF _ hξF
+    have hξβ := ((mem_csIterP S hβ).mp hp).2.2.1 hdξ
+    have hξ := csIter_subset_kappa S hβ hξβ
+    let δ := insert ξ ξ
+    have hδ := FinTree.TreeIterLocal.succ_mem M hξ
+    have hδβ : δ ⊆ β := by
+      intro η hη
+      rcases ZFSet.mem_insert_iff.mp hη with rfl | h
+      · exact hξβ
+      exact (csIter_isOrdinal S hβ).isTransitive _ hξβ h
+    have hξM : ξ ∈ M.carrier := ht (dom_mem hpM) hdξ
+    have hδM : δ ∈ M.carrier := TransitiveModel.insert_mem hξM hξM
+    have hξδ : ξ ∈ δ := ZFSet.mem_insert _ _
+    have hξs : ξ ⊆ δ := fun _ h ↦ ZFSet.mem_insert_of_mem _ h
+    let E := F.erase ξ
+    have hE : ∀ η ∈ E, η ∈ dom p ∧ η ∉ δ := by
+      intro η hη
+      obtain ⟨hne, h⟩ := Finset.mem_erase.mp hη
+      refine ⟨hF η h, fun h' ↦ ?_⟩
+      rcases ZFSet.mem_insert_iff.mp h' with he | he
+      · exact hne he
+      exact WellFounded.not_lt_min (wellFounded_lt (α := Ordinal.{u})) X
+        ⟨η, h, rfl⟩ (hmin ▸ ZFSet.rank_lt_of_mem he)
+    have hξE : ξ ∉ finZ E := fun h ↦ Finset.notMem_erase ξ F (mem_finZ.mp h)
+    have hFE : finZ E ∈ M.carrier :=
+      finZ_mem fun x hx ↦ ht (dom_mem hpM) (hE x hx).1
+    have hFF : finZ F = insert ξ (finZ E) := finZ_erase hξF
+    let R := SucP M hξ
+    have hRP : R.P ∈ M.carrier := R.P_mem
+    have hCT := definable_ctab M hβ hFE hD
+    have hPr := FinTree.TreeIterLocal.definable_protected hp n E (fun η h ↦ (hE η h).1)
+    have hrel : Definable2 M.carrier (fun a v ↦ a = restrict v δ ∧
+        FinTree.TreeIterLocal.Protected M hβ n E p v ∧
+        ∃ tab ∈ M.carrier, CTab M hβ v (finZ E) tab D) := by
+      zfdef [hPr, hCT]
+    let A0 := ZFSet.sep (fun a ↦ ∃ v ∈ P.P, a = restrict v δ ∧
+        FinTree.TreeIterLocal.Protected M hβ n E p v ∧
+        ∃ tab ∈ M.carrier, CTab M hβ v (finZ E) tab D) R.P
+    have hA0_mem : A0 ∈ M.carrier := sep_mem_of_definable (by zfdef [hrel]) hRP
+    have hA0_dense : R.IsDenseBelow (restrict p δ) A0 := by
+      intro r hr hrp
+      obtain ⟨hu, hur, hup, -⟩ := csIterConcat_props S hδ hβ hδβ hr hp hrp
+      have hdom := ((csIterPoset_le_iff S hβ).mp hup).2.2.1
+      obtain ⟨v, hv, hk, tab, hct⟩ := ih E (Finset.erase_ssubset hξF) hu
+        (fun η h ↦ hdom (hE η h).1) (fun z hz ↦ hd z (hz.trans hup))
+      have hle := csIter_le_restrict S hδ hβ hv
+      rw [hur] at hle
+      have hk' : FinTree.TreeIterLocal.Protected M hβ n E p v := by
+        refine ⟨hv.trans hup, fun η hη hηE G hG hg ↦ ?_⟩
+        have h := hk η hη hηE G hG hg
+        rw [CSIter.concat_apply ((mem_csIterP S hβ).mp hp).2.1 ((mem_csIterP S hβ).mp hu).2.1
+          (hE η hηE).1 (hE η hηE).2] at h
+        exact h
+      exact ⟨_, ZFSet.mem_sep.mpr ⟨hle.mem_left, v, hv.mem_left, rfl, hk', tab, hct.1.1, hct⟩, hle⟩
+    have hpR := (csIter_le_restrict S hδ hβ (.refl hp)).mem_left
+    have hdR : ξ ∈ dom (restrict p δ) := by
+      rw [dom_restrict]; exact ZFSet.mem_inter.mpr ⟨hdξ, hξδ⟩
+    obtain ⟨A, hA, hAA0, hmax⟩ := exists_max_antichain_in_subset R hA0_mem ZFSet.sep_subset
+    obtain ⟨hAM, ha⟩ := (mem_antichainsIn R).mp hA
+    have hpredA : IsPredenseBelow R A (restrict p δ) := by
+      intro a h
+      obtain ⟨b, hb, hba⟩ := hA0_dense a h.mem_left h
+      obtain ⟨c, hc, w, hw, hwb, hwc⟩ := hmax b hb
+      exact ⟨c, hc, w, hw, hwb.trans hba, hwc⟩
+    have hda : ∀ a ∈ A, ξ ∈ dom a := fun a haA ↦ by
+      obtain ⟨_, v, -, rfl, hv, -⟩ := ZFSet.mem_sep.mp (hAA0 haA)
+      exact ((csIterPoset_le_iff S hδ).mp (csIter_le_restrict S hδ hβ hv.1)).2.2.1 hdR
+    obtain ⟨r, hr, hrk, k, hkM, hkfun, hkfin, hkA, hkcomp, hksound⟩ :=
+      cone_successor (hξ := hξ) hpR hdR hAM ha hda hpredA n
+    -- the finitely many prefixes used by the table at `ξ`
+    let CK : Set ZFSet.{u} := (fun t ↦ apply k t) '' (dom k).toSet
+    have hCKfin : CK.Finite := hkfin.image _
+    have hCKA : CK ⊆ A := by
+      rintro _ ⟨t, htk, rfl⟩
+      exact (hkA t htk).2
+    obtain ⟨C, hCM, hC⟩ := PartitionForcing.finite_mem hCKfin fun x hx ↦ ht hAM (hCKA hx)
+    have hCA : C ⊆ A := fun x hx ↦ hCKA ((hC x).mp hx)
+    have hkC {t : ZFSet.{u}} (htk : t ∈ dom k) : apply k t ∈ C := (hC _).mpr ⟨t, htk, rfl⟩
+    have hCfin : C.toSet.Finite := hCKfin.subset fun x hx ↦ (hC x).mp hx
+    have hCanti : R.IsAntichain C := ⟨fun _ h ↦ ha.1 (hCA h), fun a h b h' ↦ ha.2 a (hCA h) b (hCA h')⟩
+    have hCcount : IsCountableIn M.carrier C :=
+      isCountableIn_of_isFiniteIn hCM (CohenSymmetry.finite_in hCM hCfin)
+    have hCpred : IsPredenseBelow R C r := by
+      intro w hw
+      obtain ⟨w', hw'w, t, htk, hth⟩ := hkcomp w hw
+      obtain ⟨a, haA, z, hz, hzw', hza⟩ := hpredA w' ((hw'w.trans hw).trans hr)
+      have hak := hksound t htk w' (hw'w.trans hw) hth a haA ⟨z, hz, hzw', hza⟩
+      exact ⟨a, by rw [hak]; exact hkC htk, z, hz, hzw'.trans hw'w, hza⟩
+    -- select continuations with tables
+    obtain ⟨f, hfM, hfun, hfrel⟩ := Singular.select_rel hCM hPP hrel fun a haC ↦
+      (ZFSet.mem_sep.mp (hAA0 (hCA haC))).2
+    have hspec : ∀ a ∈ C, a = restrict (apply f a) δ ∧
+        FinTree.TreeIterLocal.Protected M hβ n E p (apply f a) ∧
+        ∃ tab ∈ M.carrier, CTab M hβ (apply f a) (finZ E) tab D := fun a ha ↦
+      hfrel a _ (pair_apply_mem (isFunction_of_isFunc hfun) (by rw [dom_eq_of_isFunc hfun]; exact ha))
+    obtain ⟨q, hq, hres, hkE, hmix⟩ := FinTree.treeIter_mix M hδ hβ hδβ n E hE hp hr hCM hCcount hCanti
+      hCpred hfM hfun (fun a h ↦ (hspec a h).1.symm) (fun a h ↦ (hspec a h).2.1.1)
+      (fun a h ↦ (hspec a h).2.1.2)
+    have hkeepξ : TreeIterKeep M hξ (zfNat.{u} n) q p := by
+      have hdq := ((csIterPoset_le_iff S hβ).mp hq).2.2.1 hdξ
+      have hrk' := hrk
+      rw [← hres] at hrk'
+      unfold TreeIterKeep at hrk'
+      rw [restrict_restrict_of_subset hξs,
+        apply_restrict ((mem_csIterP S hβ).mp hq.mem_left).2.1 hdq hξδ,
+        apply_restrict ((mem_csIterP S hβ).mp hp).2.1 hdξ hξδ] at hrk'
+      exact hrk'
+    choose! tabOf htabOf using fun a (ha : a ∈ C) ↦ (hspec a ha).2.2
+    -- the combined table
+    let KT : Set ZFSet.{u} := {x | ∃ t ∈ dom k, ∃ g e, ZFSet.pair g e ∈ tabOf (apply k t) ∧
+      x = ZFSet.pair (insert (ZFSet.pair ξ t) g) e}
+    have htabFin (t) (htk : t ∈ dom k) : (tabOf (apply k t)).toSet.Finite :=
+      finite_of_isFunction (htabOf _ (hkC htk)).2.1.2.1 (htabOf _ (hkC htk)).2.1.2.2.1
+    have hKTfin : KT.Finite := by
+      refine (hkfin.biUnion fun t htk ↦ ((finite_pairs (htabFin t htk)).image
+        fun ge : ZFSet.{u} × ZFSet.{u} ↦ ZFSet.pair (insert (ZFSet.pair ξ t) ge.1) ge.2)).subset ?_
+      rintro _ ⟨t, htk, g, e, hge, rfl⟩
+      exact Set.mem_biUnion htk ⟨(g, e), hge, rfl⟩
+    have hKTM : KT ⊆ M.carrier := by
+      rintro _ ⟨t, htk, g, e, hge, rfl⟩
+      have htM := (htabOf _ (hkC htk)).1
+      have htk' : t ∈ M.carrier := ht (dom_mem hkM) htk
+      exact TransitiveModel.pair_mem (TransitiveModel.insert_mem
+        (TransitiveModel.pair_mem hξM htk') (ht (dom_mem htM) (mem_dom.mpr ⟨e, hge⟩)))
+        (ht (ran_mem htM) (mem_ran.mpr ⟨g, hge⟩))
+    obtain ⟨tab, htabM, htab⟩ := PartitionForcing.finite_mem hKTfin hKTM
+    have hkeysE (t) (htk : t ∈ dom k) {g : ZFSet.{u}} (hg : g ∈ dom (tabOf (apply k t))) :
+        ZFSet.IsFunc (finZ E) (st pNorm.Full : ZFSet.{u}) g :=
+      (htabOf _ (hkC htk)).2.1.2.2.2 g hg
+    have hmemtab {x e : ZFSet.{u}} : ZFSet.pair x e ∈ tab ↔ ∃ t ∈ dom k, ∃ g,
+        ZFSet.pair g e ∈ tabOf (apply k t) ∧ x = insert (ZFSet.pair ξ t) g := by
+      rw [htab]
+      constructor
+      · rintro ⟨t, htk, g, e', hge, he⟩
+        obtain ⟨rfl, rfl⟩ := ZFSet.pair_inj.mp he
+        exact ⟨t, htk, g, hge, rfl⟩
+      · rintro ⟨t, htk, g, hge, rfl⟩
+        exact ⟨t, htk, g, e, hge, rfl⟩
+    have htabfun : IsFunction tab := by
+      refine ⟨fun z hz ↦ ?_, fun x e₁ e₂ h₁ h₂ ↦ ?_⟩
+      · obtain ⟨t, -, g, e, -, rfl⟩ := (htab z).mp hz
+        exact ⟨_, _, rfl⟩
+      · obtain ⟨t₁, ht₁, g₁, hg₁, rfl⟩ := hmemtab.mp h₁
+        obtain ⟨t₂, ht₂, g₂, hg₂, he⟩ := hmemtab.mp h₂
+        obtain ⟨rfl, rfl⟩ := insert_pair_inj (hkeysE t₁ ht₁ (mem_dom.mpr ⟨e₁, hg₁⟩)).1
+          (hkeysE t₂ ht₂ (mem_dom.mpr ⟨e₂, hg₂⟩)).1 hξE he
+        exact (htabOf _ (hkC ht₁)).2.1.2.1.2 _ _ _ hg₁ hg₂
+    have hdomtab {x : ZFSet.{u}} : x ∈ dom tab ↔ ∃ t ∈ dom k, ∃ g ∈ dom (tabOf (apply k t)),
+        x = insert (ZFSet.pair ξ t) g := by
+      rw [mem_dom]
+      constructor
+      · rintro ⟨e, he⟩
+        obtain ⟨t, htk, g, hge, rfl⟩ := hmemtab.mp he
+        exact ⟨t, htk, g, mem_dom.mpr ⟨e, hge⟩, rfl⟩
+      · rintro ⟨t, htk, g, hg, rfl⟩
+        obtain ⟨e, he⟩ := mem_dom.mp hg
+        exact ⟨e, hmemtab.mpr ⟨t, htk, g, he, rfl⟩⟩
+    have hdomfin : (dom tab).toSet.Finite := by
+      refine (hkfin.biUnion fun t htk ↦ ((htabOf _ (hkC htk)).2.1.2.2.1.image
+        fun g ↦ insert (ZFSet.pair ξ t) g)).subset ?_
+      intro x hx
+      obtain ⟨t, htk, g, hg, rfl⟩ := hdomtab.mp hx
+      exact Set.mem_biUnion htk ⟨g, hg, rfl⟩
+    refine ⟨q, hq, fun η hη hηF ↦ ?_, tab, ⟨htabM, htabfun, hdomfin, fun x hx ↦ ?_⟩,
+      fun x hx ↦ ?_, fun w hw hwq ↦ ?_, fun x hx e heD hxe w hw hwq hth ↦ ?_⟩
+    · by_cases he : η = ξ
+      · subst η; exact hkeepξ
+      · exact hkE η hη (Finset.mem_erase.mpr ⟨he, hηF⟩)
+    · -- the keys are tuples on `F`
+      obtain ⟨t, htk, g, hg, rfl⟩ := hdomtab.mp hx
+      rw [hFF]
+      exact isFunc_insert_pair (hkeysE t htk hg) hξE (hkA t htk).1
+    · -- entries in `D`
+      obtain ⟨t, htk, g, hg, rfl⟩ := hdomtab.mp hx
+      obtain ⟨e, heD, hge⟩ := (htabOf _ (hkC htk)).2.2.1 g hg
+      exact ⟨e, heD, hmemtab.mpr ⟨t, htk, g, hge, rfl⟩⟩
+    · -- completeness
+      obtain ⟨a, haC, w₁, hw₁, hw₁w, hw₁a⟩ := hmix w hwq
+      have hfa := (hspec a haC).1
+      have hle₁ := csIter_le_restrict S hδ hβ (hw₁w.trans hwq)
+      rw [hres] at hle₁
+      obtain ⟨w₂', hw₂', t, htk, hth'⟩ := hkcomp _ hle₁
+      have hle₁a := csIter_le_restrict S hδ hβ hw₁a
+      rw [← hfa] at hle₁a
+      have hak : a = apply k t := hksound t htk w₂' (hw₂'.trans hle₁) hth' a (hCA haC)
+        (ForcingPoset.Compat.of_le (hw₂'.trans hle₁a))
+      obtain ⟨hw₂, hres₂, hw₂₁, -⟩ := csIterConcat_props S hδ hβ hδβ hw₂'.mem_left hw₁ hw₂'
+      have hth₂ : ThroughC M hξ (csIterConcat w₂' δ w₁) t :=
+        (throughC_restrict hξ ((mem_csIterP S hβ).mp hw₂).2.1 hξδ hξs).mp (by rw [hres₂]; exact hth')
+      have hw₂a : P.Le (csIterConcat w₂' δ w₁) (apply f (apply k t)) := by
+        rw [← hak]; exact hw₂₁.trans hw₁a
+      obtain ⟨w₃, hw₃, hw₃₂, g, hg, hthg⟩ :=
+        (htabOf _ (hkC htk)).2.2.2.1 _ hw₂ hw₂a
+      refine ⟨w₃, hw₃, hw₃₂.trans (hw₂₁.trans hw₁w), insert (ZFSet.pair ξ t) g,
+        hdomtab.mpr ⟨t, htk, g, hg, rfl⟩, ?_⟩
+      rw [hFF]
+      intro η hη
+      rcases ZFSet.mem_insert_iff.mp hη with he | hη
+      · rw [he]
+        have htω : t ∈ ZFSet.omega.{u} := st_subset _ (hkA t htk).1
+        exact ⟨t, htω, ZFSet.mem_insert _ _, (pair_mem_throughSet M hβ).mpr
+          ⟨⟨hw₃, hξβ, htω⟩, hξ, throughC_mono hβ hξ hw₃₂ hth₂⟩⟩
+      · obtain ⟨t', ht', hηt', hTS'⟩ := hthg η hη
+        exact ⟨t', ht', ZFSet.mem_insert_of_mem _ hηt', hTS'⟩
+    · -- soundness
+      obtain ⟨t, htk, g, hge, rfl⟩ := hmemtab.mp hxe
+      have hgsub := (hkeysE t htk (mem_dom.mpr ⟨e, hge⟩)).1
+      rw [hFF] at hth
+      obtain ⟨t'', -, hξt'', hTSξ⟩ := hth ξ (ZFSet.mem_insert _ _)
+      have ht'' := eq_of_pair_mem_insert hgsub hξE hξt''
+      subst t''
+      obtain ⟨-, hξ'', hthw⟩ := (pair_mem_throughSet M hβ).mp hTSξ
+      obtain ⟨b, hbC, w₁, hw₁, hw₁w, hw₁b⟩ := hmix w hwq
+      have hle₁ := csIter_le_restrict S hδ hβ (hw₁w.trans hwq)
+      rw [hres] at hle₁
+      have hle₁b := csIter_le_restrict S hδ hβ hw₁b
+      rw [← (hspec b hbC).1] at hle₁b
+      have hth₁ : ThroughC M hξ (restrict w₁ δ) t :=
+        (throughC_restrict hξ ((mem_csIterP S hβ).mp hw₁).2.1 hξδ hξs).mpr
+          (throughC_mono hβ hξ hw₁w hthw)
+      have hbk : b = apply k t := hksound t htk _ hle₁ hth₁ b (hCA hbC)
+        (ForcingPoset.Compat.of_le hle₁b)
+      subst hbk
+      have hthE : ThAll M hβ w₁ (finZ E) g := by
+        intro η hη
+        have hne : η ≠ ξ := fun h ↦ hξE (h ▸ hη)
+        obtain ⟨t', ht', hηt', hTS'⟩ := thAll_mono hw₁w hth η (ZFSet.mem_insert_of_mem _ hη)
+        exact ⟨t', ht', mem_of_pair_mem_insert hne hηt', hTS'⟩
+      obtain ⟨z, hz, hzw₁, hze⟩ := (htabOf _ (hkC htk)).2.2.2.2 g (mem_dom.mpr ⟨e, hge⟩) e heD hge
+        w₁ hw₁ hw₁b hthE
+      exact ⟨z, hz, hzw₁.trans hw₁w, hze⟩
+
+end Localize
 
 end E1154.CTM.Iterand
