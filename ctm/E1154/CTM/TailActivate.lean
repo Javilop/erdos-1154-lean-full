@@ -298,7 +298,7 @@ theorem exists_activate (M : CTM.{u}) {β p : ZFSet.{u}}
         pNorm.NormGe T 4 L ∧ t ∈ T ∧ t.length = L ∧ val G cN = st (CappedNorm.cone T t) := by
     intro G hG hrG
     obtain ⟨T, hTR, hTc, hTe, hTN⟩ := hNG G hG hrG
-    obtain ⟨t, htT, htl, hiff⟩ := coneOn_st (u := u) hTc.1 L
+    obtain ⟨t, htT, htl, hiff⟩ := coneOn_st.{u} hTc.1 L
     refine ⟨T, t, hTR, hTc, hTe, hTN, htT, htl, ZFSet.ext fun x ↦ ?_⟩
     rw [hcv G hG x, hTe]
     exact hiff x
