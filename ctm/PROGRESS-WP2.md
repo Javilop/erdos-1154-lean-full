@@ -60,7 +60,7 @@ countable transitive model, Axiom A and properness, the `CSIterSpec` instance, t
 | 00:50 | 8,950 | 480 | `TailRound` (statements of the round: `ThroughC`, `OnBranch`, `IsTable`, `ReadsBy`, `BitsRead`, `TreeRead`, `Activated`), `TailDefinable` (`definable_bitsRead`, `definable_treeRead`, `definable_isTable`); CI green (51874900226) |
 | 01:30 | 9,380 | 495 | `TailActivate`: `exists_activate` (§5.3 step 1, activation at a ground height `L ≥ λ`); `TailLocalize` part 1 (`exists_forces_pure`, cones); CI green (51875704435) |
 | 02:45 | 10,620 | 540 | `TailLocalize` parts 2-3: `cone_successor`, finite tuples `finZ`, combinatorial tables `CTab`, `ctab_generic`, `iter_keep_ctab` (Lemma `iteration` with a ground table on the branches at `F`) |
-| 02:55 | 11,250 | 560 | `TailRoundExists`: `exists_round` (§5.3 steps 1-2: activation, bits read by a table, trees read in decreasing order); keep/activation monotonicity; CI pending (51881141189) |
+| 02:55 | 11,250 | 560 | `TailRoundExists`: `exists_round` (§5.3 steps 1-2: activation, bits read by a table, trees read in decreasing order); keep/activation monotonicity; CI green (51884889887), standard axioms |
 
 ## TailGeneric: where it stands (checkpoint 26 Dec, 00:05)
 
