@@ -21,6 +21,7 @@ import E1154.CTM.TailDefinable
 import E1154.CTM.SepName
 import E1154.CTM.TailActivate
 import E1154.CTM.TailLocalize
+import E1154.CTM.TailRoundExists
 
 -- WP2: the main results so far use only the standard axioms.
 #print axioms E1154.CTM.Iterand.CappedNorm.LeN.trans
@@ -97,3 +98,9 @@ import E1154.CTM.TailLocalize
 #print axioms E1154.CTM.Iterand.thAll_iff
 #print axioms E1154.CTM.Iterand.ctab_generic
 #print axioms E1154.CTM.Iterand.iter_keep_ctab
+#print axioms E1154.CTM.Iterand.keep_mono
+#print axioms E1154.CTM.Iterand.activated_of_keep
+#print axioms E1154.CTM.Iterand.readsBy_of_ctab
+#print axioms E1154.CTM.Iterand.exists_bits_step
+#print axioms E1154.CTM.Iterand.exists_tree_step
+#print axioms E1154.CTM.Iterand.exists_round

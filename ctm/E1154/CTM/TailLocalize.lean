@@ -254,14 +254,14 @@ theorem cone_successor {p A : ZFSet.{u}} (hp : p ∈ (SucP M hξ).P) (hdp : ξ �
   have hpξ := (csIter_le_restrict (iterSpec M) hξ' hδ (.refl hp)).mem_left
   obtain ⟨G, hG, hgp⟩ := exists_generic M (PreP M hξ) hpξ
   have : TransitiveModel (M.extend _ hG).carrier := (M.extend _ hG).model
-  have hT := FinTree.TreeIterLocal.eval_last hG hp hdp hgp
-  have hanti := FinTree.TreeIterLocal.fibre_antichain hG ha hd
-  have hfp := FinTree.TreeIterLocal.fibre_predense hG hp hdp hgp hA ha.1 hd hpred
-  have hBN := FinTree.TreeIterLocal.fibre_mem hG hA ha.1 hd
+  have hT := FinTree.TreeIterLocal.eval_last (hξ := hξ) hG hp hdp hgp
+  have hanti := FinTree.TreeIterLocal.fibre_antichain (hξ := hξ) hG ha hd
+  have hfp := FinTree.TreeIterLocal.fibre_predense (hξ := hξ) hG hp hdp hgp hA ha.1 hd hpred
+  have hBN := FinTree.TreeIterLocal.fibre_mem (hξ := hξ) hG hA ha.1 hd
   rw [FinTreeIteration.eval M hξ hG] at hT hanti hfp
   set N := (M.extend _ hG).carrier with hNdef
   set T := val G (apply p ξ) with hTdef
-  set B := FinTree.TreeIterLocal.fibre hG A with hBdef
+  set B := FinTree.TreeIterLocal.fibre (hξ := hξ) hG A with hBdef
   have hTN : T ∈ N := (M.extend _ hG).model.trans (iterPoset N).P_mem hT
   have hle : (iterPoset N).le ∈ N := (iterPoset N).le_mem
   have hPN : (iterPoset N).P ∈ N := (iterPoset N).P_mem
@@ -301,7 +301,7 @@ theorem cone_successor {p A : ZFSet.{u}} (hp : p ∈ (SucP M hξ).P) (hdp : ξ �
       rw [hTe]
       exact iterPoset_le_st.mpr ⟨hcR, hTR, hcc, hTc, CappedNorm.cone_subset.trans hSle.subset⟩
     rcases (ZFSet.mem_sep.mp hcE).2 with ⟨b, hb, hcb⟩ | hinc
-    · obtain ⟨a, haA, hag, rfl⟩ := (FinTree.TreeIterLocal.mem_fibre hG ha.1 hd).mp hb
+    · obtain ⟨a, haA, hag, rfl⟩ := (FinTree.TreeIterLocal.mem_fibre (hξ := hξ) hG ha.1 hd).mp hb
       exact ⟨a, haA, hag, hcb⟩
     · exact (hinc ⟨_, hcT.mem_left, ForcingPoset.Le.refl hcT.mem_left, hcT⟩).elim
   choose! aOf haOf using hpick
@@ -353,17 +353,17 @@ theorem cone_successor {p A : ZFSet.{u}} (hp : p ∈ (SucP M hξ).P) (hdp : ξ �
   have hs : ((FinTree.TreeIterLocal.stage M hξ).eval hG).Le (st S : ZFSet.{u}) T := by
     rw [FinTreeIteration.eval M hξ hG]
     exact FinTreeIteration.le hS
-  obtain ⟨q, hq, hgq, hqS⟩ := FinTree.TreeIterLocal.lift_tree hG hp hdp hgp hs
+  obtain ⟨q, hq, hgq, hqS⟩ := FinTree.TreeIterLocal.lift_tree (hξ := hξ) hG hp hdp hgp hs
   have hdq := ((csIterPoset_le_iff (iterSpec M) hδ).mp hq).2.2.1 hdp
   have hqP := (mem_csIterP (iterSpec M) hδ).mp hq.mem_left
   have hn : zfNat n ∈ M.carrier := ht TransitiveModel.omega_mem (zfNat_mem_omega n)
   have hS' : FinTreeIteration.leAt N (zfNat n) (val G (apply q ξ)) (val G (apply p ξ)) := by
     rw [hqS]; exact hS
-  obtain ⟨t₀, ht₀, hkeep⟩ := (FinTree.TreeIterLocal.keep_formula _ hn
-    (FinTree.TreeIterLocal.last_mem hp hdp)).2 _
-    (FinTree.TreeIterLocal.last_mem hq.mem_left hdq) G hG hS'
+  obtain ⟨t₀, ht₀, hkeep⟩ := (FinTree.TreeIterLocal.keep_formula (hξ := hξ) _ hn
+    (FinTree.TreeIterLocal.last_mem (hξ := hξ) hp hdp)).2 _
+    (FinTree.TreeIterLocal.last_mem (hξ := hξ) hq.mem_left hdq) G hG hS'
   -- force the coverage of the level `ℓ` by the table
-  have hqB := FinTree.TreeIterLocal.last_mem hq.mem_left hdq
+  have hqB := FinTree.TreeIterLocal.last_mem (hξ := hξ) hq.mem_left hdq
   have hσM : apply q ξ ∈ M.carrier := ht (FinTree.TreeIterLocal.stage M hξ).B_mem hqB
   have hσN : IsName (PreP M hξ).P (apply q ξ) := (FinTree.TreeIterLocal.stage M hξ).B_names _ hqB
   have hone : (PreP M hξ).one ∈ M.carrier := (PreP M hξ).one_mem
@@ -442,7 +442,7 @@ theorem cone_successor {p A : ZFSet.{u}} (hp : p ∈ (SucP M hξ).P) (hdp : ξ �
       have hr := csIter_le_restrict (iterSpec M) hξ' hδ hwa
       exact hG.upward hxG hr.mem_right hr
     have hcomp : (SucP M hξ).Compat a (aOf t') := by
-      refine FinTree.TreeIterLocal.lift_compat hG (ha.1 haA) (hd a haA) hag (ha.1 hbA)
+      refine FinTree.TreeIterLocal.lift_compat (hξ := hξ) hG (ha.1 haA) (hd a haA) hag (ha.1 hbA)
         (hd _ hbA) hbg ?_
       rw [FinTreeIteration.eval M hξ hG]
       exact ⟨_, hwa'.mem_left, hwa', hWb⟩
@@ -452,7 +452,7 @@ theorem cone_successor {p A : ZFSet.{u}} (hp : p ∈ (SucP M hξ).P) (hdp : ξ �
   -- strengthen the prefix inside the generic
   obtain ⟨s₂, hs₂G, hs₂q, hs₂t⟩ := hG.directed hgq ht₀
   obtain ⟨s, hsG, hss₂, hss₁⟩ := hG.directed hs₂G hs₁
-  obtain ⟨v, hvG, hvs, hvPr⟩ := FinTree.TreeIterLocal.avoid hG hsG hPrM hPrG
+  obtain ⟨v, hvG, hvs, hvPr⟩ := FinTree.TreeIterLocal.avoid (hξ := hξ) hG hsG hPrM hPrG
   have hvq : (PreP M hξ).Le v (restrict q ξ) := hvs.trans (hss₂.trans hs₂q)
   obtain ⟨hr, hres, hrq, -⟩ := csIterConcat_props (iterSpec M) hξ' hδ hξs (hG.subset hvG)
     hq.mem_left hvq
@@ -496,9 +496,9 @@ theorem cone_successor {p A : ZFSet.{u}} (hp : p ∈ (SucP M hξ).P) (hdp : ξ �
         (st (CappedNorm.cone W t') : ZFSet.{u}) (val H (apply w ξ)) := by
       rw [FinTreeIteration.eval M hξ hH, hWe]
       exact iterPoset_le_st.mpr ⟨real_cone hWR t', hWR, hcc, hWc, CappedNorm.cone_subset⟩
-    obtain ⟨w₁, hw₁, hw₁H, hw₁e⟩ := FinTree.TreeIterLocal.lift_tree hH hw.mem_left hdw hwH hcle
+    obtain ⟨w₁, hw₁, hw₁H, hw₁e⟩ := FinTree.TreeIterLocal.lift_tree (hξ := hξ) hH hw.mem_left hdw hwH hcle
     have hdw₁ := ((csIterPoset_le_iff (iterSpec M) hδ).mp hw₁).2.2.1 hdw
-    have hw₁B := FinTree.TreeIterLocal.last_mem hw₁.mem_left hdw₁
+    have hw₁B := FinTree.TreeIterLocal.last_mem (hξ := hξ) hw₁.mem_left hdw₁
     have hIP : (graph IsPre : ZFSet.{u}) ∈ M.carrier := iPar_mem 5
     have htM : (en t' : ZFSet.{u}) ∈ M.carrier := ht hω (en_mem_omega t')
     let ρt : ℕ → ZFSet.{u}
