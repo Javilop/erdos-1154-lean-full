@@ -2,6 +2,7 @@ import E1154.CTM.FinalCertificateQ
 import E1154.CTM.TailDensityQ
 import E1154.CTM.TailCanonTree
 import E1154.CTM.TailCoded
+import E1154.CTM.TailCone
 
 #print axioms E1154.CTM.trapAt_ofQ
 #print axioms E1154.CTM.TableLemmaInQ.tableLemmaIn
@@ -38,3 +39,8 @@ import E1154.CTM.TailCoded
 #print axioms E1154.CTM.decodeTables_rowCode
 #print axioms E1154.CTM.rowCode_decode_iff
 #print axioms E1154.CTM.arith_rowCode_decode
+#print axioms E1154.CTM.Iterand.coord_le_trees
+#print axioms E1154.CTM.Iterand.exists_cone
+#print axioms E1154.CTM.Iterand.exists_through
+#print axioms E1154.CTM.Iterand.through_unique
+#print axioms E1154.CTM.Iterand.throughC_iff_genNode
