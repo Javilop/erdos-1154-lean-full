@@ -85,8 +85,8 @@ theorem coneOn_st {T : Set (List ℕ)} (hT : pNorm.IsTree T) (L : ℕ) :
     rw [mem_graph, mem_graph]
     simp only [LongGe]
     constructor
-    · intro h; omega
-    · intro h; omega
+    · rintro ⟨h1, h2⟩; omega
+    · intro h; exact ⟨by omega, by omega⟩
   refine ⟨t, ht, hl, fun x ↦ ⟨?_, ?_⟩⟩
   · rintro ⟨-, hxT, t', ht'T, hH', hm, hc⟩
     obtain ⟨s, hs, rfl⟩ := mem_st.mp hxT
@@ -225,7 +225,7 @@ theorem exists_activate (M : CTM.{u}) {β p : ZFSet.{u}}
     rw [← val_check hG.one_mem (zfNat b)] at h1
     obtain ⟨s, hsG, hs⟩ := (truth_mem hG (hc hbmem).1 hbM (hc hbmem).2 hbN).mp h1
     obtain ⟨w, hwG, hwv, hws⟩ := hG.directed hvG hsG
-    have hwP := hG.subset hwG
+    have hwP : w ∈ (PreP M hξ).P := hG.subset hwG
     exact ⟨w, ZFSet.mem_sep.mpr ⟨hwP, zfNat b, zfNat_mem_omega b, hs.mono hws⟩,
       w, hwP, hwv, ForcingPoset.Le.refl hwP⟩
   /- Lemma `iteration` below `ξ`, keeping the protected coordinates below `ξ`. -/
@@ -234,18 +234,18 @@ theorem exists_activate (M : CTM.{u}) {β p : ZFSet.{u}}
     rw [dom_restrict]
     exact ZFSet.mem_inter.mpr ⟨hF η h1, h2⟩
   obtain ⟨r, hr, hrk, g, hg, hgp⟩ :=
-    TreeIterLocal.treeIter_keep_predense_finite M hξ' hpξ n (F.filter (· ∈ ξ)) hF' hDM hdD
+    FinTree.TreeIterLocal.treeIter_keep_predense_finite M hξ' hpξ n (F.filter (· ∈ ξ)) hF' hDM hdD
   have hrP : r ∈ (PreP M hξ).P := hr.mem_left
   have hgM : g ∈ M.carrier := ht (finSeqs_mem_of_mem hDM) hg
   have hranM : ran g ∈ M.carrier := ran_mem hgM
   have hm : ∀ x ∈ ran g, ∃ m : ℕ,
       ForcesMem (PreP M hξ) x (check (PreP M hξ).one (zfNat m)) bN := by
     intro x hx
-    obtain ⟨-, m, hm, h⟩ := ZFSet.mem_sep.mp (TreeIterLocal.mem_of_mem_ran_finSeqs hg hx)
+    obtain ⟨-, m, hm, h⟩ := ZFSet.mem_sep.mp (FinTree.TreeIterLocal.mem_of_mem_ran_finSeqs hg hx)
     obtain ⟨k, rfl⟩ := mem_omega_iff.mp hm
     exact ⟨k, h⟩
   choose! mf hmf using hm
-  obtain ⟨B, hB⟩ := ((TreeIterLocal.finite_ran_finSeqs hg).image mf).bddAbove
+  obtain ⟨B, hB⟩ := ((FinTree.TreeIterLocal.finite_ran_finSeqs hg).image mf).bddAbove
   set L := max lam B with hLdef
   have hmL : ∀ x ∈ ran g, mf x ≤ L := fun x hx ↦
     le_trans (hB (Set.mem_image_of_mem mf (show x ∈ (ran g).toSet from hx))) (le_max_right _ _)
@@ -324,7 +324,7 @@ theorem exists_activate (M : CTM.{u}) {β p : ZFSet.{u}}
     exact (forcesMem_iff_forall_generic M (PreP M hξ) hrP hcM
       (csIterStageQ M (iterSpec M) hξ).Q_P_mem hcN
       (csIterStageQ M (iterSpec M) hξ).Q_P_name).mp hcQ G hG hrG
-  have hτle : ForcesMem (PreP M hξ) r (opairName ∅ τ (apply p ξ))
+  have hτle : ForcesMem (PreP M hξ) r (opairName (PreP M hξ).one τ (apply p ξ))
       (csIterStageQ M (iterSpec M) hξ).qLe := by
     refine (forcesMem_iff_forall_generic M (PreP M hξ) hrP (opairName_mem hone hτM hσM)
       (csIterStageQ M (iterSpec M) hξ).Q_le_mem (isName_opairName (PreP M hξ).one_mem_P hτN hσN)
@@ -334,7 +334,8 @@ theorem exists_activate (M : CTM.{u}) {β p : ZFSet.{u}}
       ← (csIterStageQ M (iterSpec M) hξ).eval_le hG, iterSpec_eval M hξ hG]
     exact iterPoset_le_st.mpr ⟨real_cone hTR t, hTR, hTc.cone htT, hTc, CappedNorm.cone_subset⟩
   /- The successor condition `r ⌢ τ`, then the old tail of `p`. -/
-  have hδ := TreeIterLocal.succ_mem M hξ
+  have hδ : insert ξ ξ ∈ insert (aleph2In M.carrier) (aleph2In M.carrier) :=
+    FinTree.TreeIterLocal.succ_mem M hξ
   have hξδ : ξ ∈ insert ξ ξ := ZFSet.mem_insert _ _
   have hξsub : ξ ⊆ insert ξ ξ := fun _ h ↦ ZFSet.mem_insert_of_mem _ h
   have hδβ : insert ξ ξ ⊆ β := by
@@ -351,7 +352,7 @@ theorem exists_activate (M : CTM.{u}) {β p : ZFSet.{u}}
   have hdq₁ : ξ ∈ dom (insert (ZFSet.pair ξ τ) r) := mem_dom.mpr ⟨_, ZFSet.mem_insert _ _⟩
   have hq₁le : (csIterPoset M (iterSpec M) hδ).Le (insert (ZFSet.pair ξ τ) r)
       (restrict p (insert ξ ξ)) := by
-    refine TreeIterLocal.order_of_last (hξ := hξ) hq₁ hpδ hdq₁ ?_ ?_
+    refine FinTree.TreeIterLocal.order_of_last (hξ := hξ) hq₁ hpδ hdq₁ ?_ ?_
     · rw [hq₁r, restrict_restrict_of_subset hξsub]
       exact hr
     · rw [hq₁r, hq₁ξ, apply_restrict hpP.2.1 hdξ hξδ]
