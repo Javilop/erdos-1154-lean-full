@@ -5,6 +5,7 @@ import E1154.CTM.RowCodeGen
 import E1154.CTM.CodedGood
 import E1154.CTM.CodedCanon
 import E1154.CTM.CanonReading
+import E1154.CTM.TailCone
 
 #print axioms E1154.CTM.trapAt_ofQ
 #print axioms E1154.CTM.TableLemmaInQ.tableLemmaIn
@@ -32,3 +33,8 @@ import E1154.CTM.CanonReading
 #print axioms E1154.CTM.avoidReading_eq
 #print axioms E1154.CTM.digitCode_avoid_iff
 #print axioms E1154.CTM.arith_digitCode_avoid
+#print axioms E1154.CTM.Iterand.coord_le_trees
+#print axioms E1154.CTM.Iterand.exists_cone
+#print axioms E1154.CTM.Iterand.exists_through
+#print axioms E1154.CTM.Iterand.through_unique
+#print axioms E1154.CTM.Iterand.throughC_iff_genNode
