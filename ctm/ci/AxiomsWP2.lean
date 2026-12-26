@@ -104,3 +104,4 @@ import E1154.CTM.TailRoundExists
 #print axioms E1154.CTM.Iterand.exists_bits_step
 #print axioms E1154.CTM.Iterand.exists_tree_step
 #print axioms E1154.CTM.Iterand.exists_round
+#print axioms E1154.CTM.Iterand.exists_round_inj
